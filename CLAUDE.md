@@ -181,7 +181,13 @@ Talentbaum bei allen vier Stats auf 10 (Inhalt folgt).
 ## Was in Phase 1 NICHT gebaut wird
 
 - Talentbaum: existiert nur als Rundschild mit Schloss im Menü; Antippen öffnet eine eigene
-  Seite, die den Abstand der vier Werte zu Level 10 zeigt, sonst keine Funktion dahinter
+  Seite, die den Abstand der vier Werte zu Level 10 zeigt, sonst keine Funktion dahinter.
+  Als Inhalt gibt es einen Entwurf (so gewünscht, 5.23): Bäume für 19 Sportarten, zu sehen
+  nur in der Testfassung als Vorschau ohne Mechanik (die Krone von oben, je Sportart ein
+  Baum; `js/talents/`, `js/ui/talentcrown.js`, `js/ui/talenttree.js`). Beschreibung, Regeln
+  für die Texte und die offenen Entscheidungen in `docs/talentbaum.md`, alle Talente in
+  `docs/talentbaum-liste.md` (erzeugt mit `node tools/talentliste.mjs`). Wie Talente
+  erreicht werden und was sie bewirken, entscheidet die Nutzerin; nichts davon vorwegnehmen
 - Rundgänge für die anderen Seiten (folgen später)
 - Mehrspieler über die Arena hinaus, Freunde, Chat
 - Ernährungsmodul

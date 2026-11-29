@@ -100,6 +100,21 @@ test('a shared talent stands in at least two sports', () => {
   }
 });
 
+test('the crown has room for every sport', () => {
+  const { crown } = talentTrees();
+  let before = 0;
+  for (const sector of crown.sectors) {
+    assert.ok(sector.from >= before && sector.to > sector.from, `${sector.tree.sport.id}: Sektor`);
+    before = sector.to;
+    // every talent lies inside the sector of its sport, between trunk and rim
+    for (const [id, point] of sector.points) {
+      assert.ok(point.angle >= sector.from && point.angle <= sector.to, `${sector.tree.sport.id}: ${id} liegt außerhalb`);
+      assert.ok(point.r >= 0 && point.r <= 1, `${sector.tree.sport.id}: ${id} liegt zu weit außen`);
+    }
+  }
+  assert.ok(before <= 360);
+});
+
 test('a tree is laid out tidily', () => {
   const sport = {
     id: 'probe', name: 'Probe', motto: 'Nur zum Prüfen.', wurzeln: ['kraft'],

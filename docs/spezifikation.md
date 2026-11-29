@@ -284,6 +284,21 @@ Ausgangsdokument beschrieben und wird in Phase 2 umgesetzt.
 | Beweglichkeit | verzweigt nach Körperregion | Spezialisierungsäste: Yoga, Animal-like, Mobility |
 | Gelassenheit | schmal und tief | Meditation wird länger und tiefer, nicht breiter |
 
+### Bäume der Sportarten (Vorschau, seit 5.23)
+
+Als Inhalt für den Talentbaum gibt es einen Entwurf nach Sportarten (so gewünscht): 19
+Sportarten mit 768 Talenten, beschrieben in `docs/talentbaum.md`, zum Durchlesen in
+`docs/talentbaum-liste.md`. Der Stamm ist das Tageswerk mit den vier Werten, jeder Ast eine
+Sportart, jeder Zweig ein Teilgebiet, jedes Talent ein Knoten mit Namen, Art, Werten, Text
+und „Woran du es merkst“. 59 Talente gehören zu mehr als einer Sportart; dort treffen sich
+die Bäume.
+
+Zu sehen ist das **nur in der Testfassung** (Seite „Talentbaum“: die Krone von oben, ein
+Tipp auf einen Ast öffnet seinen Baum, ein Tipp auf ein Talent seine Karte). Es ist eine
+Vorschau ohne Mechanik: Nichts lässt sich freischalten, nichts wirkt im Spiel. Die echte
+Fassung zeigt weiter das Schloss. Wie Talente erreicht werden, was sie bewirken und wie die
+Bäume zum Aufbau oben passen, ist offen (Liste in `docs/talentbaum.md`).
+
 ## Ausrüstung
 
 **Ausrüstung erhöht nie Stats** (Kraft, Ausdauer, Beweglichkeit, Gelassenheit). Sie stellt
@@ -1272,7 +1287,8 @@ des Envoy):
   ersten Erstellen eines Envoy beginnt das Spiel hier, nicht im Lager; dort läuft der
   Rundgang (siehe unten). Jeder spätere Start ist im Lager.
 - **Talentbaum**: eine eigene Seite (nicht ein Fenster über der alten Ansicht): das Schild
-  mit Schloss und der Abstand der vier Werte zu Level 10.
+  mit Schloss und der Abstand der vier Werte zu Level 10. Nur in der Testfassung steht
+  darüber die Vorschau der Bäume der Sportarten (siehe Talentbaum).
 - **Handbuch**: ein Buch mit Papierseiten, orangen Reitern an der Oberkante und
   umgeknickten Ecken unten zum Blättern (Wischen und Pfeiltasten gehen auch). Hinter dem
   letzten Blatt eines Reiters geht es mit dem nächsten Reiter weiter. Das Buch hat die

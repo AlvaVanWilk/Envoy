@@ -23,8 +23,9 @@ const TOP = 64;
 const RADIUS = { grundlage: 17, technik: 17, wissen: 16, meilenstein: 21, wipfel: 25 };
 const RING = { meilenstein: 4.6, wipfel: 5.6 };   // the copper ring around the bigger ones
 const LINE_H = 13;
-const FAR = 0.5;      // seen from further away than this, the names are hidden
+const FAR = 0.6;      // seen from further away than this, the names are hidden
 const READ = 0.95;    // a zoom at which a talent is easy to read
+const READ_LEAST = 0.8;   // the smallest zoom at which the names can still be read
 const NAME_FONT = '11px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif';
 const PLAQUE_FONT = '600 12px Cinzel, Optima, Palatino, Georgia, serif';
 
@@ -302,7 +303,18 @@ export function renderTree(tree, places, { pick = null } = {}) {
   function fit(what, animate = true) {
     fitted = what;
     const whole = what === 'all' || what === 'start';
-    pz.fit(boxOf(what), { pad: whole ? 10 : 6, most: whole ? 1 : 1.05, least: 0.08, animate, free: freeArea() });
+    const box = boxOf(what);
+    const free = freeArea();
+    const { w, h: height } = pz.size();
+    const wide = w - (free.right || 0);
+    const high = height - (free.bottom || 0);
+    // A Zweig is shown large enough to read; if it is taller than the frame,
+    // its foot stands at the lower edge and the rest is a swipe away.
+    if (!whole && Math.min((wide - 12) / box.w, (high - 12) / box.h) < READ_LEAST) {
+      pz.bring({ x: box.x + box.w / 2, y: box.y + box.h }, { x: wide / 2, y: high - 8 }, READ_LEAST, animate);
+      return;
+    }
+    pz.fit(box, { pad: whole ? 10 : 6, most: whole ? 1 : 1.05, least: 0.08, animate, free });
   }
 
   // Bring a talent into the free part of the frame, near enough to read.

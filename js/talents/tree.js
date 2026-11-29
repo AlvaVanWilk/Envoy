@@ -232,29 +232,33 @@ export function sharedPlaces(trees) {
 
 // The crown seen from above: every sport a sector of the circle, the tiers
 // as rings from the trunk outwards. Angles in degrees, clockwise from the top;
-// r from 0 (first tier) to 1 (the highest tier of all).
-const SECTOR_BASE = 6;   // columns every sport gets, however slim its tree
-const SECTOR_GAP = 1.6;  // columns of air between two sports
+// r from 0 (first tier) to 1 (the rim).
+const SECTOR_BASE = 2.4;  // columns every sport gets on top, however slim its tree
+const SECTOR_GAP = 1.3;   // columns of air between two sports
 
 export function crownLayout(trees) {
   const total = trees.reduce((sum, tree) => sum + tree.width + SECTOR_BASE + SECTOR_GAP, 0);
   const tiers = Math.max(...trees.map((tree) => tree.height));
   const perColumn = 360 / total;
   let column = 0;
-  return trees.map((tree) => {
+  const sectors = trees.map((tree) => {
     const from = (column + SECTOR_GAP / 2) * perColumn;
     const span = (tree.width + SECTOR_BASE) * perColumn;
     column += tree.width + SECTOR_BASE + SECTOR_GAP;
     // the tree keeps its proportions and stands in the middle of its sector
     const angleOf = (x) => from + ((x + 0.5 + SECTOR_BASE / 2) * perColumn);
-    const radiusOf = (tier) => (tiers > 1 ? (tier - 1) / (tiers - 1) : 0);
+    // every tree fills its sector almost to the rim, a taller one a little more
+    const reach = 0.8 + (0.2 * tree.height) / tiers;
+    const radiusOf = (tier) => (tree.height > 1 ? (reach * (tier - 1)) / (tree.height - 1) : 0);
     return {
       tree,
       from,
       to: from + span,
       mid: from + span / 2,
       reach: radiusOf(tree.height),
+      zweige: tree.zweige.map((zweig) => ({ id: zweig.id, angle: angleOf(zweig.x + (zweig.width - 1) / 2) })),
       points: new Map(tree.nodes.map((n) => [n.id, { angle: angleOf(n.x), r: radiusOf(n.tier) }])),
     };
   });
+  return { sectors, perColumn, tiers };
 }

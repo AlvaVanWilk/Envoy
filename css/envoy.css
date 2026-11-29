@@ -3011,9 +3011,59 @@ body.has-trip .tt-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
   .tt-card { left: auto; top: 10px; right: 10px; bottom: auto; width: 332px; max-height: calc(100% - 20px); }
 }
 
-/* The crown: all sports */
-.tc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.tc-sport { display: grid; justify-items: center; gap: 6px; padding: 14px 10px; text-align: center; }
-.tc-sport .shield { --shield-w: 54px; }
-.tc-sport-name { font-family: var(--font-display); font-weight: 600; color: var(--ivory-bright); }
-.tc-sport-motto { font-size: 12.5px; color: var(--text-2); }
+/* The crown: all sports, seen from above */
+.tc-note { margin: -8px 0 12px; font-size: 13px; color: var(--warn); }
+.tc-grid { display: grid; gap: 16px; margin-bottom: 18px; }
+.tc-crown { display: grid; gap: 10px; justify-items: center; }
+.tc-svg { display: block; width: 100%; max-width: min(760px, max(340px, calc(100dvh - 330px))); height: auto; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.tc-ring { fill: none; stroke: rgba(214, 222, 214, 0.06); stroke-width: 1; }
+.tc-ember { fill: url(#tc-ember); }
+.tc-bark { fill: #101d21; stroke: url(#sh-rim); stroke-width: 5; }
+.tc-stat-ring { fill: none; stroke-width: 4.2; opacity: 0.9; }
+.tc-sport { cursor: pointer; outline: none; transition: opacity 0.25s; }
+.tc-wedge { fill: rgba(246, 161, 82, 0); transition: fill 0.25s; }
+.tc-sport.is-on .tc-wedge { fill: rgba(246, 161, 82, 0.07); }
+.tc-sport:focus-visible .tc-wedge { fill: rgba(244, 236, 222, 0.08); }
+.tc-wood { fill: none; stroke: #c9651b; stroke-width: 1.5; stroke-linecap: round; opacity: 0.9; }
+.tc-veins { fill: none; stroke: rgba(228, 211, 185, 0.22); stroke-width: 0.6; }
+.tc-rings { fill: none; stroke: var(--copper-bright); stroke-width: 0.8; }
+.tc-lights { stroke: rgba(8, 14, 16, 0.55); stroke-width: 0.3; }
+.tc-stem { fill: none; stroke: rgba(232, 121, 31, 0.3); stroke-width: 1; stroke-dasharray: 1.5 5; stroke-linecap: round; }
+.tc-emblem { color: #e3d7c0; --engrave: rgba(4, 14, 16, 0.75); }
+.tc-sport.is-on .sh-face { fill: url(#sh-face-active); }
+.tc-sport.is-on .tc-emblem { color: #0f2529; --engrave: rgba(248, 240, 226, 0.6); }
+.tc-band { fill: none; stroke: var(--copper-bright); stroke-width: 1; opacity: 0.3; transition: opacity 0.25s; }
+.tc-svg.has-pick .tc-sport { opacity: 0.3; }
+.tc-svg.has-pick .tc-sport.is-on { opacity: 1; }
+.tc-svg.has-pick .tc-band { opacity: 0.04; }
+.tc-svg.has-pick .tc-band.is-on { opacity: 0.95; stroke-width: 1.6; }
+.tc-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+.tc-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.tc-card { display: grid; gap: 10px; }
+.tc-card-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+.tc-card-head .shield { --shield-w: 58px; }
+.tc-card-title { font-family: var(--font-display); font-size: 22px; line-height: 1.2; color: var(--ivory-bright); }
+.tc-card-text { color: var(--text); }
+.tc-card-hint { font-size: 13px; color: var(--muted); }
+.tc-card-row .label { margin-bottom: 6px; }
+.tc-open { justify-self: start; margin-top: 2px; }
+.tc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.tc-sport-card {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 12px 6px 10px;
+  border: 1px solid #090c0f;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #172a2f, #112024);
+  box-shadow: inset 0 1px 0 rgba(244, 236, 222, 0.06), 0 2px 6px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+.tc-sport-card .shield { --shield-w: 46px; }
+.tc-sport-name { font-family: var(--font-display); font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ivory-bright); }
+.tc-sport-count { font-size: 11.5px; color: var(--muted); }
+
+@media (min-width: 980px) {
+  .tc-grid { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); align-items: start; }
+}
