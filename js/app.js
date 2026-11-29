@@ -156,8 +156,12 @@ function render() {
   if (VIEWS[name].keep && name === lastView) return;
   if (name !== lastView && name === 'abenteuer') markMapForScroll();
   const view = VIEWS[name].render(game);
-  keepPictures(viewRoot, view);
-  replaceChildren(viewRoot, view);
+  // A page that keeps itself (the Talentbaum) is already there: taking it out
+  // and putting it back would lose how far its parts are scrolled.
+  if (viewRoot.firstChild !== view || viewRoot.childNodes.length !== 1) {
+    keepPictures(viewRoot, view);
+    replaceChildren(viewRoot, view);
+  }
   renderNav();
   updateTripSign(game);
   showGates(game);

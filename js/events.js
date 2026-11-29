@@ -38,6 +38,9 @@
 //   abbau    { deko }                         a built Deko taken down, half its material back
 //   lage     { inst, lage }                   where a piece lies among the layers of the figure, chosen by
 //                                             the person (a number like the layers of SLOTS, null: as drawn)
+//   talent   { talent, was, noetig? }         working on a talent of the Talentbaum (see talents/progress.js):
+//                                             was 'arbeit' (taken up), 'ruhe' (put down), 'gelungen' (it worked
+//                                             today; noetig = the days it asks for), 'zurueck' (the last day taken back)
 //   place, unplace, build                     from earlier versions (furniture, extending the home); ignored now
 //
 // Only from the test copy of the app (see stage.js), to try things out:
@@ -112,7 +115,7 @@ export const KNOWN_TYPES = new Set([
   'plan', 'done', 'teil', 'undo', 'mode',
   'expedition', 'unqueue', 'buy', 'sell', 'drop', 'move', 'equip', 'unequip', 'place', 'unplace', 'build',
   'envoy', 'travel', 'quest', 'test',
-  'kampf', 'abbild', 'ruhmkauf', 'gesehen', 'tiefe', 'weben', 'abbau', 'lage',
+  'kampf', 'abbild', 'ruhmkauf', 'gesehen', 'tiefe', 'weben', 'abbau', 'lage', 'talent',
 ]);
 
 // Minimal shape check for events coming from outside (sync, backup file).

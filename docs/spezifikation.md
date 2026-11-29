@@ -290,14 +290,32 @@ Als Inhalt für den Talentbaum gibt es einen Entwurf nach Sportarten (so gewüns
 Sportarten mit 768 Talenten, beschrieben in `docs/talentbaum.md`, zum Durchlesen in
 `docs/talentbaum-liste.md`. Der Stamm ist das Tageswerk mit den vier Werten, jeder Ast eine
 Sportart, jeder Zweig ein Teilgebiet, jedes Talent ein Knoten mit Namen, Art, Werten, Text
-und „Woran du es merkst“. 59 Talente gehören zu mehr als einer Sportart; dort treffen sich
+und Aufgabe. 59 Talente gehören zu mehr als einer Sportart; dort treffen sich
 die Bäume.
 
-Zu sehen ist das **nur in der Testfassung** (Seite „Talentbaum“: die Krone von oben, ein
-Tipp auf einen Ast öffnet seinen Baum, ein Tipp auf ein Talent seine Karte). Es ist eine
-Vorschau ohne Mechanik: Nichts lässt sich freischalten, nichts wirkt im Spiel. Die echte
-Fassung zeigt weiter das Schloss. Wie Talente erreicht werden, was sie bewirken und wie die
-Bäume zum Aufbau oben passen, ist offen (Liste in `docs/talentbaum.md`).
+Zu sehen ist das **nur in der Testfassung** (Seite „Talentbaum“). Die echte Fassung zeigt
+weiter das Schloss.
+
+**Eine Karte (seit 5.24, so gewünscht):** Es gibt nur die Krone von oben. Die Nahansicht
+ist dieselbe Zeichnung, näher: Beim Hineinzoomen öffnet sich die Krone wie ein Fächer, bis
+die Talente Schilde mit Namen sind. Ein Tipp auf einen Ast oder ein Talent zeigt seine Karte.
+
+**An einem Talent arbeiten (seit 5.24, so gewünscht, angelehnt an feste Stufen wie bei
+Convict Conditioning):** Ein Talent wird ausgewählt („Daran arbeiten“), sobald alles
+geschafft ist, worauf es aufbaut. Seine Aufgabe ist der Satz, an dem sich erkennen lässt,
+dass es sitzt, an einer festen Zahl von Tagen: Grundlage und Technik an drei Tagen, Wissen,
+Meilenstein und Wipfel einmal. Gezählt werden Tage als Summe, nie als Serie; nichts
+verfällt. „Heute gelungen“ zählt einen Tag, „Zurücknehmen“ nimmt den letzten wieder weg,
+„Ruhen lassen“ legt das Talent beiseite. Ist es geschafft, läuft ein Licht vom Stamm dorthin,
+danach fließt Gold durch die Linien. Auf der Karte trägt, was offen ist, einen feinen hellen
+Ring; was in Arbeit ist, einen Ring, der atmet. Ein geteiltes Talent zählt in allen
+Sportarten und ist offen, sobald es in einer von ihnen erreichbar ist.
+Ereignis `talent { talent, was, noetig? }`. Die App misst nichts; sie fragt und glaubt.
+Ein Talent bewirkt im Spiel nichts (keine Werte, keine Belohnung).
+
+Offen bleibt, was Talente im Spiel bewirken, wie viele zugleich in Arbeit sein dürfen, wann
+der Talentbaum in die echte Fassung kommt und wie die Bäume zum Aufbau oben passen (Liste in
+`docs/talentbaum.md`).
 
 ## Ausrüstung
 
@@ -1288,7 +1306,7 @@ des Envoy):
   Rundgang (siehe unten). Jeder spätere Start ist im Lager.
 - **Talentbaum**: eine eigene Seite (nicht ein Fenster über der alten Ansicht): das Schild
   mit Schloss und der Abstand der vier Werte zu Level 10. Nur in der Testfassung steht
-  darüber die Vorschau der Bäume der Sportarten (siehe Talentbaum).
+  darüber die Karte der Talente (siehe Talentbaum).
 - **Handbuch**: ein Buch mit Papierseiten, orangen Reitern an der Oberkante und
   umgeknickten Ecken unten zum Blättern (Wischen und Pfeiltasten gehen auch). Hinter dem
   letzten Blatt eines Reiters geht es mit dem nächsten Reiter weiter. Das Buch hat die

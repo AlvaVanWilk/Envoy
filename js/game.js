@@ -346,6 +346,12 @@ export const game = {
     return unmetRequirements(item, this.state.stats).length === 0;
   },
 
+  // Working on a talent of the Talentbaum (see talents/progress.js).
+  // was: 'arbeit' | 'ruhe' | 'gelungen' | 'zurueck'; noetig: the days it asks for.
+  talent(id, was, noetig = null) {
+    this.add([this.event('talent', noetig ? { talent: id, was, noetig } : { talent: id, was })]);
+  },
+
   // Where a piece lies among the layers of the figure (see layerMoves in
   // paperdoll.js); null: back where it is drawn.
   setLayer(inst, lage) {

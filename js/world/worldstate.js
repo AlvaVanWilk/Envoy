@@ -42,6 +42,7 @@ import { emptyPlans } from './plans.js';
 import { emptyClothes, countClothes, fits, figureOf } from './clothes.js';
 import { emptyArena, applyArenaEvent } from './arena.js';
 import { emptyDepths, nextFloor, blockedAt, restMinutes } from './depths.js';
+import { emptyTalents, applyTalentEvent } from '../talents/progress.js';
 import { isJob, jobAllowed, jobsOpen } from './jobs.js';
 import { canWeave, wovenBonuses } from './weave.js';
 import { lootThing } from './run.js';
@@ -76,6 +77,7 @@ export function initialWorld(catalog, startTime, stats) {
     clothes: emptyClothes(),
     arena: emptyArena(),
     tiefen: emptyDepths(),
+    talente: emptyTalents(),
     quests: {},
     encountersDone: {},
     bestiary: {},
@@ -450,6 +452,10 @@ export function applyWorldEvent(world, e, ctx) {
       }
       break;
     }
+    case 'talent':
+      // working on a talent of the Talentbaum (since 5.24, so gewünscht)
+      applyTalentEvent(world.talente, e);
+      break;
     case 'lage': {
       // where the person wants a piece among the layers (since 5.22, so gewünscht);
       // null puts it back where it is drawn

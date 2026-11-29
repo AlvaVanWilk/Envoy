@@ -49,6 +49,7 @@ function resolve(sport, shared) {
         text: base.text,
         merkmal: base.merkmal,
         tageswerk: base.tageswerk || null,
+        tage: base.tage || null,       // days its Aufgabe asks for, if not as its kind says (progress.js)
         hier: entry.hier || null,
         shared: Boolean(entry.teil),
         nach: entry.nach || [],

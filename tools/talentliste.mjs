@@ -4,6 +4,7 @@
 import { writeFileSync } from 'node:fs';
 import { talentTrees } from '../js/talents/sportarten.js';
 import { KINDS } from '../js/talents/tree.js';
+import { daysNeeded } from '../js/talents/progress.js';
 
 const STAT_NAMES = { kraft: 'Kraft', ausdauer: 'Ausdauer', beweglichkeit: 'Beweglichkeit', gelassenheit: 'Gelassenheit' };
 const { trees, places } = talentTrees();
@@ -24,7 +25,7 @@ for (const tree of trees) {
       const builds = node.nach.map((id) => tree.byId.get(id).name).join(', ');
       const also = (places.get(node.id) || []).filter((place) => place.tree !== tree).map((place) => place.tree.sport.name).join(', ');
       out += `- **${node.name}** (${KINDS[node.art]}; ${node.werte.map((id) => STAT_NAMES[id]).join(', ')}). ${node.text}`
-        + `${node.hier ? ` ${node.hier}` : ''} *${node.merkmal}*`
+        + `${node.hier ? ` ${node.hier}` : ''} *Aufgabe (${daysNeeded(node) > 1 ? `an ${daysNeeded(node)} Tagen` : 'einmal'}): ${node.merkmal}*`
         + `${builds ? ` Baut auf: ${builds}.` : ''}${also ? ` Auch in: ${also}.` : ''}${node.tageswerk ? ` Aus dem Tageswerk: ${node.tageswerk}.` : ''}\n`;
     }
   }
