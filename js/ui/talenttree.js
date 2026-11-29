@@ -262,11 +262,11 @@ export function renderTree(tree, places, { pick = null } = {}) {
     h('button', { class: 'icon-btn', 'aria-label': 'Weiter weg', onclick: () => { fitted = null; pz.zoomBy(1 / 1.4); } }, '−'));
   const stage = h('div', { class: 'tt-stage' }, svg, zoom, card);
 
-  let fitted = 'all';     // what the frame was last fitted to, until a finger moves it
+  let fitted = 'start';   // what the frame was last fitted to, until a finger moves it
   let selected = null;
 
   const pz = panZoom(stage, {
-    minScale: 0.12,
+    minScale: 0.08,
     maxScale: 1.8,
     onChange: (view) => {
       layer.setAttribute('transform', `translate(${n(view.x)} ${n(view.y)}) scale(${Math.round(view.k * 1000) / 1000})`);
@@ -286,6 +286,13 @@ export function renderTree(tree, places, { pick = null } = {}) {
 
   function boxOf(zweigId) {
     if (zweigId === 'all') return world;
+    if (zweigId === 'start') {
+      // the tree in its full height around the trunk; on a slim screen the
+      // outer Zweige lie to the left and right of the frame
+      const { w, h: height } = pz.size();
+      const wide = Math.min(world.w, (world.h * w) / Math.max(1, height));
+      return { x: g.cx - wide / 2, y: 0, w: wide, h: world.h };
+    }
     const zweig = tree.zweige.find((z) => z.id === zweigId);
     const x = SIDE + zweig.x * COL - 70;
     const y = g.rowY(zweig.top) - 56;
@@ -294,7 +301,8 @@ export function renderTree(tree, places, { pick = null } = {}) {
 
   function fit(what, animate = true) {
     fitted = what;
-    pz.fit(boxOf(what), { pad: what === 'all' ? 10 : 6, most: what === 'all' ? 1 : 1.05, least: 0.12, animate, free: freeArea() });
+    const whole = what === 'all' || what === 'start';
+    pz.fit(boxOf(what), { pad: whole ? 10 : 6, most: whole ? 1 : 1.05, least: 0.08, animate, free: freeArea() });
   }
 
   // Bring a talent into the free part of the frame, near enough to read.
@@ -353,7 +361,7 @@ export function renderTree(tree, places, { pick = null } = {}) {
     if (stage.clientWidth === 0) return;
     if (!sized) {
       sized = true;
-      fit('all', false);
+      fit('start', false);
       if (pick && tree.byId.has(pick)) select(pick);
     } else if (fitted) fit(fitted, false);
   }).observe(stage);

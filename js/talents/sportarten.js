@@ -3,10 +3,18 @@
 
 import { GEMEINSAM } from './gemeinsam.js';
 import { buildTree, sharedPlaces, crownLayout } from './tree.js';
+import yoga from './sportarten/yoga.js';
+import calisthenics from './sportarten/calisthenics.js';
 import kettlebell from './sportarten/kettlebell.js';
+import ebike from './sportarten/ebike.js';
+import joggen from './sportarten/joggen.js';
 
 export const SPORTARTEN = [
+  yoga,
+  calisthenics,
   kettlebell,
+  ebike,
+  joggen,
 ];
 
 let built = null;
