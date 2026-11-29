@@ -293,6 +293,11 @@ export const GEMEINSAM = {
     text: 'Auf einem Bein ganz in die Hocke und wieder hoch, das andere Bein schwebt gestreckt nach vorn.',
     merkmal: 'Unten gibt es einen ruhigen Moment, bevor es wieder hochgeht.',
   },
+  'leise-landen': {
+    name: 'Leise landen', art: 'grundlage', werte: ['beweglichkeit', 'kraft'],
+    text: 'Kleine Sprünge mit weicher Landung: erst der Ballen, dann die Ferse. Die Knie geben nach und zeigen über die Zehen.',
+    merkmal: 'Die Landung ist kaum zu hören.',
+  },
   froschsprung: {
     name: 'Froschsprung', art: 'technik', werte: ['kraft', 'beweglichkeit'], tageswerk: 'Froschsprünge',
     text: 'Aus der tiefen Hocke weit nach vorn springen und wieder tief und weich landen.',

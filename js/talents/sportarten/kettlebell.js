@@ -122,7 +122,7 @@ export default {
       id: 'beuge', name: 'Kniebeuge',
       knoten: [
         { teil: 'tiefe-hocke', nach: [] },
-        { id: 'kb-goblet', name: 'Goblet-Kniebeuge', art: 'meilenstein', werte: ['kraft', 'beweglichkeit'], nach: ['tiefe-hocke'],
+        { id: 'kb-goblet', name: 'Goblet-Kniebeuge', art: 'meilenstein', werte: ['kraft', 'beweglichkeit'], nach: ['tiefe-hocke', 'kniebeuge'],
           text: 'Die Kugel wird an den Hörnern vor der Brust gehalten und hält den Oberkörper aufrecht.',
           merkmal: 'Unten ist Platz zum Verweilen, die Ellbogen schieben die Knie auseinander.' },
         { id: 'kb-frontbeuge', name: 'Front-Kniebeuge', art: 'technik', werte: ['kraft'], nach: ['kb-goblet', 'kb-rack'],
@@ -136,7 +136,8 @@ export default {
           merkmal: 'Der Arm bleibt senkrecht, auch am tiefsten Punkt.' },
         { teil: 'kosakenbeuge', nach: ['kb-goblet'], hier: 'Die Kugel vor der Brust dient als Gegengewicht.' },
         { teil: 'einbein-kniebeuge', nach: ['kosakenbeuge'], hier: 'Die Kugel vor der Brust dient als Gegengewicht.' },
-        { teil: 'ausfallschritt', nach: [] },
+        { teil: 'kniebeuge', nach: [] },
+        { teil: 'ausfallschritt', nach: ['kniebeuge'] },
         { id: 'kb-ausfall-rack', name: 'Ausfallschritt im Rack', art: 'technik', werte: ['kraft', 'beweglichkeit'], nach: ['ausfallschritt', 'kb-rack'],
           text: 'Ausfallschritte mit einer Kugel im Rack, vorwärts oder rückwärts.',
           merkmal: 'Der Oberkörper bleibt aufrecht, die Kugel ruhig.' },

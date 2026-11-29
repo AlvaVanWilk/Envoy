@@ -11,6 +11,9 @@ import inline from './sportarten/inline.js';
 import ebike from './sportarten/ebike.js';
 import joggen from './sportarten/joggen.js';
 import ropeskipping from './sportarten/ropeskipping.js';
+import schwimmen from './sportarten/schwimmen.js';
+import wandern from './sportarten/wandern.js';
+import bouldern from './sportarten/bouldern.js';
 import tischtennis from './sportarten/tischtennis.js';
 import tennis from './sportarten/tennis.js';
 
@@ -18,9 +21,12 @@ export const SPORTARTEN = [
   yoga,
   calisthenics,
   kettlebell,
+  bouldern,
   skateboard,
   inline,
+  schwimmen,
   ebike,
+  wandern,
   joggen,
   ropeskipping,
   tischtennis,
