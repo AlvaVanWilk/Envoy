@@ -29,6 +29,8 @@ auseinander, bis aus den Lichtern Schilde mit Namen werden.
   ihn in lesbarer Größe; ist er höher als das Fenster, den Teil, in dem am meisten liegt.
   Ein Tipp auf ein Talent zeigt seine Karte und lässt den Weg dorthin aufleuchten, ein Tipp
   auf das Schild der Sportart ihre Karte.
+- Der Weg von einer Sportart in eine andere führt über die Krone: hinaus, drehen, wieder
+  hinein. Über der Karte steht dabei schon, wohin es geht.
 - Namen erscheinen, sobald Platz für sie ist; keiner liegt über einem anderen.
 
 ## An einem Talent arbeiten (seit 5.24)

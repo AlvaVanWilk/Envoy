@@ -13,6 +13,10 @@ const DRAG_START = 6;
 const FLY_MS = 850;
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wrap = (deg) => deg - 360 * Math.round(deg / 360);
+const smooth = (from, to, x) => {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
 
 // all: from talentTrees(). on: { pick(item|null), sport(sport|null), focus(sport|null) }
 export function talentMap(all, on) {
@@ -55,7 +59,7 @@ export function talentMap(all, on) {
     setCamera(cam);
     const animated = drawFrame(Object.assign(draw, { time: now, stateOf, picked, path, pickedSport, flights, pending }));
     dirty = false;
-    tellFocus();
+    if (!fly) tellFocus();
     if ((animated && !still()) || fly || flights.length > 0) start();
   }
   function start() {
@@ -63,10 +67,11 @@ export function talentMap(all, on) {
   }
   const redraw = () => { dirty = true; start(); };
 
-  function tellFocus() {
+  // The sport one looks into, once one is near enough (c: where the camera is, or where it flies to).
+  function tellFocus(c = cam) {
     let sport = null;
-    if (cam.t > 0.24) {
-      sport = scene.sports.find((s) => Math.abs(wrap(s.mid - cam.phi)) <= (s.to - s.from) / 2 + 1.2) || null;
+    if (c.t > 0.24) {
+      sport = scene.sports.find((s) => Math.abs(wrap(s.mid - c.phi)) <= (s.to - s.from) / 2 + 1.2) || null;
     }
     if (sport !== focus) { focus = sport; on.focus(sport); }
   }
@@ -128,17 +133,25 @@ export function talentMap(all, on) {
 
   function flyTo(to, from = { ...cam }, ms = FLY_MS) {
     setCamera(to);
+    // the name above the map says where it goes, not what passes by on the way
+    tellFocus(to);
     if (still()) { Object.assign(cam, { phi: to.phi, m: to.m, t: to.t }); fly = null; redraw(); return; }
-    fly = { from: { phi: from.phi, m: from.m, t: from.t }, to: { phi: from.phi + wrap(to.phi - from.phi), m: to.m, t: to.t }, start: performance.now(), ms };
+    const turn = wrap(to.phi - from.phi);
+    // a long way round the crown: out of it, turn, and in again
+    const far = smooth(12, 80, Math.abs(turn));
+    fly = { from: { phi: from.phi, m: from.m, t: from.t }, to: { phi: from.phi + turn, m: to.m, t: to.t }, start: performance.now(), ms: ms * (1 + 0.9 * far), far };
     start();
   }
   function stepFly(now) {
     const s = Math.min(1, (now - fly.start) / fly.ms);
     const e = s < 0.5 ? 4 * s * s * s : 1 - ((-2 * s + 2) ** 3) / 2;
-    cam.t = fly.from.t + (fly.to.t - fly.from.t) * e;
-    cam.phi = fly.from.phi + (fly.to.phi - fly.from.phi) * e;
+    const out = fly.far * Math.sin(Math.PI * e);                  // how far out of the crown, 0..1
+    const turned = e + (smooth(0.15, 0.85, e) - e) * fly.far;     // it turns while it is out
+    const t = fly.from.t + (fly.to.t - fly.from.t) * e;
+    cam.t = t - out * Math.max(0, t - 0.06);
+    cam.phi = fly.from.phi + (fly.to.phi - fly.from.phi) * turned;
     setCamera(cam);
-    cam.m = fly.from.m + (fly.to.m - fly.from.m) * e;
+    cam.m = (fly.from.m + (fly.to.m - fly.from.m) * e) * (1 - out);
     if (s >= 1) fly = null;
   }
 
