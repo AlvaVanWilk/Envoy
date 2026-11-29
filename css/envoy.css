@@ -2862,3 +2862,158 @@ button[data-tip], a[data-tip] { cursor: pointer; }
 .layer-row .btn.text.small { min-height: 32px; padding: 0 8px; font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); }
 .layer-row .btn.text.small:disabled { opacity: 0.35; }
 .item-row.is-openable { cursor: pointer; }
+
+/* Talentbaum: the trees of the sports (a preview in the test copy) ------- */
+.talent-root { display: contents; }
+
+/* One sport as a tree: the drawing fills what is left of the window. */
+.tt-view {
+  --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--top-h) - 30px - var(--bar-h) - var(--shield-w) * 0.6 - env(safe-area-inset-bottom) - 26px);
+  display: flex;
+  flex-direction: column;
+  height: var(--tt-h);
+  min-height: 430px;
+}
+body.has-trip .tt-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--top-h) - 30px - var(--bar-h) - var(--shield-w) * 0.6 - env(safe-area-inset-bottom) - 96px); }
+.tt-view .view-head { flex: none; margin-bottom: 10px; }
+.tt-chips { flex: none; margin-bottom: 10px; }
+.tt-chips .chip { display: inline-flex; align-items: center; }
+.tt-back { gap: 4px; padding-left: 8px; border-color: rgba(246, 161, 82, 0.55); color: var(--ivory-bright); }
+.tt-back .icon { width: 15px; height: 15px; transform: rotate(180deg); }
+.tt-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #090c0f;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 100%, rgba(232, 121, 31, 0.07), transparent 70%),
+    url("../assets/ui/adern.svg") 0 0 / 520px 520px,
+    linear-gradient(180deg, #0f1c20, #0b1518);
+  box-shadow: inset 0 1px 0 rgba(244, 236, 222, 0.06), inset 0 0 60px rgba(0, 0, 0, 0.5), 0 10px 26px rgba(0, 0, 0, 0.3);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tt-stage.is-dragging { cursor: grabbing; }
+.tt-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.tt-ember { fill: url(#tt-ember); }
+.tt-trunk { fill: url(#tt-wood); stroke: #0a0f10; stroke-width: 1.2; }
+.tt-trunk-light { fill: none; stroke: rgba(255, 226, 190, 0.5); stroke-width: 1.4; stroke-linecap: round; }
+.tt-bough { fill: none; stroke: url(#tt-wood); stroke-width: 4.6; stroke-linecap: round; }
+.tt-bough-shade { fill: none; stroke: #070c0e; stroke-width: 7; stroke-linecap: round; }
+.tt-twig { fill: none; stroke: #c9651b; stroke-width: 2.4; stroke-linecap: round; }
+.tt-twig.is-loose { stroke: rgba(228, 211, 185, 0.2); stroke-width: 1.3; stroke-dasharray: 2 6; }
+.tt-edge { fill: none; stroke: rgba(228, 211, 185, 0.4); stroke-width: 1.8; stroke-linecap: round; transition: opacity 0.2s; }
+/* a line to another Zweig: a fine vein, so the shape of each Zweig stays clear */
+.tt-edge.is-cross { stroke: rgba(126, 163, 164, 0.3); stroke-width: 1.2; }
+.tt-edge.on-path, .tt-twig.on-path { stroke: var(--copper-bright); stroke-width: 3.2; }
+.tt-root { fill: none; stroke-width: 2.6; stroke-linecap: round; opacity: 0.85; }
+
+.tt-node { cursor: pointer; outline: none; transition: opacity 0.2s; }
+.tt-hit { fill: transparent; }
+.tt-halo { fill: none; stroke: var(--copper-bright); stroke-width: 2.2; opacity: 0; }
+.tt-node.is-picked .tt-halo { opacity: 1; }
+.tt-node:focus-visible .tt-halo { opacity: 1; stroke: var(--ivory-bright); }
+.tt-shadow { fill: #000; opacity: 0.5; }
+.tt-rim { stroke: #0a0f10; stroke-width: 1; }
+.tt-rim-edge { fill: none; stroke: #0a0f10; stroke-width: 1; }
+.tt-copper { fill: url(#sh-rim); stroke: #0a0f10; stroke-width: 1; }
+.tt-gap { fill: #0a0f10; }
+.tt-face { fill: url(#sh-face); stroke: #0a0d11; stroke-width: 0.8; }
+.tt-ring { fill: none; stroke: rgba(4, 12, 14, 0.4); stroke-width: 0.7; }
+.tt-glow { fill: url(#tt-glow); }
+.tt-emblem, .tt-root-emblem { color: #e3d7c0; fill: currentColor; --engrave: rgba(4, 14, 16, 0.75); }
+.tt-tag rect { fill: #101d21; stroke: rgba(214, 222, 214, 0.12); stroke-width: 0.8; }
+.tt-tag text { font: 11px var(--font-body); fill: var(--text-2); }
+.tt-node.on-path .tt-tag text { fill: var(--ivory-bright); }
+.tt-node.is-picked .tt-tag rect { fill: #1d3137; stroke: var(--copper-bright); }
+
+.tt-svg.has-pick .tt-node { opacity: 0.36; }
+.tt-svg.has-pick .tt-node.on-path, .tt-svg.has-pick .tt-node.is-next { opacity: 1; }
+.tt-svg.has-pick .tt-edge { opacity: 0.3; }
+.tt-svg.has-pick .tt-edge.on-path { opacity: 1; }
+
+/* seen from afar: only the shape of the tree, every talent a light in the
+   colour of its value */
+.tt-svg.is-far .tt-tag, .tt-svg.is-far .tt-node .tt-emblem, .tt-svg.is-far .tt-node .tt-face, .tt-svg.is-far .tt-node .tt-ring { display: none; }
+.tt-svg.is-far .tt-body, .tt-svg.is-far .tt-halo { transform: scale(1.4); }
+.tt-svg.is-far .tt-edge { stroke-width: 2.6; }
+.tt-svg.is-far .tt-edge.is-cross { stroke-width: 1.6; }
+
+.tt-plaque rect { fill: #14262b; stroke: rgba(232, 121, 31, 0.65); stroke-width: 1; }
+.tt-plaque text { font: 600 12px var(--font-display); letter-spacing: 1.5px; fill: var(--ivory); }
+.tt-knot { fill: var(--copper-bright); stroke: #0a0f10; stroke-width: 0.6; }
+.tt-sportname { font: 600 22px var(--font-display); letter-spacing: 0.04em; fill: var(--ivory-bright); }
+.tt-motto { font: italic 13px var(--font-body); fill: var(--text-2); }
+.tt-rootstat text { font: 600 10.5px var(--font-display); letter-spacing: 1px; }
+.tt-daily { font: 600 11px var(--font-display); letter-spacing: 3px; fill: var(--copper-bright); }
+
+.tt-zoom { position: absolute; z-index: 1; left: 8px; top: 8px; display: grid; gap: 6px; }
+.tt-zoom .icon-btn { width: 36px; height: 36px; background: rgba(16, 29, 33, 0.92); border-color: var(--line-strong); color: var(--ivory); font-size: 20px; line-height: 1; }
+
+/* the card of a talent: at the bottom on a phone, at the side on wide screens */
+.tt-card {
+  position: absolute;
+  z-index: 2;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-height: 54%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 16px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(246, 161, 82, 0.5);
+  background: linear-gradient(180deg, rgba(31, 47, 52, 0.985), rgba(19, 30, 33, 0.985));
+  box-shadow: inset 0 1px 0 rgba(244, 236, 222, 0.1), 0 10px 26px rgba(0, 0, 0, 0.55);
+  cursor: auto;
+  touch-action: pan-y;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.tt-card-inner { display: grid; gap: 10px; }
+.tt-card-close { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; }
+.tt-card .eyebrow { padding-right: 40px; font-size: 11px; letter-spacing: 0.14em; }
+.tt-card-title { margin-top: -6px; padding-right: 40px; font-family: var(--font-display); font-size: 21px; line-height: 1.2; color: var(--ivory-bright); }
+.tt-card-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-stat { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 6px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--stat) 55%, transparent); background: color-mix(in srgb, var(--stat) 12%, transparent); color: var(--stat); font-size: 12.5px; }
+.tt-stat .icon { width: 15px; height: 15px; }
+.tt-card-text { color: var(--text); }
+.tt-card-mark { padding: 8px 0 8px 12px; border-left: 2px solid var(--copper); }
+.tt-card-mark .label { margin-bottom: 3px; }
+.tt-card-mark p:last-child { color: var(--ivory-bright); }
+.tt-card-daily { font-size: 13.5px; color: var(--copper-bright); }
+.tt-links .label { margin-bottom: 6px; }
+.tt-link-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--stat, var(--copper));
+  border-radius: 4px;
+  background: rgba(244, 236, 222, 0.03);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.tt-jump { border-left-color: var(--copper); color: var(--ivory-bright); }
+.tt-jump .icon { width: 16px; height: 16px; color: var(--copper-bright); }
+
+@media (min-width: 820px) {
+  .tt-card { left: auto; top: 10px; right: 10px; bottom: auto; width: 332px; max-height: calc(100% - 20px); }
+}
+
+/* The crown: all sports */
+.tc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.tc-sport { display: grid; justify-items: center; gap: 6px; padding: 14px 10px; text-align: center; }
+.tc-sport .shield { --shield-w: 54px; }
+.tc-sport-name { font-family: var(--font-display); font-weight: 600; color: var(--ivory-bright); }
+.tc-sport-motto { font-size: 12.5px; color: var(--text-2); }
