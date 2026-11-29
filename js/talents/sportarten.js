@@ -14,10 +14,14 @@ import ropeskipping from './sportarten/ropeskipping.js';
 import schwimmen from './sportarten/schwimmen.js';
 import wandern from './sportarten/wandern.js';
 import bouldern from './sportarten/bouldern.js';
+import boxen from './sportarten/boxen.js';
+import taichi from './sportarten/taichi.js';
+import badminton from './sportarten/badminton.js';
 import tischtennis from './sportarten/tischtennis.js';
 import tennis from './sportarten/tennis.js';
 
 export const SPORTARTEN = [
+  taichi,
   yoga,
   calisthenics,
   kettlebell,
@@ -29,8 +33,10 @@ export const SPORTARTEN = [
   wandern,
   joggen,
   ropeskipping,
+  boxen,
   tischtennis,
   tennis,
+  badminton,
 ];
 
 let built = null;
