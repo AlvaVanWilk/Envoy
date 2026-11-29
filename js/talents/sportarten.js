@@ -17,6 +17,9 @@ import bouldern from './sportarten/bouldern.js';
 import boxen from './sportarten/boxen.js';
 import taichi from './sportarten/taichi.js';
 import badminton from './sportarten/badminton.js';
+import eislaufen from './sportarten/eislaufen.js';
+import slackline from './sportarten/slackline.js';
+import parkour from './sportarten/parkour.js';
 import tischtennis from './sportarten/tischtennis.js';
 import tennis from './sportarten/tennis.js';
 
@@ -26,8 +29,10 @@ export const SPORTARTEN = [
   calisthenics,
   kettlebell,
   bouldern,
+  parkour,
   skateboard,
   inline,
+  eislaufen,
   schwimmen,
   ebike,
   wandern,
@@ -37,6 +42,7 @@ export const SPORTARTEN = [
   tischtennis,
   tennis,
   badminton,
+  slackline,
 ];
 
 let built = null;
