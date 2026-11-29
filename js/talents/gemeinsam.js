@@ -98,6 +98,82 @@ export const GEMEINSAM = {
     text: 'Nach jedem Punkt derselbe kleine Ablauf: wegdrehen, ausatmen, den nächsten Ball planen. Der letzte Punkt bleibt zurück.',
     merkmal: 'Nach einem Fehler sieht der nächste Ballwechsel aus wie jeder andere.',
   },
+  // --- auf Rollen und Kufen --------------------------------------------------------
+  'helm-schoner': {
+    name: 'Helm und Schoner', art: 'wissen', werte: ['gelassenheit'],
+    text: 'Helm, Handgelenk-, Ellbogen- und Knieschoner. Sie sitzen fest und gehören zu jeder Fahrt.',
+    merkmal: 'Ohne sie fühlt sich das Losfahren falsch an.',
+  },
+  'fallen-schoner': {
+    name: 'Fallen lernen', art: 'technik', werte: ['gelassenheit', 'beweglichkeit'],
+    text: 'Tief gehen, auf die Knieschoner fallen und rutschen, die Hände flach auf den Schonern statt auf dem gestreckten Arm. Erst im Stand, dann im Rollen.',
+    merkmal: 'Ein Sturz endet im Rutschen.',
+  },
+  'park-regeln': {
+    name: 'Regeln im Park', art: 'wissen', werte: ['gelassenheit'],
+    text: 'Erst schauen, dann fahren: die Wege der anderen beachten, nacheinander starten, nicht in der Landung stehen bleiben, Rücksicht auf Kleinere.',
+    merkmal: 'Vor jedem Start geht ein Blick durch den ganzen Park.',
+  },
+  pumpen: {
+    name: 'Pumpen', art: 'technik', werte: ['beweglichkeit', 'kraft'],
+    text: 'In der Rundung Schwung holen, ohne anzuschieben: beim Hinauffahren leicht werden, beim Hinunterfahren in die Knie drücken.',
+    merkmal: 'Von Seite zu Seite geht es höher hinauf.',
+  },
+  grundstellung: {
+    name: 'Grundstellung', art: 'grundlage', werte: ['beweglichkeit'],
+    text: 'Die Füße hüftbreit, die Knie gebeugt bis über die Zehen, der Oberkörper leicht vor, die Hände vorn im Blick. Das Gewicht liegt auf der Fußmitte.',
+    merkmal: 'Ein kleiner Stoß von vorn brächte nichts ins Wanken.',
+  },
+  'einbein-gleiten': {
+    name: 'Einbeinig gleiten', art: 'technik', werte: ['beweglichkeit', 'gelassenheit'],
+    text: 'Das ganze Gewicht ruht auf einem Bein, das andere schwebt. Nase, Knie und Fußspitze liegen übereinander.',
+    merkmal: 'Fünf Sekunden auf jedem Bein, in einer geraden Linie.',
+  },
+  zitronen: {
+    name: 'Zitronen', art: 'grundlage', werte: ['beweglichkeit'],
+    text: 'Die Füße gleiten auseinander und wieder zusammen und zeichnen Zitronen auf den Boden. Der Antrieb kommt aus dem Druck der Innenkanten.',
+    merkmal: 'Zehn Zitronen hintereinander, ohne einen Fuß zu heben.',
+  },
+  'pflug-stopp': {
+    name: 'Pflug-Stopp', art: 'technik', werte: ['beweglichkeit', 'kraft'],
+    text: 'Die Füße gleiten weit auseinander, die Spitzen drehen nach innen, die Knie drücken nach innen. Die Innenkanten bremsen.',
+    merkmal: 'Das Tempo sinkt gleichmäßig, die Füße laufen nicht zusammen.',
+  },
+  't-stopp': {
+    name: 'T-Stopp', art: 'technik', werte: ['beweglichkeit'],
+    text: 'Ein Fuß gleitet geradeaus, der andere setzt quer dahinter auf und schleift. Das Gewicht bleibt auf dem vorderen Bein.',
+    merkmal: 'Die Fahrt bleibt gerade, der Körper dreht sich nicht mit.',
+  },
+  'hockey-stopp': {
+    name: 'Hockey-Stopp', art: 'technik', werte: ['beweglichkeit', 'kraft', 'gelassenheit'],
+    text: 'Beide Füße drehen blitzschnell quer zur Fahrt, die Knie gehen tief, die Kanten rutschen und bremsen.',
+    merkmal: 'Aus voller Fahrt zum Stand auf wenigen Metern.',
+  },
+  uebersetzen: {
+    name: 'Übersetzen', art: 'technik', werte: ['beweglichkeit', 'kraft'],
+    text: 'In der Kurve steigt der äußere Fuß über den inneren und setzt innen auf. Beide Beine stoßen ab, die Kurve wird schneller statt langsamer.',
+    merkmal: 'Im Kreis geht es in beide Richtungen gleich rund.',
+  },
+  'rueckwaerts-fahren': {
+    name: 'Rückwärts fahren', art: 'technik', werte: ['beweglichkeit', 'gelassenheit'],
+    text: 'Zitronen rückwärts: Die Fersen führen, die Knie bleiben gebeugt, der Blick geht über die Schulter.',
+    merkmal: 'Eine ganze Bahn rückwärts, mit Blick nach hinten.',
+  },
+  'rueckwaerts-uebersetzen': {
+    name: 'Rückwärts übersetzen', art: 'technik', werte: ['beweglichkeit', 'kraft'],
+    text: 'Rückwärts im Kreis: Der äußere Fuß kreuzt vor dem inneren, das innere Bein stößt unter dem Körper nach außen ab.',
+    merkmal: 'Der Kreis wird mit jedem Schritt schneller.',
+  },
+  mohawk: {
+    name: 'Mohawk', art: 'technik', werte: ['beweglichkeit'],
+    text: 'Aus der Vorwärtsfahrt öffnet sich ein Fuß nach hinten und setzt rückwärts auf, der andere folgt. Die Fahrt geht ohne Halt rückwärts weiter.',
+    merkmal: 'Vor dem Drehen und danach ist das Tempo gleich.',
+  },
+  dreier: {
+    name: 'Dreier', art: 'technik', werte: ['beweglichkeit', 'gelassenheit'],
+    text: 'Eine Drehung auf einem Bein von vorwärts nach rückwärts. Die Spur zeichnet eine Drei.',
+    merkmal: 'Der freie Fuß bleibt während der Drehung in der Luft.',
+  },
   // --- Rumpf, Stütz und Halt ----------------------------------------------
   brett: {
     name: 'Brett', art: 'grundlage', werte: ['kraft'], tageswerk: 'Das Brett',
