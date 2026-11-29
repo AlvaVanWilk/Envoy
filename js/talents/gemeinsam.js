@@ -46,6 +46,58 @@ export const GEMEINSAM = {
     text: 'Strecke, Höhenmeter, Wetter, Einkehr und einen kürzeren Rückweg vorher kennen.',
     merkmal: 'Unterwegs gibt es keine Überraschung, die nicht eingeplant war.',
   },
+  // --- mit dem Seil -------------------------------------------------------------
+  grundsprung: {
+    name: 'Grundsprung', art: 'grundlage', werte: ['ausdauer', 'beweglichkeit'],
+    text: 'Ein kleiner Sprung pro Durchschlag, beidbeinig, auf den Ballen. Die Handgelenke drehen das Seil, die Ellbogen bleiben am Körper.',
+    merkmal: 'Fünfzig Sprünge am Stück, leise und auf demselben Fleck.',
+  },
+  boxerschritt: {
+    name: 'Boxerschritt', art: 'technik', werte: ['ausdauer', 'beweglichkeit'],
+    text: 'Das Gewicht wandert von Sprung zu Sprung von einem Fuß auf den anderen, der freie Fuß tippt nur mit.',
+    merkmal: 'Das geht minutenlang, weil immer ein Bein ausruht.',
+  },
+  'double-under': {
+    name: 'Double Under', art: 'meilenstein', werte: ['ausdauer', 'beweglichkeit', 'kraft'],
+    text: 'Der Doppeldurchschlag: Das Seil geht bei einem Sprung zweimal unter den Füßen durch. Die Handgelenke drehen schnell, der Sprung ist nur wenig höher.',
+    merkmal: 'Zwei Pfiffe des Seils, dann eine weiche Landung.',
+  },
+  // --- mit Schläger und Ball ------------------------------------------------------
+  bereitschaft: {
+    name: 'Bereitschaft', art: 'grundlage', werte: ['beweglichkeit', 'gelassenheit'],
+    text: 'Füße etwa schulterbreit, Knie gebeugt, das Gewicht auf den Ballen, der Schläger vor dem Körper. Aus dieser Haltung geht es in jede Richtung.',
+    merkmal: 'Vor jedem Schlag des Gegenübers steht diese Haltung wieder.',
+  },
+  'ball-im-blick': {
+    name: 'Ball im Blick', art: 'grundlage', werte: ['gelassenheit', 'beweglichkeit'],
+    text: 'Die Augen begleiten den Ball vom Schläger des Gegenübers bis zum eigenen Treffpunkt.',
+    merkmal: 'Der Moment des Treffens ist zu sehen, nicht nur zu spüren.',
+  },
+  nachstellschritt: {
+    name: 'Nachstellschritt', art: 'technik', werte: ['beweglichkeit'],
+    text: 'Seitwärts gehen, ohne die Füße zu kreuzen: Ein Fuß setzt, der andere rückt nach. Der Körper bleibt nach vorn gewandt.',
+    merkmal: 'Der Kopf bleibt dabei auf einer Höhe.',
+  },
+  'split-step': {
+    name: 'Split-Step', art: 'technik', werte: ['beweglichkeit'],
+    text: 'Ein kleiner Sprung in den breiten Stand, genau wenn das Gegenüber den Ball trifft. Die Landung federt in die Richtung des Balls.',
+    merkmal: 'Der erste Schritt kommt, bevor der Ball über dem Netz ist.',
+  },
+  wurfbewegung: {
+    name: 'Wurfbewegung', art: 'grundlage', werte: ['kraft', 'beweglichkeit'],
+    text: 'Einen Ball weit über Kopf werfen: seitlich stehen, der Ellbogen führt, Hüfte und Schulter drehen nach vorn, der Arm peitscht hinterher.',
+    merkmal: 'Der Wurf beginnt in den Beinen und endet in den Fingerspitzen.',
+  },
+  'schnitt-lesen': {
+    name: 'Schnitt lesen', art: 'wissen', werte: ['gelassenheit', 'beweglichkeit'],
+    text: 'An Schlägerbewegung, Flugbahn und Absprung erkennen, wie sich der Ball dreht.',
+    merkmal: 'Der Schläger steht schon richtig, bevor der Ball da ist.',
+  },
+  'ruhe-zwischen-punkten': {
+    name: 'Ruhe zwischen Punkten', art: 'technik', werte: ['gelassenheit'],
+    text: 'Nach jedem Punkt derselbe kleine Ablauf: wegdrehen, ausatmen, den nächsten Ball planen. Der letzte Punkt bleibt zurück.',
+    merkmal: 'Nach einem Fehler sieht der nächste Ballwechsel aus wie jeder andere.',
+  },
   // --- Rumpf, Stütz und Halt ----------------------------------------------
   brett: {
     name: 'Brett', art: 'grundlage', werte: ['kraft'], tageswerk: 'Das Brett',

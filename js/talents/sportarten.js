@@ -8,6 +8,9 @@ import calisthenics from './sportarten/calisthenics.js';
 import kettlebell from './sportarten/kettlebell.js';
 import ebike from './sportarten/ebike.js';
 import joggen from './sportarten/joggen.js';
+import ropeskipping from './sportarten/ropeskipping.js';
+import tischtennis from './sportarten/tischtennis.js';
+import tennis from './sportarten/tennis.js';
 
 export const SPORTARTEN = [
   yoga,
@@ -15,6 +18,9 @@ export const SPORTARTEN = [
   kettlebell,
   ebike,
   joggen,
+  ropeskipping,
+  tischtennis,
+  tennis,
 ];
 
 let built = null;
