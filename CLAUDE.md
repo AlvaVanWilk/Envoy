@@ -432,8 +432,8 @@ Regeln für Claude:
   Spezifikation nachziehen, nicht stillschweigend auseinanderlaufen lassen.
 - Kleine, lesbare Module. Die Nutzerin ist keine Entwicklerin und muss den Code lesen
   können, um Vertrauen zu haben.
-- Deutsche UI-Texte knapp und ohne erklärende Kleingedruckte. Keine Motivationssprüche,
-  keine Ausrufezeichen, kein Coaching-Ton.
+- Deutsche UI-Texte knapp und ohne erklärende Kleingedruckte. Keine Ausrufezeichen, kein
+  Coaching-Ton.
 - „XP“ und „Level“ gibt es nur je Stat, nie für den Helden selbst (Punkt 4 oben). Ein Wert
   steht als Zahl mit Punkt und drei Stellen, „1.375“: vorn groß das Level, dahinter klein,
   wie weit es bis zum nächsten ist, nie aufgerundet (`statValue` in `js/formulas.js`).
