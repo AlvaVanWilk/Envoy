@@ -15,9 +15,13 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
 
 1. **Die App entscheidet, was heute zu tun ist.** Der Nutzer wählt seine Tagesaufgaben
    nie selbst aus. Das ist der Kernmechanismus, nicht eine Komfortfunktion.
-2. **Widerstand abbauen, nicht Leistung steigern.** Löst eine vorgegebene Aufgabe den
-   Gedanken „das will ich gar nicht machen" aus, hat das System versagt. Kein Wording,
-   keine Mechanik und kein Vorschlag darf Richtung Leistungsdruck kippen.
+2. **Kleiner Einstieg, echte Progression.** Die App ist ambitioniert. Die Einstiegshürde ist
+   niedrig, aber vor allem soll sie echte sportliche Progression sichtbar machen und begleiten,
+   mit klaren, messbaren Anforderungen (Sätze, Wiederholungen, Zeiten, Strecken, Gewichte). Der
+   Envoy wird stark, vor allem aber wird der echte Spieler stark; der Envoy hat nichts geschafft,
+   was der Spieler nicht wirklich geschafft hat. (So gesagt von der Nutzerin am 30.11.2026. Die
+   frühere Fassung dieses Punkts, die Leistung und jeden Druck ausschloss, war ein Missverständnis
+   und gilt nicht; nichts mehr daraus ableiten.)
 3. **Ausrüstung erhöht nie Stats.** Sie stellt Voraussetzungen und gibt Fähigkeiten.
 4. **Es gibt kein Helden-XP und kein Heldenlevel.** XP existiert nur pro Stat.
 5. **Spielverluste kosten nie zusätzliche reale Aufgaben.** Eine Kampfniederlage kostet
@@ -182,18 +186,32 @@ Talentbaum bei allen vier Stats auf 10 (Inhalt folgt).
 
 - Talentbaum: existiert nur als Rundschild mit Schloss im Menü; Antippen öffnet eine eigene
   Seite, die den Abstand der vier Werte zu Level 10 zeigt, sonst keine Funktion dahinter.
-  Als Inhalt gibt es einen Entwurf (so gewünscht, 5.23): Bäume für 19 Sportarten, zu sehen
-  nur in der Testfassung. Seit 5.24 (so gewünscht) eine einzige Karte: die Krone von oben,
-  die sich beim Hineinzoomen wie ein Fächer öffnet, bis die Talente Schilde mit Namen sind
-  (`js/ui/talentmap.js`, `js/ui/talentdraw.js`, auf Canvas; kein eigener Aufbau für die
-  Nahansicht), und das Arbeiten an einem Talent: auswählen („Daran arbeiten“), die Aufgabe
-  an einer festen Zahl von Tagen erfüllen (Grundlage und Technik drei, sonst einmal; Summe,
-  nie Serie), dann läuft ein Licht vom Stamm dorthin und Gold fließt durch die Linien
-  (`js/talents/progress.js`, `js/ui/talentcard.js`, Ereignis `talent`). Talente bewirken im
-  Spiel nichts. Beschreibung, Regeln für die Texte und die offenen Entscheidungen in
+  Als Inhalt gibt es einen Entwurf (so gewünscht, 5.23), zu sehen nur in der Testfassung:
+  Bäume für zwölf Sportarten, alle auf eine Frau zugeschnitten (so gewünscht, 5.25: Yoga,
+  Calisthenics, Bouldern, Gerätetraining, Kettlebell, Joggen, Wandern, E-Bike, Schwimmen,
+  Tennis, Rope Skipping, Skateboard). Er soll echte sportliche Progression von null an
+  zeigen: Jedes Talent hat eine **Schranke in Zahlen** (Sätze, Wiederholungen, Zeiten,
+  Strecken, Gewichte, Grade; so gewünscht: keine „Aufgaben“, `js/talents/schranke.js`).
+  Eine einzige Karte (seit 5.24): die Krone von oben, die sich wie ein Fächer öffnet, bis
+  die Talente Schilde mit Namen sind (`js/ui/talentmap.js`, `js/ui/talentdraw.js`, auf
+  Canvas); geführt (seit 5.25, so gewünscht): ein Tipp auf einen Ast fliegt direkt in die
+  Sportart, dazwischen bleibt nichts stehen, in den Stamm lässt sich nicht zoomen, und das
+  Fenster kann die Bäume nie verlassen (auf einer leeren Stelle gleitet die Karte zum
+  nächsten Talent; ein Zweig, der auf einem anderen aufbaut, setzt weiter oben an). An einem
+  Talent arbeiten (`js/ui/talentcard.js`,
+  Ereignis `talent`): Einheiten mit den geschafften Zahlen eintragen; geschafft, wenn die
+  Schranke in drei Einheiten erreicht ist, höchstens 14 Tage auseinander (Tests einmal;
+  gleich in der ersten Einheit erreicht zählt sofort, `js/talents/progress.js`). Geschafftes
+  hält 6 bis 16 Wochen ohne Training und verblasst dann von den Spitzen zum Stamm hin; eine
+  Einheit an der Schranke bringt es zurück (`js/talents/stand.js`; so gewünscht: der Envoy
+  hat nichts, was der Spieler nicht wirklich kann). Geteilte Talente sind eine
+  Oder-Schranke: offen, sobald eine Sportart sie erreicht, geschafft überall, weiter geht
+  es in einer anderen Sportart erst, wenn auch deren eigener Weg dorthin geschafft ist.
+  Talente bewirken im Spiel nichts. Beschreibung und offene Entscheidungen in
   `docs/talentbaum.md`, alle Talente in `docs/talentbaum-liste.md` (erzeugt mit
-  `node tools/talentliste.mjs`). Was Talente bewirken und wann sie in die echte Fassung
-  kommen, entscheidet die Nutzerin; nichts davon vorwegnehmen
+  `node tools/talentliste.mjs`). Die Zahlen der Schranken sieht die Nutzerin noch durch;
+  was Talente bewirken und wann sie in die echte Fassung kommen, entscheidet sie; nichts
+  davon vorwegnehmen
 - Rundgänge für die anderen Seiten (folgen später)
 - Mehrspieler über die Arena hinaus, Freunde, Chat
 - Ernährungsmodul

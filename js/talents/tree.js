@@ -1,27 +1,42 @@
 // Talentbaum: turns the list of a sport into a tree that can be drawn.
 //
 // A sport (see sportarten/) is a list of Zweige, each a list of talents. A
-// talent names what it builds on (`nach`); from that alone the tree is laid
-// out: how high a talent sits (its tier) and where it stands in its Zweig.
+// talent names what it builds on (`nach`) and its Schranke, the standard in
+// numbers that has to be reached. From `nach` alone the tree is laid out:
+// how high a talent sits (its tier) and where it stands in its Zweig.
 // A talent that several sports share is written once (gemeinsam.js) and only
 // placed in a sport (`teil`), with what it builds on there.
 //
 // Nothing here touches the page, so the tests can check every tree.
 
+// grundlage: something that is trained (strength, endurance, mobility);
+// technik: something one learns to do; meilenstein: a test on the way;
+// wipfel: the top of a line.
 export const KINDS = {
   grundlage: 'Grundlage',
   technik: 'Technik',
-  wissen: 'Wissen',
   meilenstein: 'Meilenstein',
   wipfel: 'Wipfel',
 };
 export const STAT_IDS = ['kraft', 'ausdauer', 'beweglichkeit', 'gelassenheit'];
 
-// The name of a talent under its shield: at most two short lines.
+// The name of a talent under its shield: at most two short lines, about
+// equally long, so that a number keeps its unit („Schwung“ / „16 kg“).
 export const LABEL_LINE = 16;
 export function wrapName(name) {
   // break at spaces and after hyphens
   const words = name.split(/(?<=-)|\s+/).filter(Boolean);
+  const join = (list) => list.reduce((line, word) => (line && !line.endsWith('-') ? `${line} ${word}` : line + word), '');
+  if (name.length <= LABEL_LINE || words.length === 1) return [join(words)];
+  // two lines: the break that leaves the longer one as short as possible
+  let best = null;
+  for (let i = 1; i < words.length; i += 1) {
+    const lines = [join(words.slice(0, i)), join(words.slice(i))];
+    const longest = Math.max(lines[0].length, lines[1].length);
+    if (!best || longest < best.longest) best = { lines, longest };
+  }
+  if (best.longest <= LABEL_LINE + 3) return best.lines;
+  // longer than two lines hold: line by line
   const lines = [];
   for (const word of words) {
     const last = lines[lines.length - 1];
@@ -47,9 +62,14 @@ function resolve(sport, shared) {
         art: base.art,
         werte: base.werte,
         text: base.text,
-        merkmal: base.merkmal,
+        schranke: base.schranke,       // what has to be reached, in numbers (schranke.js)
+        zusatz: base.zusatz || null,   // a few words that belong to the Schranke („je Seite“)
+        // only where a talent differs from the rule of its kind (progress.js)
+        mal: base.mal || null,
+        abstand: base.abstand || null,
+        halt: base.halt || null,
+        koennen: Boolean(base.koennen),
         tageswerk: base.tageswerk || null,
-        tage: base.tage || null,       // days its Aufgabe asks for, if not as its kind says (progress.js)
         hier: entry.hier || null,
         shared: Boolean(entry.teil),
         nach: entry.nach || [],

@@ -2,10 +2,11 @@
 // stats reach level 10; until then it tells how far away that is.
 //
 // What grows in it is being worked out: one map of all talents, the crown
-// seen from above (talentmap.js). Zooming in opens it like a fan until the
-// talents can be read; a talent can be taken up and worked on. All of this
-// is only shown in the test copy of the app (see stage.js). The real app
-// keeps the page with the lock and loads none of it.
+// seen from above (talentmap.js). A tap flies into a sport, where the crown
+// has opened like a fan and the talents can be read. Every talent has a
+// Schranke in numbers; whoever works on it writes down her sessions. All of
+// this is only shown in the test copy of the app (see stage.js). The real
+// app keeps the page with the lock and loads none of the trees.
 
 import { h, icon, replaceChildren } from './dom.js';
 import { STATS } from '../config.js';
@@ -76,21 +77,36 @@ function buildPage(game, parts) {
   });
   showChips(null);
 
-  // what is being worked on, and how much is done
-  const showWork = (talente) => {
-    const active = Object.keys(talente).filter((id) => talente[id].aktiv && map.find(id));
-    const done = Object.keys(talente).filter((id) => talente[id].fertig && map.find(id)).length;
+  // what is being worked on, what wants to be kept alive, and how much is done
+  const row = (id, note) => {
+    const item = map.find(id);
+    return h('button', { class: 'tm-working-row', onclick: () => map.pick(item) },
+      icon(sportIcons.sportIcon(item.sport)),
+      h('span', { class: 'tm-working-name' }, item.node.name),
+      note);
+  };
+  const showWork = () => {
+    const ids = [...map.scene.places.keys()];
+    const active = ids.filter((id) => map.stateOf(id) === 'arbeit');
+    const done = ids.filter((id) => map.stateOf(id) === 'fertig').length;
+    // the tips of what is done that fade soon, and what has faded and can be brought back
+    const due = ids.map((id) => [id, map.infoOf(id)])
+      .filter(([, info]) => (info.state === 'fertig' && info.tip && info.tageNoch <= 14) || (info.state === 'verblasst' && info.bereit))
+      .sort((a, b) => a[1].tageNoch - b[1].tageNoch)
+      .slice(0, 6);
     replaceChildren(work,
       sectionTitle('In Arbeit', done > 0 ? h('span', { class: 'title-note' }, `${done} geschafft`) : null),
       active.length === 0
         ? h('p', { class: 'tm-working-none' }, 'Noch nichts. Ein Talent antippen und „Daran arbeiten“ wählen.')
         : h('div', { class: 'tm-working-list' }, active.map((id) => {
-          const item = map.find(id);
-          return h('button', { class: 'tm-working-row', onclick: () => map.pick(item) },
-            icon(sportIcons.sportIcon(item.sport)),
-            h('span', { class: 'tm-working-name' }, item.node.name),
-            cards.pips(talente[id].tage.length, progress.daysNeeded(item.node)));
-        })));
+          const info = map.infoOf(id);
+          return row(id, cards.pips(info.treffer, info.rule.mal));
+        })),
+      due.length === 0 ? null : [
+        sectionTitle('Erhalten'),
+        h('div', { class: 'tm-working-list' }, due.map(([id, info]) => row(id, h('span', { class: `tm-due ${info.state === 'verblasst' ? 'is-faded' : ''}` },
+          info.state === 'verblasst' ? 'verblasst' : info.tageNoch === 0 ? 'bis heute' : `noch ${info.tageNoch} ${info.tageNoch === 1 ? 'Tag' : 'Tage'}`)))),
+      ]);
   };
 
   // the list of the sports leads into them (on a phone the map lies above it)
@@ -108,7 +124,16 @@ function buildPage(game, parts) {
   // what the colours and the rings on the map mean
   const legend = h('div', { class: 'tc-legend' },
     STATS.map((st) => h('span', { class: 'tt-stat', 'data-stat': st.id }, icon(STAT_ICONS[st.id]), st.name)),
-    h('div', { class: 'tm-states' }, [['offen', 'offen'], ['arbeit', 'in Arbeit'], ['fertig', 'geschafft']].map(([state, text]) => h('span', { class: 'tm-state', 'data-state': state }, h('i', {}), text))));
+    h('div', { class: 'tm-states' }, [['offen', 'offen'], ['arbeit', 'in Arbeit'], ['fertig', 'geschafft'], ['verblasst', 'verblasst']].map(([state, text]) => h('span', { class: 'tm-state', 'data-state': state }, h('i', {}), text))));
+
+  // Only for trying out: look at the map as it will be some weeks from now, to see what fades.
+  let later = 0;
+  const probe = h('div', { class: 'tm-probe' });
+  const showProbe = () => replaceChildren(probe,
+    h('span', {}, later === 0 ? 'Probe: Stand von heute.' : `Probe: Stand in ${later / 7} Wochen.`),
+    h('button', { class: 'btn text small', onclick: () => { later += 28; refresh(); } }, '4 Wochen weiter'),
+    later === 0 ? null : h('button', { class: 'btn text small', onclick: () => { later = 0; refresh(); } }, 'Heute'));
+  let refresh = () => {};
 
   const lock = h('div', {});
   const el = h('section', { class: 'view talent-view tm-view' },
@@ -116,7 +141,7 @@ function buildPage(game, parts) {
     chips,
     h('div', { class: 'tm-grid' },
       map.el,
-      h('div', { class: 'tm-side' }, work, legend, list)),
+      h('div', { class: 'tm-side' }, work, legend, probe, list)),
     lock);
 
   // An address like #talente/yoga or #talente/yoga/kraehe leads straight to
@@ -134,13 +159,16 @@ function buildPage(game, parts) {
     }, 60);
   };
 
+  refresh = () => {
+    map.refresh(game.state.world.talente || {}, later);
+    showWork();
+    showCard();
+    showProbe();
+  };
   return {
     el,
     update(g) {
-      const talente = g.state.world.talente || {};
-      map.refresh(talente);
-      showWork(talente);
-      showCard();
+      refresh();
       replaceChildren(lock, lockPanel(g));
       followAddress();
     },

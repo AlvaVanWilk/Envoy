@@ -12,8 +12,11 @@ Alle Zahlen stehen im Code an einer Stelle: `js/config.js`.
 Die App verbindet zwei Seiten, die sich gegenseitig tragen.
 
 Die **Gesundheits-Seite** ist der eigentliche Zweck: eine gesunde Lebensweise in
-machbaren Schritten etablieren. Oberste Priorität ist der Abbau von Widerständen,
-nicht Leistungssteigerung. Näher an der 1-%-Methode als an Freeletics.
+machbaren Schritten etablieren, mit niedriger Einstiegshürde. Von dort aus ist die App
+ambitioniert: Sie soll echte sportliche Progression sichtbar machen und begleiten, mit
+klaren, messbaren Anforderungen. Der Envoy wird stark, vor allem aber wird der echte
+Spieler stark (so gesagt am 30.11.2026; eine frühere Fassung dieses Absatzes, die
+Leistungssteigerung ausschloss, gilt nicht).
 
 Die **RPG-Seite** ist die äußere Gaming-Schicht. Ein Held, dessen Werte (Stats)
 ausschließlich durch reale gesunde Aufgaben steigen, nie durch Kämpfe. Sie liefert
@@ -259,8 +262,8 @@ Gelassenheit liegen“, alle vier: „Gestern blieb das Tageswerk liegen“), da
 Pause kostet nichts. Bleibt sie heute auch liegen, verliert dein Envoy ab morgen etwas von
 dem, was er sich bei Kraft erarbeitet hat.“ Den ersten Satz nur, wenn gestern der erste
 Tag ohne die Aufgabe war. Knöpfe „Später“ und „Zum Tageswerk“; Esc oder ein Tipp daneben
-schließt es. Einmal am Tag je Gerät (`dayNote` in den Einstellungen des Geräts). Ruhig und
-sachlich, ohne Ausrufezeichen und ohne Zahl: Es soll warnen, nicht drängen (Punkt 2).
+schließt es. Einmal am Tag je Gerät (`dayNote` in den Einstellungen des Geräts). Sachlich,
+ohne Ausrufezeichen und ohne Zahl.
 
 ### Tagesgrenze
 
@@ -284,38 +287,93 @@ Ausgangsdokument beschrieben und wird in Phase 2 umgesetzt.
 | Beweglichkeit | verzweigt nach Körperregion | Spezialisierungsäste: Yoga, Animal-like, Mobility |
 | Gelassenheit | schmal und tief | Meditation wird länger und tiefer, nicht breiter |
 
-### Bäume der Sportarten (Vorschau, seit 5.23)
+### Bäume der Sportarten (Vorschau, seit 5.23; mit Schranken seit 5.25)
 
-Als Inhalt für den Talentbaum gibt es einen Entwurf nach Sportarten (so gewünscht): 19
-Sportarten mit 768 Talenten, beschrieben in `docs/talentbaum.md`, zum Durchlesen in
+Als Inhalt für den Talentbaum gibt es einen Entwurf nach Sportarten (so gewünscht): zwölf
+Sportarten mit 815 Talenten, beschrieben in `docs/talentbaum.md`, zum Durchlesen in
 `docs/talentbaum-liste.md`. Der Stamm ist das Tageswerk mit den vier Werten, jeder Ast eine
 Sportart, jeder Zweig ein Teilgebiet, jedes Talent ein Knoten mit Namen, Art, Werten, Text
-und Aufgabe. 59 Talente gehören zu mehr als einer Sportart; dort treffen sich
-die Bäume.
+und Schranke. 40 Talente gehören zu mehr als einer Sportart; dort treffen sich die Bäume.
+
+Die Sportarten (seit 5.25, so gewünscht, alle auf eine Frau zugeschnitten): Yoga,
+Calisthenics, Bouldern, Gerätetraining im Fitnessstudio, Kettlebell, Joggen, Wandern, E-Bike,
+Schwimmen, Tennis, Rope Skipping, Skateboard. Für den Anfang herausgenommen: Tai Chi, Parkour,
+Eislaufen, Boxen, Inlineskaten, Tischtennis, Slackline, Badminton.
 
 Zu sehen ist das **nur in der Testfassung** (Seite „Talentbaum“). Die echte Fassung zeigt
 weiter das Schloss.
 
+**Wozu (so gesagt am 30.11.2026):** Der Baum zeigt echte sportliche Progression, von null an
+und, wer will, bis sehr weit. Der Envoy hat nichts geschafft, was der Spieler nicht wirklich
+geschafft hat.
+
 **Eine Karte (seit 5.24, so gewünscht):** Es gibt nur die Krone von oben. Die Nahansicht
-ist dieselbe Zeichnung, näher: Beim Hineinzoomen öffnet sich die Krone wie ein Fächer, bis
-die Talente Schilde mit Namen sind. Ein Tipp auf einen Ast oder ein Talent zeigt seine Karte.
+ist dieselbe Zeichnung, näher: Die Krone öffnet sich wie ein Fächer, bis die Talente Schilde
+mit Namen sind. **Geführt (seit 5.25, so gewünscht):** Es gibt zwei Orte, die Krone und das
+Innere einer Sportart. Ein Tipp auf einen Ast fliegt direkt hinein; dazwischen bleibt nichts
+stehen, und in den Stamm lässt sich nicht zoomen. In einer Sportart lässt sich wandern und
+zoomen, aber nie aus den Bäumen hinaus: nach unten bis zu den Füßen der Zweige, nach oben nur
+so weit, wie in der Breite des Fensters etwas steht (neben einem hohen Zweig führt es zum
+niedrigeren hinunter); bleibt das Fenster auf einer leeren Stelle stehen (zwischen zwei
+Sportarten, in einer Lücke), gleitet die Karte zum nächsten Talent. In Ruhe ist immer
+mindestens ein Talent im Bild. Weiter hinauszoomen führt zur Krone zurück. Ein Tipp auf ein
+Talent zeigt seine Karte. Ein Zweig, dessen erste Talente auf einem anderen Zweig aufbauen,
+setzt weiter oben an: Sein Ast führt bis unter sein erstes Talent, dort steht sein Name. Das
+Schild einer Sportart steht in der Nähe über ihrem höchsten Talent.
 
-**An einem Talent arbeiten (seit 5.24, so gewünscht, angelehnt an feste Stufen wie bei
-Convict Conditioning):** Ein Talent wird ausgewählt („Daran arbeiten“), sobald alles
-geschafft ist, worauf es aufbaut. Seine Aufgabe ist der Satz, an dem sich erkennen lässt,
-dass es sitzt, an einer festen Zahl von Tagen: Grundlage und Technik an drei Tagen, Wissen,
-Meilenstein und Wipfel einmal. Gezählt werden Tage als Summe, nie als Serie; nichts
-verfällt. „Heute gelungen“ zählt einen Tag, „Zurücknehmen“ nimmt den letzten wieder weg,
-„Ruhen lassen“ legt das Talent beiseite. Ist es geschafft, läuft ein Licht vom Stamm dorthin,
-danach fließt Gold durch die Linien. Auf der Karte trägt, was offen ist, einen feinen hellen
-Ring; was in Arbeit ist, einen Ring, der atmet. Ein geteiltes Talent zählt in allen
-Sportarten und ist offen, sobald es in einer von ihnen erreichbar ist.
-Ereignis `talent { talent, was, noetig? }`. Die App misst nichts; sie fragt und glaubt.
-Ein Talent bewirkt im Spiel nichts (keine Werte, keine Belohnung).
+**Die Schranke (seit 5.25, so gewünscht: keine Aufgaben, sondern Progressionsschranken in
+Zahlen):** Jedes Talent hat eine Schranke aus Sätzen, Wiederholungen, Haltezeit, Dauer,
+Strecke, Zeit, Höhenmetern, Gewicht, Treffern von Versuchen oder einem Schwierigkeitsgrad
+(Fontainebleau, SAC-Wanderskala, Singletrail-Skala, Leistungsklasse im Tennis), etwa
+„3 × 10 mit 16 kg“, „5 km in 30:00“, „7 von 10“. Der Text sagt, wann eine Wiederholung
+sauber ist. Arten: Grundlage (wird trainiert), Technik (wird gelernt), Meilenstein (ein Test
+auf dem Weg), Wipfel (das Ende einer Linie). „Wissen“ als Art gibt es nicht mehr.
 
-Offen bleibt, was Talente im Spiel bewirken, wie viele zugleich in Arbeit sein dürfen, wann
-der Talentbaum in die echte Fassung kommt und wie die Bäume zum Aufbau oben passen (Liste in
-`docs/talentbaum.md`).
+**An einem Talent arbeiten (seit 5.25):**
+
+- „Daran arbeiten“ nimmt ein offenes Talent in Arbeit. Nach dem Training wird eine
+  **Einheit** eingetragen: die Zahlen, die gelangen (eine je Tag; eine spätere am selben Tag
+  ersetzt die frühere, „Zurücknehmen“ nimmt die letzte weg). Auch Einheiten unter der
+  Schranke werden festgehalten; die Karte zeigt den Verlauf.
+- **Geschafft** ist ein Talent, wenn die Schranke in drei Einheiten erreicht wurde
+  (Grundlage, Technik), mit höchstens 14 Tagen zwischen zweien davon; nach einer längeren
+  Pause zählt es von vorn. Meilenstein und Wipfel sind Tests: einmal. Wer die Schranke
+  gleich in der ersten Einheit erreicht, hat es sofort geschafft (sie konnte es schon).
+- **Halten:** Geschafftes hält ohne Training eine Frist nach seinem ersten Wert: Kraft 8
+  Wochen, Ausdauer 6, Beweglichkeit 6, Gelassenheit 12; Technik und Gekonntes 16. Eine
+  Einheit an einem Talent hält alles frisch, worauf es aufbaut; das Talent selbst nur eine
+  Einheit, die seine Schranke erreicht.
+- **Verblassen:** Was nicht gehalten wird, verblasst von den Spitzen zum Stamm hin, eine
+  Stufe je Frist; ein Talent verblasst nie, solange noch etwas golden ist, das darauf
+  aufbaut. Eine Einheit, die die Schranke erreicht, bringt ein verblasstes Talent zurück
+  und alles darunter mit.
+- **Geteilte Talente (Oder-Schranke, so gewünscht):** offen, sobald eine ihrer Sportarten
+  sie erreicht; geschafft überall. In einer anderen Sportart geht es von dort aber erst
+  weiter, wenn auch deren eigener Weg vom Stamm bis dorthin golden ist.
+- Eine Obergrenze für Talente in Arbeit gibt es nicht; sie ergibt sich aus dem Training.
+- Auf der Karte: offen mit feinem hellem Ring, in Arbeit mit einem Ring, der atmet,
+  geschafft golden (ein Licht läuft vom Stamm dorthin, dann fließt Gold durch die Linien),
+  verblasst in blassem Messing. Daneben die Listen „In Arbeit“ und „Erhalten“ (Spitzen, die
+  in den nächsten 14 Tagen verblassen, und Verblasstes, das als Nächstes zurückzuholen ist).
+
+Einzelne Talente können von den Regeln abweichen (`mal`, `abstand`, `halt`, `koennen` am
+Talent). Die Zahlen stehen in `js/talents/progress.js`, der Stand aller Talente wird in
+`js/talents/stand.js` berechnet, die Schranke in `js/talents/schranke.js`.
+
+Ereignis `talent { talent, was, wert?, ok?, mal?, abstand? }` mit `was` = `arbeit`, `ruhe`,
+`einheit`, `zurueck`. Eine Einheit hält fest, ob sie die Schranke erreichte und welche Regel
+an dem Tag galt; ändert sich eine Schranke später, bleibt Geschafftes geschafft. Die App
+misst nichts; sie fragt nach den Zahlen und glaubt sie. Ein Talent bewirkt im Spiel nichts
+(keine Werte, keine Belohnung). Das Tageswerk bleibt, wie es ist.
+
+Anders als bei Erfolgen und beim Fleiß der Arena (dort Summen, nie Serien) zählt hier der
+Abstand zwischen den Einheiten, und Geschafftes kann verblassen: so gewünscht, weil der Baum
+zeigen soll, was die Person wirklich kann.
+
+Offen bleibt: die Zahlen der Schranken im Einzelnen (die Nutzerin sieht sie durch), ob die
+App nach dem Körpergewicht fragen darf (Kraftschranken stehen bisher in festen Kilos), was
+Talente im Spiel bewirken, wann der Talentbaum in die echte Fassung kommt und wie die Bäume
+zum Aufbau oben passen (Liste in `docs/talentbaum.md`).
 
 ## Ausrüstung
 

@@ -38,9 +38,12 @@
 //   abbau    { deko }                         a built Deko taken down, half its material back
 //   lage     { inst, lage }                   where a piece lies among the layers of the figure, chosen by
 //                                             the person (a number like the layers of SLOTS, null: as drawn)
-//   talent   { talent, was, noetig? }         working on a talent of the Talentbaum (see talents/progress.js):
-//                                             was 'arbeit' (taken up), 'ruhe' (put down), 'gelungen' (it worked
-//                                             today; noetig = the days it asks for), 'zurueck' (the last day taken back)
+//   talent   { talent, was, wert?, ok?, mal?, abstand? }
+//                                             working on a talent of the Talentbaum (see talents/progress.js):
+//                                             was 'arbeit' (taken up), 'ruhe' (put down), 'zurueck' (the last
+//                                             session taken back), 'einheit' (a session: wert = what was done in
+//                                             the numbers of its Schranke, ok = it reached the Schranke, mal and
+//                                             abstand = the rules of that day). Before 5.25 also 'gelungen'.
 //   place, unplace, build                     from earlier versions (furniture, extending the home); ignored now
 //
 // Only from the test copy of the app (see stage.js), to try things out:

@@ -42,7 +42,7 @@ trifft in der Arena auf andere Wege, stark zu werden.
 Ruhm ist kein Heldenlevel: Er steigt nicht in Stufen, macht den Envoy nicht stärker und
 ist nur ein Zähler der Arena.
 
-## Kein Leistungsdruck (Punkt 2)
+## Was die Arena nicht verlangt
 
 - **Klassen wie in der Kampfkunst.** Wer gegen wen antritt, bestimmt die Summe der vier
   Werte: Klasse I bis 20, II bis 40, III bis 80, IV bis 160, V darüber (Grenzen noch

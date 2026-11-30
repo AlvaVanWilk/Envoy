@@ -347,9 +347,10 @@ export const game = {
   },
 
   // Working on a talent of the Talentbaum (see talents/progress.js).
-  // was: 'arbeit' | 'ruhe' | 'gelungen' | 'zurueck'; noetig: the days it asks for.
-  talent(id, was, noetig = null) {
-    this.add([this.event('talent', noetig ? { talent: id, was, noetig } : { talent: id, was })]);
+  // was: 'arbeit' | 'ruhe' | 'einheit' | 'zurueck'; more: for a session what
+  // was done and how the rules were ({ wert, ok, mal, abstand }).
+  talent(id, was, more = {}) {
+    this.add([this.event('talent', { talent: id, was, ...more })]);
   },
 
   // Where a piece lies among the layers of the figure (see layerMoves in

@@ -5,44 +5,30 @@ import { GEMEINSAM } from './gemeinsam.js';
 import { buildTree, sharedPlaces, crownLayout } from './tree.js';
 import yoga from './sportarten/yoga.js';
 import calisthenics from './sportarten/calisthenics.js';
-import kettlebell from './sportarten/kettlebell.js';
-import skateboard from './sportarten/skateboard.js';
-import inline from './sportarten/inline.js';
-import ebike from './sportarten/ebike.js';
-import joggen from './sportarten/joggen.js';
-import ropeskipping from './sportarten/ropeskipping.js';
-import schwimmen from './sportarten/schwimmen.js';
-import wandern from './sportarten/wandern.js';
 import bouldern from './sportarten/bouldern.js';
-import boxen from './sportarten/boxen.js';
-import taichi from './sportarten/taichi.js';
-import badminton from './sportarten/badminton.js';
-import eislaufen from './sportarten/eislaufen.js';
-import slackline from './sportarten/slackline.js';
-import parkour from './sportarten/parkour.js';
-import tischtennis from './sportarten/tischtennis.js';
+import geraete from './sportarten/geraete.js';
+import kettlebell from './sportarten/kettlebell.js';
+import joggen from './sportarten/joggen.js';
+import wandern from './sportarten/wandern.js';
+import ebike from './sportarten/ebike.js';
+import schwimmen from './sportarten/schwimmen.js';
 import tennis from './sportarten/tennis.js';
+import ropeskipping from './sportarten/ropeskipping.js';
+import skateboard from './sportarten/skateboard.js';
 
 export const SPORTARTEN = [
-  taichi,
   yoga,
   calisthenics,
-  kettlebell,
   bouldern,
-  parkour,
-  skateboard,
-  inline,
-  eislaufen,
-  schwimmen,
-  ebike,
-  wandern,
+  geraete,
+  kettlebell,
   joggen,
-  ropeskipping,
-  boxen,
-  tischtennis,
+  wandern,
+  ebike,
+  schwimmen,
   tennis,
-  badminton,
-  slackline,
+  ropeskipping,
+  skateboard,
 ];
 
 let built = null;

@@ -7,6 +7,9 @@ import { readFileSync } from 'node:fs';
 import { SPORTARTEN, talentTrees } from '../js/talents/sportarten.js';
 import { GEMEINSAM } from '../js/talents/gemeinsam.js';
 import { KINDS, STAT_IDS, wrapName, LABEL_LINE, buildTree } from '../js/talents/tree.js';
+import { validGate, gateText, sessionText, meets, nearness, fieldsOf, zeitText } from '../js/talents/schranke.js';
+import { applyTalentEvent, emptyTalents, standOf, ruleOf, dayNumber } from '../js/talents/progress.js';
+import { talentStates } from '../js/talents/stand.js';
 
 const { trees, places } = talentTrees();
 const exercises = new Set(JSON.parse(readFileSync(new URL('../data/uebungen.json', import.meta.url))).exercises.map((e) => e.name));
@@ -38,14 +41,22 @@ test('ids are unique', () => {
   }
 });
 
-test('every talent is complete', () => {
+test('every talent is complete and has a Schranke in numbers', () => {
   for (const k of all) {
     const where = `${k.wo}: ${k.id}`;
     assert.ok(KINDS[k.art], `${where}: Art „${k.art}“`);
     assert.ok(Array.isArray(k.werte) && k.werte.length >= 1 && k.werte.length <= 3, `${where}: ein bis drei Werte`);
     assert.ok(k.werte.every((id) => STAT_IDS.includes(id)), `${where}: Werte ${k.werte}`);
     assert.equal(new Set(k.werte).size, k.werte.length, `${where}: ein Wert doppelt`);
-    assert.ok(k.name && k.text && k.merkmal, `${where}: Name, Text und Merkmal`);
+    assert.ok(k.name && k.text, `${where}: Name und Text`);
+    assert.ok(validGate(k.schranke), `${where}: Schranke ${JSON.stringify(k.schranke)}`);
+    // it can be said in a few words, and reaching it exactly counts
+    const said = gateText(k.schranke, k.zusatz);
+    assert.ok(said.length >= 2 && said.length <= 95 && /\d|[A-Z]\d/.test(said), `${where}: „${said}“`);
+    assert.ok(meets(k.schranke, k.schranke), `${where}: die Schranke erreicht sich selbst nicht`);
+    assert.equal(nearness(k.schranke, k.schranke), 1, `${where}: Nähe`);
+    const rule = ruleOf(k);
+    assert.ok(rule.mal >= 1 && rule.mal <= 5 && rule.abstand >= 7 && rule.halt >= 28, `${where}: Regel ${JSON.stringify(rule)}`);
     if (k.tageswerk) assert.ok(exercises.has(k.tageswerk), `${where}: „${k.tageswerk}“ ist keine Übung des Tageswerks`);
   }
 });
@@ -58,17 +69,16 @@ test('names fit under a shield', () => {
   }
 });
 
-test('the wording keeps calm', () => {
-  // no pressure, no coaching, no promises about health
-  const banned = /!|\bmusst\b|\bmuss man\b|\bsollst\b|\bunbedingt\b|\bniemals\b|\bSchmerz|\bheil(t|en|sam)\b|\bgesund|\bKalorien|\babnehmen\b|\bFett|\bperfekt|\bdiszipli/i;
+test('the texts are short and promise nothing about health', () => {
+  // no medical advice (point 7 of the concept)
+  const banned = /\bheil(t|en|sam)\b|\bDiagnose|\bTherapie|\bMedikament|\bKalorien|\babnehmen\b/i;
   for (const k of all) {
-    for (const [what, text, most] of [['Text', k.text, 200], ['Merkmal', k.merkmal, 130]]) {
-      const where = `${k.wo}: ${k.id}, ${what}`;
-      assert.ok(/[.?]$/.test(text), `${where}: endet nicht mit einem Punkt`);
-      assert.ok(text.length <= most, `${where}: ${text.length} Zeichen`);
-      assert.ok(!banned.test(text), `${where}: „${text.match(banned)?.[0]}“`);
-      assert.ok(!/\s{2,}|\s[.,]/.test(text), `${where}: Leerzeichen`);
-    }
+    const where = `${k.wo}: ${k.id}`;
+    assert.ok(/[.?]$/.test(k.text), `${where}: der Text endet nicht mit einem Punkt`);
+    assert.ok(k.text.length <= 200, `${where}: ${k.text.length} Zeichen`);
+    assert.ok(!banned.test(k.text), `${where}: „${k.text.match(banned)?.[0]}“`);
+    assert.ok(!/\s{2,}|\s[.,]/.test(k.text), `${where}: Leerzeichen`);
+    if (k.zusatz) assert.ok(k.zusatz.length <= 70 && !/[.!]$/.test(k.zusatz), `${where}: Zusatz „${k.zusatz}“`);
   }
 });
 
@@ -92,6 +102,24 @@ test('every tree stands', () => {
       if (node.art === 'wipfel' && !node.shared) assert.equal(node.next.length, 0, `${id}: aus dem Wipfel ${node.id} wächst noch ${node.next.map((x) => x.id)}`);
     }
   }
+});
+
+test('across all sports nothing builds on itself', () => {
+  // what stands before a talent in one sport never stands after it in another
+  const below = new Map();
+  for (const tree of trees) for (const node of tree.nodes) {
+    if (!below.has(node.id)) below.set(node.id, new Set());
+    node.nach.forEach((id) => below.get(node.id).add(id));
+  }
+  const state = new Map();
+  const visit = (id, way) => {
+    if (state.get(id) === 'done') return;
+    assert.notEqual(state.get(id), 'open', `Kreis über mehrere Sportarten: ${[...way, id].join(' → ')}`);
+    state.set(id, 'open');
+    for (const before of below.get(id)) visit(before, [...way, id]);
+    state.set(id, 'done');
+  };
+  for (const id of below.keys()) visit(id, []);
 });
 
 test('a shared talent stands in at least two sports', () => {
@@ -138,51 +166,149 @@ test('a tree is laid out tidily', () => {
   assert.throws(() => buildTree({ ...sport, zweige: [{ id: 'a', name: 'A', knoten: [{ id: 'x', nach: ['fehlt'] }] }] }, {}), /nicht gibt/);
 });
 
-test('working on a talent counts days, not rows of days', async () => {
-  const { applyTalentEvent, emptyTalents, talentState, daysNeeded } = await import('../js/talents/progress.js');
+test('a Schranke is said and compared in numbers', () => {
+  assert.equal(gateText({ saetze: 3, wdh: 10 }), '3 × 10');
+  assert.equal(gateText({ saetze: 3, wdh: 10, kg: 16 }, 'je Seite'), '3 × 10 mit 16 kg je Seite');
+  assert.equal(gateText({ saetze: 3, sek: 30 }), '3 × 30 s');
+  assert.equal(gateText({ sek: 60 }), '60 s halten');
+  assert.equal(gateText({ wdh: 50 }), '50 am Stück');
+  assert.equal(gateText({ wdh: 1 }), '1 Mal');
+  assert.equal(gateText({ wdh: 1, kg: 100 }), '1 × 100 kg');
+  assert.equal(gateText({ km: 5, zeit: 1800 }), '5 km in 30:00');
+  assert.equal(gateText({ km: 21.1, zeit: 7200 }), '21,1 km in 2:00:00');
+  assert.equal(gateText({ km: 20, hm: 800 }), '20 km mit 800 Hm');
+  assert.equal(gateText({ treffer: 7, von: 10 }), '7 von 10');
+  assert.equal(gateText({ grad: '6A', anzahl: 3 }, 'Boulder'), '3 × 6A Boulder');
+  assert.equal(gateText({ lk: 1.5 }), 'LK 1,5');
+  assert.equal(gateText({ sek: 60, fehler: 1 }, 'mit 12 Elementen'), '60 s mit 12 Elementen, höchstens 1 Fehler');
+  assert.equal(gateText({ zeit: 18 }, 'für den Spinnenlauf'), '0:18 für den Spinnenlauf');
+  assert.equal(zeitText(10800), '3:00:00');
+  assert.equal(sessionText({ saetze: 3, wdh: 10 }, { saetze: 3, wdh: 7 }), '3 × 7');
+  assert.deepEqual(fieldsOf({ km: 5, zeit: 1800 }), ['km', 'zeit']);
+
+  // more is better, but for a time, a class and mistakes less is
+  assert.ok(meets({ saetze: 3, wdh: 10 }, { saetze: 3, wdh: 12 }));
+  assert.ok(!meets({ saetze: 3, wdh: 10 }, { saetze: 2, wdh: 12 }));
+  assert.ok(!meets({ saetze: 3, wdh: 10, kg: 16 }, { saetze: 3, wdh: 10, kg: 12 }));
+  assert.ok(meets({ km: 5, zeit: 1800 }, { km: 5, zeit: 1795 }));
+  assert.ok(!meets({ km: 5, zeit: 1800 }, { km: 5, zeit: 1801 }));
+  assert.ok(meets({ lk: 20 }, { lk: 18.5 }) && !meets({ lk: 20 }, { lk: 21 }));
+  assert.ok(meets({ grad: '6A', anzahl: 3 }, { grad: '6B', anzahl: 3 }) && !meets({ grad: '6A' }, { grad: '5C' }));
+  assert.ok(meets({ sek: 60, fehler: 1 }, { sek: 60, fehler: 0 }) && !meets({ sek: 60, fehler: 1 }, { sek: 60, fehler: 2 }));
+  assert.ok(!meets({ saetze: 3, wdh: 10 }, { saetze: 3 }));
+  assert.equal(nearness({ saetze: 3, wdh: 10 }, { saetze: 3, wdh: 5 }), 0.5);
+  assert.equal(nearness({ km: 5, zeit: 1800 }, { km: 5, zeit: 3600 }), 0.5);
+});
+
+// a small world of talents to try the rules on
+const talk = (talents, id, was, d, more = {}) => applyTalentEvent(talents, { talent: id, was, d, ...more });
+const unit = (talents, id, d, ok, rule = {}) => talk(talents, id, 'einheit', d, { wert: { wdh: ok ? 10 : 5 }, ok, mal: rule.mal || 3, abstand: rule.abstand || 14 });
+
+test('a talent is done once its Schranke is reached often enough, without a long break', () => {
   const talents = emptyTalents();
-  const ev = (was, d, noetig) => applyTalentEvent(talents, { talent: 'brett', was, d, noetig });
-  ev('arbeit', '2026-11-01');
-  assert.equal(talents.brett.aktiv, true);
-  ev('gelungen', '2026-11-01', 3);
-  ev('gelungen', '2026-11-01', 3);            // the same day counts once
-  assert.deepEqual(talents.brett.tage, ['2026-11-01']);
-  ev('gelungen', '2026-11-09', 3);            // days apart are fine
-  ev('zurueck', '2026-11-09');
-  assert.equal(talents.brett.tage.length, 1);
-  ev('gelungen', '2026-11-12', 3);
-  ev('gelungen', '2026-12-24', 3);
-  assert.equal(talents.brett.fertig, '2026-12-24');
-  assert.equal(talents.brett.aktiv, false);
-  ev('zurueck', '2026-12-25');                // taken back: in work again
-  assert.equal(talents.brett.fertig, null);
-  assert.equal(talents.brett.aktiv, true);
+  talk(talents, 'a', 'arbeit', '2026-01-01');
+  unit(talents, 'a', '2026-01-01', false);          // trained, not there yet
+  unit(talents, 'a', '2026-01-05', true);
+  unit(talents, 'a', '2026-01-05', true);           // one session a day
+  assert.equal(talents.a.einheiten.length, 2);
+  assert.deepEqual(standOf(talents.a, '2026-01-06'), { fertig: null, treffer: 1, letzte: '2026-01-05' });
+  unit(talents, 'a', '2026-01-25', true);           // 20 days later: the count starts again
+  assert.equal(standOf(talents.a, '2026-01-25').treffer, 1);
+  unit(talents, 'a', '2026-01-30', false);          // a weak day in between does not undo anything
+  unit(talents, 'a', '2026-02-03', true);
+  assert.equal(standOf(talents.a, '2026-02-03').fertig, null);
+  unit(talents, 'a', '2026-02-10', true);
+  assert.equal(standOf(talents.a, '2026-02-10').fertig, '2026-02-10');
+  talk(talents, 'a', 'zurueck', '2026-02-10');      // taken back: not done any more
+  assert.equal(standOf(talents.a, '2026-02-10').fertig, null);
+  assert.equal(standOf(talents.a, '2026-03-30').treffer, 0);   // and after a long break nothing counts on
 
-  // a talent opens when everything below it is done, in any sport it stands in
-  const places = { oben: [{ nach: ['brett', 'fehlt'] }, { nach: ['brett'] }], wurzel: [{ nach: [] }] };
-  const placesOf = (id) => places[id];
-  assert.equal(talentState(talents, { id: 'wurzel' }, placesOf), 'offen');
-  assert.equal(talentState(talents, { id: 'oben' }, placesOf), 'zu');
-  ev('gelungen', '2026-12-26', 3);
-  assert.equal(talentState(talents, { id: 'brett' }, placesOf), 'fertig');
-  assert.equal(talentState(talents, { id: 'oben' }, placesOf), 'offen');
+  // who reaches it at the very first try was beyond it already
+  const fit = emptyTalents();
+  unit(fit, 'b', '2026-01-01', true);
+  assert.equal(standOf(fit.b, '2026-01-01').fertig, '2026-01-01');
+  // a test counts once
+  const test1 = emptyTalents();
+  unit(test1, 'c', '2026-01-01', false, { mal: 1 });
+  unit(test1, 'c', '2026-01-09', true, { mal: 1 });
+  assert.equal(standOf(test1.c, '2026-01-09').fertig, '2026-01-09');
+  // events of the version before (5.24) are passed over
+  talk(test1, 'c', 'gelungen', '2026-01-10', { noetig: 3 });
+  assert.equal(test1.c.einheiten.length, 2);
 
-  assert.equal(daysNeeded({ art: 'technik' }), 3);
-  assert.equal(daysNeeded({ art: 'meilenstein' }), 1);
-  assert.equal(daysNeeded({ art: 'technik', tage: 5 }), 5);
-  // `tage` written at a talent reaches the tree
-  const tree = buildTree({ id: 's', name: 'S', zweige: [{ id: 'z', name: 'Z', knoten: [
-    { id: 'a', name: 'A', art: 'technik', werte: ['kraft'], nach: [], text: 't', merkmal: 'm', tage: 5 },
-    { id: 'b', name: 'B', art: 'technik', werte: ['kraft'], nach: ['a'], text: 't', merkmal: 'm' },
-  ] }] });
-  assert.equal(daysNeeded(tree.byId.get('a')), 5);
-  assert.equal(daysNeeded(tree.byId.get('b')), 3);
+  assert.deepEqual(ruleOf({ art: 'grundlage', werte: ['kraft'] }), { mal: 3, abstand: 14, halt: 56 });
+  assert.deepEqual(ruleOf({ art: 'meilenstein', werte: ['ausdauer'] }), { mal: 1, abstand: 14, halt: 42 });
+  assert.equal(ruleOf({ art: 'technik', werte: ['kraft'] }).halt, 112);
+  assert.equal(ruleOf({ art: 'wipfel', werte: ['kraft'], koennen: true, mal: 2, halt: 4 }).halt, 28);
+  assert.equal(dayNumber('2026-03-01') - dayNumber('2026-02-01'), 28);
+});
+
+// two sports that share „geteilt“: in A it stands at the foot, in B on „b1“
+const talent = (id, nach, more = {}) => ({ id, name: id, art: 'grundlage', werte: ['kraft'], nach, text: 'T.', schranke: { wdh: 10 }, ...more });
+const tiny = () => {
+  const shared = { geteilt: { name: 'Geteilt', art: 'grundlage', werte: ['kraft'], text: 'T.', schranke: { wdh: 10 } } };
+  const a = buildTree({ id: 'a', name: 'A', zweige: [{ id: 'z', name: 'Z', knoten: [
+    { teil: 'geteilt', nach: [] }, talent('a2', ['geteilt']), talent('a3', ['a2']),
+  ] }] }, shared);
+  const b = buildTree({ id: 'b', name: 'B', zweige: [{ id: 'z', name: 'Z', knoten: [
+    talent('b1', []), { teil: 'geteilt', nach: ['b1'] }, talent('b3', ['geteilt']),
+  ] }] }, shared);
+  return { trees: [a, b] };
+};
+const stateOf = (all, talents, today) => {
+  const { byId } = talentStates(all, talents, today);
+  return Object.fromEntries([...byId].map(([id, info]) => [id, info.state]));
+};
+
+test('a shared talent opens through any of its sports, but each sport wants its own way done', () => {
+  const all = tiny();
+  const talents = emptyTalents();
+  assert.deepEqual(stateOf(all, talents, '2026-01-01'), { geteilt: 'offen', a2: 'zu', a3: 'zu', b1: 'offen', b3: 'zu' });
+  unit(talents, 'geteilt', '2026-01-01', true);     // done through sport A
+  const s1 = stateOf(all, talents, '2026-01-02');
+  assert.equal(s1.geteilt, 'fertig');
+  assert.equal(s1.a2, 'offen');
+  assert.equal(s1.b3, 'zu', 'in B fehlt noch, was dort davor steht');
+  assert.deepEqual(talentStates(all, talents, '2026-01-02').missing('b3', 'b').map((n) => n.id), ['b1']);
+  unit(talents, 'b1', '2026-01-02', true);
+  assert.equal(stateOf(all, talents, '2026-01-03').b3, 'offen');
+  talk(talents, 'b3', 'arbeit', '2026-01-03');
+  assert.equal(stateOf(all, talents, '2026-01-03').b3, 'arbeit');
+});
+
+test('what is not kept alive fades from the tip towards the trunk and comes back with one session', () => {
+  const all = tiny();
+  const talents = emptyTalents();
+  unit(talents, 'geteilt', '2026-01-01', true);
+  unit(talents, 'a2', '2026-01-02', true);
+  unit(talents, 'a3', '2026-01-03', true);
+  let now = talentStates(all, talents, '2026-01-04');
+  assert.deepEqual([now.byId.get('a3').tip, now.byId.get('a2').tip], [true, false]);
+  assert.equal(now.byId.get('a3').tageNoch, 55);
+  // 56 days hold for strength: the tip fades first, one step every 56 days
+  assert.deepEqual(stateOf(all, talents, '2026-02-28'), { geteilt: 'fertig', a2: 'fertig', a3: 'fertig', b1: 'offen', b3: 'zu' });
+  const s1 = stateOf(all, talents, '2026-03-02');
+  assert.deepEqual([s1.a3, s1.a2, s1.geteilt], ['verblasst', 'fertig', 'fertig']);
+  const s2 = stateOf(all, talents, '2026-05-01');
+  assert.deepEqual([s2.a3, s2.a2, s2.geteilt], ['verblasst', 'verblasst', 'fertig']);
+  const s3 = stateOf(all, talents, '2026-07-01');
+  assert.deepEqual([s3.a3, s3.a2, s3.geteilt], ['verblasst', 'verblasst', 'verblasst']);
+  // a session on the tip, even one below its Schranke, keeps alive what lies below it
+  unit(talents, 'a3', '2026-07-01', false);
+  const s4 = stateOf(all, talents, '2026-07-02');
+  assert.deepEqual([s4.a3, s4.a2, s4.geteilt], ['verblasst', 'fertig', 'fertig']);
+  // and one that reaches the Schranke brings the tip back
+  unit(talents, 'a3', '2026-07-05', true);
+  assert.equal(stateOf(all, talents, '2026-07-06').a3, 'fertig');
+  // training further up keeps the whole way alive
+  now = talentStates(all, talents, '2026-08-20');
+  assert.deepEqual(['a3', 'a2', 'geteilt'].map((id) => now.byId.get(id).state), ['fertig', 'fertig', 'fertig']);
 });
 
 test('the map shows the whole crown from afar and opens like a fan when near', async () => {
   const { buildScene, makeCamera, setCamera, project, unproject, radiusOf, readZoom } = await import('../js/ui/talentdraw.js');
   const scene = buildScene(talentTrees());
-  const cam = Object.assign(makeCamera(scene.reach), { w: 800, h: 600 });
+  const cam = Object.assign(makeCamera(scene), { w: 800, h: 600 });
   setCamera(cam);
   // from afar every talent lies inside the frame, around the trunk in the middle
   for (const sport of scene.sports) {
@@ -203,12 +329,45 @@ test('the map shows the whole crown from afar and opens like a fan when near', a
   const [x2, y2] = project(cam, back.theta, back.r);
   assert.ok(Math.abs(x2 - (x + 120)) < 0.01 && Math.abs(y2 - (y - 80)) < 0.01);
   // near, two neighbours on the innermost tier (where they stand closest) have room
-  // for their names: about 90 px, a line of a name is at most 16 letters of 11 px
-  const row = scene.byId.get('yoga').nodes.filter((n) => n.node.tier === 1).map((n) => project(cam, n.theta, radiusOf(cam, n))[0]).sort((a, b) => a - b);
-  for (let i = 1; i < row.length; i += 1) assert.ok(row[i] - row[i - 1] > 90, `Abstand ${row[i] - row[i - 1]}`);
-  // and the middle of the frame can wander up to the top of the tallest sport
+  // for their names: about 100 px, a line of a name is at most 16 letters of 11 px
+  const pitch = cam.first * cam.k * cam.a * scene.colRad;
+  assert.ok(pitch > 95 && pitch < 130, `Abstand ${pitch}`);
+  // and the middle of the frame cannot wander past the top of the tallest sport
   Object.assign(cam, { m: 1e6 });
   setCamera(cam);
   assert.equal(cam.m, scene.reach);
-  assert.ok(scene.reach > Math.max(...scene.sports.flatMap((sport) => sport.nodes.map((n) => n.near))));
+});
+
+test('every Zweig has its foot just below what it begins with, every sport its shield above its highest talent', async () => {
+  const { buildScene, makeCamera, setCamera, radiusOf, footOf, footOfZweig, tipAt } = await import('../js/ui/talentdraw.js');
+  const scene = buildScene(talentTrees());
+  const cam = Object.assign(makeCamera(scene), { w: 800, h: 600 });
+  let higher = 0;
+  for (const t of [0, 0.5, 1]) {
+    cam.t = t;
+    setCamera(cam);
+    for (const sport of scene.sports) {
+      for (const zweig of sport.zweige) {
+        const where = `${sport.id}/${zweig.id} (t ${t})`;
+        // the wood leads to at least one talent
+        assert.ok(zweig.roots.length > 0, `${where}: beginnt mit nichts`);
+        assert.ok(zweig.roots.every((item) => zweig.nodes.includes(item)), where);
+        // the foot lies below everything of the Zweig, and close below its lowest talent
+        const foot = footOfZweig(cam, zweig);
+        const lowest = Math.min(...zweig.nodes.map((item) => radiusOf(cam, item)));
+        assert.ok(foot < lowest && lowest - foot < 40, `${where}: Fuß ${foot}, tiefstes Talent ${lowest}`);
+        // never below the ring where the Zweige part; a Zweig that builds on another begins higher up
+        assert.ok(foot >= footOf(cam) - 1e-9, where);
+        if (t === 1 && foot > footOf(cam) + 1) higher += 1;
+      }
+      const [theta, r] = tipAt(cam, sport);
+      const top = Math.max(...sport.nodes.map((item) => radiusOf(cam, item)));
+      assert.ok(r > top, `${sport.id}: Schild ${r}, höchstes Talent ${top}`);
+      assert.ok(theta >= sport.from && theta <= sport.to, sport.id);
+      // near, it stands right above one of the highest talents
+      if (t === 1) assert.ok(sport.nodes.some((item) => item.node.tier === sport.tree.height && Math.abs(item.theta - theta) < 1e-9), sport.id);
+    }
+  }
+  // (many Zweige do build on another one: Marathon on Dauer, Langhantel on the machines)
+  assert.ok(higher > 10, `${higher} Zweige beginnen weiter oben`);
 });
