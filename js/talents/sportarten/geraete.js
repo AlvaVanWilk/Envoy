@@ -5,7 +5,7 @@
 const kg = (w, saetze = 3, wdh = 10) => ['', saetze === 1 ? { wdh, kg: w } : { saetze, wdh, kg: w }];
 export default {
   id: 'geraete',
-  name: 'Gerätetraining',
+  name: 'Geräte\u00ADtraining',
   lehre: 'Gewicht, das mitwächst.',
   werte: ['kraft', 'ausdauer'],
   talente: [

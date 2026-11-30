@@ -17,7 +17,7 @@ export const COLS = 5;
 export const ROWS = 6;
 export const STAT_IDS = ['kraft', 'ausdauer', 'beweglichkeit', 'gelassenheit'];
 
-// A soft hyphen in a name says where a long word may be broken.
+// A soft hyphen in a name (of a talent or of a sport) says where a long word may be broken.
 const SOFT = '­';
 export const plainName = (name) => name.replaceAll(SOFT, '');
 

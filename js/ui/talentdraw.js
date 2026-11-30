@@ -15,7 +15,7 @@ import { STATS } from '../config.js';
 import { NAV_ICONS } from './icons.js';
 import { sportIcon } from './sporticons.js';
 import { talentSign } from './talentglyphs.js';
-import { COLS, ROWS, nameLines } from '../talents/tree.js';
+import { COLS, ROWS, nameLines, plainName } from '../talents/tree.js';
 
 // the crown, in its own units
 const R_TRUNK = 64;
@@ -437,7 +437,7 @@ export function drawFrame(draw) {
       const side = Math.sin(dm);
       ctx.font = SPORT_FONT; ctx.textBaseline = 'middle';
       ctx.fillStyle = IVORY; ctx.globalAlpha = fade * far * 0.92;
-      const name = sport.tree.sport.name.toUpperCase();
+      const name = plainName(sport.tree.sport.name).toUpperCase();
       if (side > 0.3) { ctx.textAlign = 'left'; ctx.fillText(name, tx + TR + 9, ty + 1); }
       else if (side < -0.3) { ctx.textAlign = 'right'; ctx.fillText(name, tx - TR - 9, ty + 1); }
       else { ctx.textAlign = 'center'; ctx.fillText(name, tx, ty + (Math.cos(dm) > 0 ? -TR - 13 : TR + 15)); }
