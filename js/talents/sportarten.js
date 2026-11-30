@@ -1,8 +1,10 @@
-// Talentbaum: all sports, in their order around the crown (neighbours share
-// the most), built into trees once.
+// Talentbaum: the sports, in the order they stand around the crown.
+//
+// A sport is written as one file in sportarten/ (see tree.js for how).
+// Talents several sports share stand in gemeinsam.js.
 
+import { buildTree } from './tree.js';
 import { GEMEINSAM } from './gemeinsam.js';
-import { buildTree, sharedPlaces, crownLayout } from './tree.js';
 import yoga from './sportarten/yoga.js';
 import calisthenics from './sportarten/calisthenics.js';
 import bouldern from './sportarten/bouldern.js';
@@ -31,11 +33,16 @@ export const SPORTARTEN = [
   skateboard,
 ];
 
-let built = null;
+// All trees, and where every talent stands: Map id → [{ tree, node }]
+// (a shared talent stands in several trees).
 export function talentTrees() {
-  if (!built) {
-    const trees = SPORTARTEN.map((sport) => buildTree(sport, GEMEINSAM));
-    built = { trees, byId: new Map(trees.map((tree) => [tree.sport.id, tree])), places: sharedPlaces(trees), crown: crownLayout(trees) };
+  const trees = SPORTARTEN.map((sport) => buildTree(sport, GEMEINSAM));
+  const places = new Map();
+  for (const tree of trees) {
+    for (const node of tree.nodes) {
+      if (!places.has(node.id)) places.set(node.id, []);
+      places.get(node.id).push({ tree, node });
+    }
   }
-  return built;
+  return { trees, places };
 }

@@ -346,9 +346,8 @@ export const game = {
     return unmetRequirements(item, this.state.stats).length === 0;
   },
 
-  // Working on a talent of the Talentbaum (see talents/progress.js).
-  // was: 'arbeit' | 'ruhe' | 'einheit' | 'zurueck'; more: for a session what
-  // was done and how the rules were ({ wert, ok, mal, abstand }).
+  // A talent of the Talentbaum (see talents/progress.js).
+  // was: 'rang' with { rang } (the rank it has from now on), or 'ziel' with { an }.
   talent(id, was, more = {}) {
     this.add([this.event('talent', { talent: id, was, ...more })]);
   },

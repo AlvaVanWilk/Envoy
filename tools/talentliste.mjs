@@ -3,39 +3,39 @@
 
 import { writeFileSync } from 'node:fs';
 import { talentTrees } from '../js/talents/sportarten.js';
-import { KINDS } from '../js/talents/tree.js';
-import { gateText } from '../js/talents/schranke.js';
-import { ruleOf } from '../js/talents/progress.js';
+import { plainName } from '../js/talents/tree.js';
+import { conditionText } from '../js/talents/bedingung.js';
 
 const STAT_NAMES = { kraft: 'Kraft', ausdauer: 'Ausdauer', beweglichkeit: 'Beweglichkeit', gelassenheit: 'Gelassenheit' };
+const KINDS = { talent: '', gross: 'groß', meister: 'Meisterstück' };
 const { trees, places } = talentTrees();
-const talents = new Set(trees.flatMap((tree) => tree.nodes.map((node) => node.id))).size;
+const shared = [...places.values()].filter((list) => list.length > 1).length;
+const ranks = [...places.values()].reduce((sum, list) => sum + list[0].node.raenge.length, 0);
 
 let out = '# Talentbaum: alle Bäume\n\n'
   + 'Erzeugt aus den Dateien in `js/talents/` mit `node tools/talentliste.mjs`. Nicht von Hand ändern.\n\n'
-  + `${trees.length} Sportarten, ${talents} Talente, ${places.size} davon in mehr als einer Sportart.\n\n`
-  + 'Hinter jedem Talent steht seine **Schranke** in Zahlen. In Klammern: wie oft sie erreicht sein muss '
-  + '(dreimal heißt in drei Einheiten, höchstens 14 Tage auseinander; Test heißt einmal) und wie lange '
-  + 'das Geschaffte ohne Training hält.\n\n';
+  + `${trees.length} Sportarten, ${places.size} Talente mit zusammen ${ranks} Rängen, ${shared} Talente stehen in mehr als einer Sportart.\n\n`
+  + 'Jede Sportart von unten nach oben, Reihe für Reihe. Hinter jedem Talent seine Ränge mit ihrer Bedingung; '
+  + 'der letzte Rang ist das Talent gemeistert. „Baut auf“ nennt, was davor nötig ist, mit dem Rang, wenn nicht alle gefragt sind.\n\n';
 out += trees.map((tree) => `- [${tree.sport.name}](#${tree.sport.id}): ${tree.nodes.length} Talente`).join('\n');
 out += '\n';
 
 for (const tree of trees) {
-  out += `\n<a id="${tree.sport.id}"></a>\n\n## ${tree.sport.name}\n\n${tree.sport.motto} Wächst aus: ${tree.sport.wurzeln.map((id) => STAT_NAMES[id]).join(', ')}.\n`;
-  for (const zweig of tree.zweige) {
-    out += `\n### ${zweig.name}\n\n`;
-    const own = tree.nodes.filter((node) => node.zweig === zweig.id).sort((a, b) => a.tier - b.tier || a.x - b.x);
-    for (const node of own) {
-      const rule = ruleOf(node);
-      const builds = node.nach.map((id) => tree.byId.get(id).name).join(', ');
-      const also = (places.get(node.id) || []).filter((place) => place.tree !== tree).map((place) => place.tree.sport.name).join(', ');
-      out += `- **${node.name}** (${KINDS[node.art]}; ${node.werte.map((id) => STAT_NAMES[id]).join(', ')}): `
-        + `**${gateText(node.schranke, node.zusatz)}** (${rule.mal > 1 ? `${rule.mal}-mal` : 'Test'}, hält ${Math.round(rule.halt / 7)} Wochen). `
-        + `${node.text}${node.hier ? ` ${node.hier}` : ''}`
-        + `${builds ? ` Baut auf: ${builds}.` : ''}${also ? ` Auch in: ${also}.` : ''}${node.tageswerk ? ` Aus dem Tageswerk: ${node.tageswerk}.` : ''}\n`;
+  out += `\n<a id="${tree.sport.id}"></a>\n\n## ${tree.sport.name}\n\n${tree.sport.lehre}\n`;
+  for (let y = 0; y < tree.rows; y += 1) {
+    out += `\n### Reihe ${y + 1}\n\n`;
+    for (const node of tree.nodes.filter((n) => n.y === y).sort((a, b) => a.x - b.x)) {
+      const builds = node.needs.map((need) => `${plainName(need.node.name)}${need.rang < need.node.raenge.length ? ` (Rang ${need.rang})` : ''}`).join(', ');
+      const also = places.get(node.id).filter((place) => place.tree !== tree).map((place) => place.tree.sport.name).join(', ');
+      const kind = [KINDS[node.art], STAT_NAMES[node.wert]].filter(Boolean).join('; ');
+      out += `- **${plainName(node.name)}** (${kind}): ${node.text}`
+        + `${builds ? ` Baut auf: ${builds}.` : ''}${also ? ` Auch in: ${also}.` : ''}\n`;
+      node.raenge.forEach((rank, i) => {
+        out += `  ${i + 1}. ${rank.name ? `${rank.name}: ` : ''}${conditionText(rank.bedingung, rank.zusatz)}\n`;
+      });
     }
   }
 }
 
 writeFileSync(new URL('../docs/talentbaum-liste.md', import.meta.url), out);
-console.log(`docs/talentbaum-liste.md: ${trees.length} Sportarten, ${talents} Talente`);
+console.log(`docs/talentbaum-liste.md: ${trees.length} Sportarten, ${places.size} Talente, ${ranks} Ränge, ${shared} geteilt`);

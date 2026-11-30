@@ -1,180 +1,79 @@
-// Talentbaum: talents that several sports share. Each is written once here
-// and placed in a sport with { teil: '<id>', nach: [...] }; there the trees
-// meet. A shared talent has one Schranke, the same in every sport.
-// `tageswerk` names an exercise of the daily tasks (its name in
-// uebungen.xlsx) where a talent is that very exercise.
+// Talentbaum: talents that belong to more than one sport. They are written
+// here once; a sport places one with { teil: id, platz, nach }. Such a talent
+// is the same talent everywhere: its ranks count in every sport it stands in.
+//
+// A rank: [name, condition, the few words that belong to it]
 
 export const GEMEINSAM = {
-  // --- Rumpf ------------------------------------------------------------------
-  brett: {
-    name: 'Brett', art: 'grundlage', werte: ['kraft'], tageswerk: 'Das Brett', schranke: { sek: 60 },
-    text: 'Unterarmstütz: Ellbogen unter den Schultern, der Körper eine Linie von Kopf bis Ferse.',
-  },
-  seitstuetz: {
-    name: 'Seitstütz', art: 'grundlage', werte: ['kraft'], tageswerk: 'Der Seitstütz', schranke: { sek: 45 }, zusatz: 'je Seite',
-    text: 'Auf einem Unterarm, die Füße übereinander, die Hüfte hoch. Schulter, Hüfte und Füße bilden eine Linie.',
-  },
-  'hoher-stuetz': {
-    name: 'Hoher Stütz', art: 'grundlage', werte: ['kraft'], schranke: { sek: 60 },
-    text: 'Liegestützposition mit gestreckten Armen: Hände unter den Schultern, Bauch fest, kein Hohlkreuz.',
-  },
-  'knieheben-haengend': {
-    name: 'Knieheben im Hang', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 10 },
-    text: 'An der Stange hängen und die Knie ohne Schwung bis über Hüfthöhe ziehen.',
-  },
-  'beinheben-haengend': {
-    name: 'Beinheben im Hang', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 8 },
-    text: 'An der Stange hängen und die gestreckten Beine ohne Schwung bis in die Waagerechte heben.',
-  },
-  'zehen-zur-stange': {
-    name: 'Zehen zur Stange', art: 'grundlage', werte: ['kraft', 'beweglichkeit'], schranke: { saetze: 3, wdh: 5 },
-    text: 'Aus dem Hang die gestreckten Beine heben, bis die Zehen die Stange berühren. Ohne Schwung.',
-  },
-  'hebel-hocke': {
-    name: 'Fronthebel gehockt', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, sek: 10 },
-    text: 'An der Stange hängen, Knie zur Brust, den Rücken in die Waagerechte bringen. Die Arme bleiben gestreckt.',
-  },
-  fronthebel: {
-    name: 'Fronthebel', art: 'wipfel', werte: ['kraft'], schranke: { sek: 5 },
-    text: 'Der ganze Körper hängt gestreckt und waagerecht unter der Stange, die Arme gestreckt.',
-  },
-  'l-sitz': {
-    name: 'L-Sitz', art: 'meilenstein', werte: ['kraft'], schranke: { sek: 10 },
-    text: 'Im Stütz auf den Händen (Boden, Barren oder Griffe), die gestreckten Beine waagerecht nach vorn.',
-  },
-
-  // --- Drücken und Ziehen -------------------------------------------------------
-  liegestuetz: {
-    name: 'Liegestütz', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 10 },
-    text: 'Hände unter den Schultern, der Körper eine Linie. Die Brust geht bis eine Faustbreite über den Boden, die Arme strecken ganz durch.',
-  },
-  haengen: {
-    name: 'Hängen', art: 'grundlage', werte: ['kraft'], schranke: { sek: 30 },
-    text: 'An der Stange hängen, die Schultern aktiv nach unten gezogen, die Füße frei.',
-  },
-  'haengen-60': {
-    name: 'Hängen 60 s', art: 'grundlage', werte: ['kraft'], schranke: { sek: 60 },
-    text: 'Eine Minute an der Stange hängen, die Schultern bleiben aktiv.',
-  },
-  klimmzug: {
-    name: 'Erster Klimmzug', art: 'meilenstein', werte: ['kraft'], schranke: { wdh: 1 },
-    text: 'Aus dem gestreckten Hang ohne Schwung ziehen, bis das Kinn über der Stange ist, und kontrolliert ablassen.',
-  },
-  'klimmzug-5': {
-    name: 'Klimmzug 3 × 5', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 5 },
-    text: 'Drei Sätze zu fünf Klimmzügen: jeder aus dem gestreckten Hang, das Kinn über die Stange.',
-  },
-
-  aussenrotation: {
-    name: 'Außenrotation', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 15 }, zusatz: 'je Seite, mit Band',
-    text: 'Der Ellbogen bleibt am Körper, der Unterarm dreht gegen das Band nach außen. Für die Schulter, die viel zieht oder schlägt.',
-  },
-
-  // --- Beine --------------------------------------------------------------------
+  // --- legs -------------------------------------------------------------------
   kniebeuge: {
-    name: 'Kniebeuge', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 20 },
-    text: 'Füße schulterbreit, die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden, der Rücken lang.',
-  },
-  ausfallschritt: {
-    name: 'Ausfallschritt', art: 'grundlage', werte: ['kraft', 'beweglichkeit'], tageswerk: 'Ausfallschritte im Wechsel', schranke: { saetze: 3, wdh: 10 }, zusatz: 'je Seite',
-    text: 'Ein großer Schritt nach vorn, das hintere Knie sinkt bis knapp über den Boden, der Oberkörper bleibt aufrecht.',
-  },
-  'hueftbruecke-einbeinig': {
-    name: 'Hüftbrücke einbeinig', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 12 }, zusatz: 'je Seite',
-    text: 'In Rückenlage ein Fuß aufgestellt, das andere Bein gestreckt. Die Hüfte hebt, bis Knie, Hüfte und Schulter eine Linie bilden.',
-  },
-  'wadenheben-einbeinig': {
-    name: 'Wadenheben einbeinig', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 15 }, zusatz: 'je Seite',
-    text: 'Auf einem Bein an einer Stufe: ganz hoch auf den Ballen, die Ferse sinkt unter die Stufenkante.',
+    name: 'Kniebeuge', zeichen: 'beine', wert: 'kraft',
+    text: 'Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden.',
+    raenge: [['Bis zum Stuhl', { saetze: 3, wdh: 10 }], ['Frei', { saetze: 3, wdh: 15 }], ['Tief', { saetze: 3, wdh: 20 }]],
   },
   pistol: {
-    name: 'Einbeinige Kniebeuge', art: 'meilenstein', werte: ['kraft', 'beweglichkeit'], schranke: { wdh: 1 }, zusatz: 'je Seite',
-    text: 'Auf einem Bein ganz in die Hocke und wieder hoch, das andere Bein gestreckt nach vorn. Ohne Halt.',
+    name: 'Einbeinige Kniebeuge', zeichen: 'balance', wert: 'kraft', gross: true,
+    text: 'Auf einem Bein ganz hinunter und wieder hinauf, das andere bleibt in der Luft.',
+    raenge: [['Bulgarisch', { saetze: 3, wdh: 10 }, 'je Seite'], ['Mit Halt', { saetze: 3, wdh: 5 }, 'je Seite'], ['Zum Kasten', { saetze: 3, wdh: 5 }, 'je Seite'], ['Die erste', { wdh: 1 }, 'Mal je Seite'], ['Frei', { saetze: 3, wdh: 5 }, 'je Seite']],
   },
-  'goblet-16': {
-    name: 'Goblet-Kniebeuge 16 kg', art: 'grundlage', werte: ['kraft'], schranke: { saetze: 3, wdh: 10, kg: 16 },
-    text: 'Das Gewicht vor der Brust, die Ellbogen innen an den Knien vorbei. Die Hüfte sinkt bis unter die Knie.',
+  waden: {
+    name: 'Wadenheben', zeichen: 'ausdauer', wert: 'kraft',
+    text: 'Auf einem Bein, an einer Stufe: ganz hinauf, langsam ganz hinunter.',
+    raenge: [['Beidbeinig', { saetze: 3, wdh: 20 }], ['Einbeinig', { saetze: 3, wdh: 10 }, 'je Seite'], ['Einbeinig', { saetze: 3, wdh: 20 }, 'je Seite']],
   },
-  'bauerngang-16': {
-    name: 'Bauerngang 2 × 16 kg', art: 'grundlage', werte: ['kraft'], schranke: { m: 40, kg: 16 }, zusatz: 'je Hand',
-    text: 'In jeder Hand ein Gewicht, aufrecht und mit ruhigen Schultern gehen, ohne abzusetzen.',
+  // --- the middle ---------------------------------------------------------------
+  brett: {
+    name: 'Brett', zeichen: 'stuetz', wert: 'kraft',
+    text: 'Von den Fersen bis zum Kopf eine Linie, der Bauch fest.',
+    raenge: [['Unterarmstütz', { sek: 30 }], ['Unterarmstütz', { sek: 60 }], ['Seitstütz', { sek: 45 }, 'je Seite']],
   },
-
-  // --- Beweglichkeit --------------------------------------------------------------
-  'tiefe-hocke': {
-    name: 'Tiefe Hocke', art: 'grundlage', werte: ['beweglichkeit'], schranke: { sek: 120 },
-    text: 'Ganz unten sitzen, die Fersen am Boden, der Rücken lang. Ohne Festhalten.',
+  // --- pushing ---------------------------------------------------------------------
+  liegestuetz: {
+    name: 'Liegestütz', zeichen: 'liegestuetz', wert: 'kraft', gross: true,
+    text: 'Der Körper bleibt eine Linie, die Brust geht bis eine Faustbreite über den Boden.',
+    raenge: [['An der Wand', { saetze: 3, wdh: 20 }], ['Hände erhöht', { saetze: 3, wdh: 15 }], ['Auf den Knien', { saetze: 3, wdh: 15 }], ['Der erste', { wdh: 1 }], ['Sauber', { saetze: 3, wdh: 10 }]],
   },
-  einbeinstand: {
-    name: 'Einbeinstand', art: 'grundlage', werte: ['beweglichkeit', 'gelassenheit'], tageswerk: 'Der Baum', schranke: { sek: 60 }, zusatz: 'je Seite',
-    text: 'Auf einem Bein stehen, ohne mit dem anderen Fuß den Boden zu berühren und ohne zu hüpfen.',
+  // --- pulling ---------------------------------------------------------------------
+  haengen: {
+    name: 'Hängen', zeichen: 'hang', wert: 'kraft',
+    text: 'An der Stange, die Schultern weg von den Ohren.',
+    raenge: [['Lang', { sek: 30 }], ['Lang', { sek: 60 }], ['Schulterblattzüge', { saetze: 3, wdh: 10 }]],
   },
-  vorbeuge: {
-    name: 'Vorbeuge', art: 'grundlage', werte: ['beweglichkeit'], schranke: { sek: 30 }, zusatz: 'Handflächen am Boden',
-    text: 'Im Stand mit gestreckten Knien nach vorn beugen, bis die Handflächen flach am Boden liegen.',
+  klimmzug: {
+    name: 'Klimmzug', zeichen: 'zug', wert: 'kraft', gross: true,
+    text: 'Aus dem langen Hang, bis das Kinn über der Stange ist. Ohne Schwung.',
+    raenge: [['Negativ', { saetze: 3, wdh: 5 }, 'langsam herab'], ['Der erste', { wdh: 1 }], ['Drei', { wdh: 3 }], ['Fünf', { wdh: 5 }], ['Zehn', { wdh: 10 }]],
   },
-  'tiefer-ausfallschritt': {
-    name: 'Tiefer Ausfallschritt', art: 'grundlage', werte: ['beweglichkeit'], schranke: { sek: 60 }, zusatz: 'je Seite',
-    text: 'Das hintere Knie am Boden, die Hüfte sinkt tief nach vorn unten, der Oberkörper bleibt aufrecht.',
-  },
-  graetsche: {
-    name: 'Grätsche', art: 'grundlage', werte: ['beweglichkeit'], schranke: { sek: 30 }, zusatz: 'Ellbogen am Boden',
-    text: 'Im Sitzen die Beine weit gegrätscht und gestreckt, der Oberkörper nach vorn, bis die Ellbogen am Boden liegen.',
-  },
-  spagat: {
-    name: 'Spagat', art: 'meilenstein', werte: ['beweglichkeit'], schranke: { sek: 30 }, zusatz: 'je Seite',
-    text: 'Ein Bein gestreckt nach vorn, eines nach hinten, die Hüfte gerade und am Boden.',
-  },
-  schulterbruecke: {
-    name: 'Schulterbrücke', art: 'grundlage', werte: ['kraft', 'beweglichkeit'], tageswerk: 'Die Brücke', schranke: { saetze: 3, sek: 30 },
-    text: 'In Rückenlage die Füße aufgestellt, die Hüfte hoch, bis Knie, Hüfte und Schultern eine Linie bilden.',
-  },
-  'hohe-bruecke': {
-    name: 'Brücke', art: 'meilenstein', werte: ['beweglichkeit', 'kraft'], schranke: { sek: 30 },
-    text: 'Hände neben den Ohren, Füße aufgestellt: hochdrücken, bis die Arme gestreckt sind und der Körper einen Bogen bildet.',
-  },
-  'bruecke-stand': {
-    name: 'Brücke aus dem Stand', art: 'meilenstein', werte: ['beweglichkeit', 'kraft'], koennen: true, schranke: { wdh: 1 },
-    text: 'Aus dem Stand kontrolliert nach hinten in die Brücke sinken, die Hände setzen weich auf.',
-  },
-
-  // --- auf den Händen --------------------------------------------------------------
+  // --- on the hands -----------------------------------------------------------------
   kraehe: {
-    name: 'Krähe', art: 'technik', werte: ['kraft', 'gelassenheit'], schranke: { sek: 20 },
-    text: 'Aus der Hocke die Knie an die Oberarme, das Gewicht nach vorn, bis beide Füße schweben.',
+    name: 'Krähe', zeichen: 'beweglichkeit', wert: 'beweglichkeit',
+    text: 'Die Knie auf den Oberarmen, die Füße lösen sich vom Boden.',
+    raenge: [['Abheben', { sek: 5 }], ['Halten', { sek: 20 }], ['Halten', { sek: 60 }]],
   },
-  'handstand-wand': {
-    name: 'Handstand an der Wand', art: 'grundlage', werte: ['kraft'], schranke: { sek: 60 },
-    text: 'Bauch zur Wand, die Hände nah an der Wand, der Körper gestreckt, nur die Zehen berühren sie.',
+  kopfstand: {
+    name: 'Kopfstand', zeichen: 'kopfstand', wert: 'beweglichkeit',
+    text: 'Das Gewicht liegt auf den Unterarmen, nicht auf dem Kopf.',
+    raenge: [['An der Wand', { sek: 30 }], ['Frei', { sek: 30 }], ['Lang', { min: 2 }, 'frei']],
   },
-  'handstand-frei': {
-    name: 'Freier Handstand', art: 'meilenstein', werte: ['kraft', 'gelassenheit'], koennen: true, schranke: { sek: 10 },
-    text: 'Ohne Wand und ohne zu laufen im Handstand stehen. Gezählt wird ab dem Moment, in dem er ruhig steht.',
+  handstand: {
+    name: 'Handstand', zeichen: 'kopfueber', wert: 'beweglichkeit', gross: true,
+    text: 'Hände, Schultern, Hüfte und Füße übereinander.',
+    raenge: [['Wandgang', { saetze: 3, wdh: 3 }], ['An der Wand', { sek: 60 }], ['Aufschwingen', { treffer: 8, von: 10 }], ['Frei', { sek: 10 }], ['Frei', { sek: 30 }]],
   },
-  'handstand-30': {
-    name: 'Handstand 30 s', art: 'meilenstein', werte: ['kraft', 'gelassenheit'], koennen: true, schranke: { sek: 30 },
-    text: 'Dreißig Sekunden frei im Handstand stehen, ohne zu laufen.',
+  // --- the way ------------------------------------------------------------------------
+  gehen: {
+    name: 'Zügig gehen', zeichen: 'ausdauer', wert: 'ausdauer',
+    text: 'So schnell, dass Reden noch geht, Singen nicht mehr.',
+    raenge: [['', { min: 20 }], ['', { min: 30 }], ['', { min: 45 }]],
   },
-  'handstand-druecken': {
-    name: 'In den Handstand drücken', art: 'wipfel', werte: ['kraft', 'beweglichkeit'], koennen: true, schranke: { wdh: 1 },
-    text: 'Aus dem Stand mit gegrätschten Beinen ohne Schwung und ohne Sprung langsam in den Handstand heben.',
+  laufen: {
+    name: 'Laufen', zeichen: 'joggen', wert: 'ausdauer', gross: true,
+    text: 'Langsam genug, um dabei reden zu können. Die Gehpausen gehören dazu.',
+    raenge: [['Eine Minute', { saetze: 8, min: 1 }, 'laufen, dazwischen 2 min gehen'], ['Drei Minuten', { saetze: 6, min: 3 }, 'laufen, dazwischen 2 min gehen'], ['Fünf Minuten', { saetze: 4, min: 5 }, 'laufen, dazwischen 2 min gehen'], ['Zehn Minuten', { saetze: 2, min: 10 }, 'laufen, dazwischen 2 min gehen'], ['Am Stück', { min: 30 }]],
   },
-
-  // --- Ausdauer ---------------------------------------------------------------------
-  'gehen-30min': {
-    name: '30 min zügig gehen', art: 'grundlage', werte: ['ausdauer'], schranke: { min: 30 }, zusatz: 'zügig gehen',
-    text: 'Eine halbe Stunde ohne Pause so zügig gehen, dass der Atem deutlich schneller geht, Sprechen aber möglich bleibt.',
-  },
-  'lauf-20min': {
-    name: '20 min laufen', art: 'meilenstein', werte: ['ausdauer'], schranke: { min: 20 }, zusatz: 'laufen ohne Gehpause',
-    text: 'Zwanzig Minuten am Stück laufen, in einem Tempo, das sich halten lässt.',
-  },
-  'lauf-30min': {
-    name: '30 min laufen', art: 'meilenstein', werte: ['ausdauer'], schranke: { min: 30 }, zusatz: 'laufen ohne Gehpause',
-    text: 'Eine halbe Stunde am Stück laufen, ohne zu gehen.',
-  },
-  'seil-3min': {
-    name: 'Seil 3 min', art: 'grundlage', werte: ['ausdauer'], schranke: { min: 3 }, zusatz: 'Seilspringen ohne Fehler',
-    text: 'Drei Minuten am Stück springen, ohne im Seil hängen zu bleiben.',
+  seildauer: {
+    name: 'Seil\u00ADspringen', zeichen: 'ropeskipping', wert: 'ausdauer',
+    text: 'Kleine Sprünge auf den Ballen, das Seil kommt aus den Handgelenken.',
+    raenge: [['', { wdh: 50 }], ['', { min: 1 }], ['', { min: 3 }], ['', { min: 5 }]],
   },
 };

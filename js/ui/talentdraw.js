@@ -1,85 +1,72 @@
-// Talentbaum: draws the one map of all talents onto a canvas.
+// Talentbaum: draws the crown and the sports onto a canvas.
 //
-// The map is the crown seen from above: the trunk in the middle, every sport
-// a sector, the tiers as rings. Zooming in does not switch to another
-// picture; the same crown opens like a fan: the angles around the direction
-// one looks at spread (a), the rings move apart (k), until the talents are
-// shields with their names. What stands at the top of the screen is the
-// direction `phi`; `m` is how far out from the trunk the middle of the
-// screen lies.
+// There are two pictures, and the one unrolls into the other:
+//   the crown   all sports around the trunk, seen from above
+//   a sport     its talents on a small grid, the whole of it in the frame
+// `s` says how far the crown has unrolled (0: the crown, 1: a sport), `phi`
+// which direction stands at the top, and so which sport one looks at.
+// Unrolled, the sports lie side by side like the leaves of a fan laid flat,
+// so turning the crown leads from one sport to the next.
 //
-//   screen = C + r * k * (sin(d * a), -cos(d * a)),  d = theta - phi,  C = middle + (0, m * k)
+// Every talent has two places, one in the crown and one on the sheet of its
+// sport; what is drawn lies between them, as far as `s` says.
 
 import { STATS } from '../config.js';
-import { STAT_ICONS, NAV_ICONS } from './icons.js';
+import { NAV_ICONS } from './icons.js';
 import { sportIcon } from './sporticons.js';
-import { wrapName } from '../talents/tree.js';
-import { gateText } from '../talents/schranke.js';
+import { talentSign } from './talentglyphs.js';
+import { COLS, ROWS, nameLines } from '../talents/tree.js';
 
-// the crown from afar, in its own units
-export const R_TRUNK = 64;
-const R_FOOT = 124;
-const R_FIRST = 152;
-const R_LAST = 400;
-export const R_RIM = 452;
-// seen from near: the rings lie further out and evenly apart, so the fan is flat
-export const N_STEP = 26;     // from one tier to the next
-const FOOT_BELOW = 26;        // the foot of a Zweig below its first tier
-const TIP_ABOVE = 32;         // the shield of a sport above its highest talent, when near
-const FAN = 2.2;              // how far the angles spread when near
-const PITCH = 100;            // px between two neighbours on the first tier, at reading size
-const READ_GAP = 118;         // px between two tiers at reading size
-// Behind this angle (after spreading) nothing is drawn: the back of the fan.
-// From afar there is no back; the whole circle is there.
-const seamOf = (cam) => 180 - 8 * smooth(1, 1.3, cam.a);
+// the crown, in its own units
+const R_TRUNK = 64;
+const R_FORK = 118;
+const R_FIRST = 154;
+const R_LAST = 404;
+const R_RIM = 456;
+const COL_DEG = 5.3;          // degrees between two columns of a sport
+const NAME_ROOM = 86;         // px at the sides of the crown for the names of the sports
+// a sheet
+const TOP_ROOM = 62;          // px above the talents, for the shield of the sport
+const FOOT_ROOM = 34;         // px below them, for the fork of the bough
+
 const RAD = Math.PI / 180;
-
-const RMAX = { grundlage: 17, technik: 17, meilenstein: 21, wipfel: 25 };
-const BIG = { meilenstein: 1.35, wipfel: 1.75 };
-const RING = { meilenstein: 4.6, wipfel: 5.6 };     // the copper ring around the large ones
-// How far a shield of the size R reaches from its middle, its ring included.
-const reachOf = (node, R) => R + (RING[node.art] || 0) * (R / RMAX[node.art]);
+const BIG = { talent: 1, gross: 1.16, meister: 1.3 };
 const COLOURS = { kraft: '#f08a3e', ausdauer: '#a8c48a', beweglichkeit: '#74b5c4', gelassenheit: '#aaa4e2' };
 const GOLD = '#f2c14e';
 const GOLD_BRIGHT = '#fff0b8';
-const FADED = '#8d8259';      // gold that has not been kept alive
 const COPPER = '#e8791f';
 const COPPER_BRIGHT = '#f6a152';
+const WOOD = '#c9651b';
 const IVORY = '#f3e9d8';
-const NAME_FONT = '11px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif';
-const GATE_FONT = '600 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif';
-const PLAQUE_FONT = '600 12px Cinzel, Optima, Palatino, Georgia, serif';
-const SPORT_FONT = '600 16px Cinzel, Optima, Palatino, Georgia, serif';
+const SIGN = { ivory: '#e9dfcb', dim: '#8399a0', gold: '#fff0b8' };
+const NAME_FONT = (px) => `${px}px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif`;
+const SPORT_FONT = '600 12px Cinzel, Optima, Palatino, Georgia, serif';
+export const FLIGHT_MS = 1500;
 
 const smooth = (from, to, x) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
 const lerp = (a, b, t) => a + (b - a) * t;
-const wrap = (deg) => deg - 360 * Math.round(deg / 360);
+const mix = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
+export const wrap = (deg) => deg - 360 * Math.round(deg / 360);
 
-// --- the scene: everything that is drawn, prepared once ------------------------
+// --- the scene: everything that is drawn, prepared once ---------------------------
 
 export function buildScene(all) {
-  const { sectors, perColumn } = all.crown;
-  const colRad = perColumn * RAD;
-  // how far out the first tier lies when near: so far that neighbours have room for their names
-  const first = Math.max(320, Math.min(900, PITCH / ((READ_GAP / N_STEP) * FAN * colRad)));
+  const span = 360 / all.trees.length;
+  const colDeg = Math.min(COL_DEG, span * 0.18);
   const places = new Map();        // talent id -> its places in the sports
-  const sports = sectors.map((sector) => {
-    const { tree } = sector;
+  const sports = all.trees.map((tree, index) => {
+    const mid = index * span;
     const byId = new Map();
     const nodes = tree.nodes.map((node) => {
-      const p = sector.points.get(node.id);
       const item = {
         node,
         id: node.id,
         sport: tree.sport.id,
-        theta: p.angle,
-        far: R_FIRST + (R_LAST - R_FIRST) * p.r,
-        near: first + (node.tier - 1) * N_STEP,
-        lines: wrapName(node.name),
-        gate: gateText(node.schranke, ' ').trim().replace(/^(\d+)$/, '$1 ×'),     // its Schranke in short, for under the name
+        theta: mid + (node.x - (COLS - 1) / 2) * colDeg,
+        r: R_FIRST + (node.y * (R_LAST - R_FIRST)) / (ROWS - 1),
         x: 0, y: 0, size: 0, shown: false,
       };
       byId.set(node.id, item);
@@ -87,44 +74,16 @@ export function buildScene(all) {
       places.get(node.id).push(item);
       return item;
     });
-    // how far one tier is from the next, seen from afar (a short tree is stretched more)
-    const step = ((R_LAST - R_FIRST) * sector.reach) / Math.max(1, tree.height - 1);
-    const zweige = sector.zweige.map((z) => {
-      const own = nodes.filter((item) => item.node.zweig === z.id);
-      // What the Zweig begins with: its talents that build on nothing. Where
-      // every one builds on another Zweig, the lowest of them; such a Zweig
-      // begins higher up, and so does its foot.
-      const free = own.filter((item) => item.node.nach.length === 0);
-      const lowest = Math.min(...own.map((item) => item.node.tier));
-      const roots = free.length > 0 ? free : own.filter((item) => item.node.tier === lowest);
-      return {
-        id: z.id,
-        name: tree.zweige.find((zw) => zw.id === z.id).name,
-        theta: z.angle,
-        roots,
-        nodes: own,
-        // (the foot lies below everything of the Zweig)
-        footFar: R_FOOT + (lowest - 1) * step,
-        footNear: first - FOOT_BELOW + (lowest - 1) * N_STEP,
-      };
-    });
-    // the highest talent of the sport (the one nearest to its middle, if there are several)
-    const summit = nodes.filter((item) => item.node.tier === tree.height)
-      .reduce((best, item) => (Math.abs(item.theta - sector.mid) < Math.abs(best.theta - sector.mid) ? item : best));
     return {
       id: tree.sport.id,
       tree,
-      from: sector.from,
-      to: sector.to,
-      mid: sector.mid,
+      index,
+      mid,
       nodes,
       byId,
-      zweige,
-      edges: tree.edges.map((edge) => ({ a: byId.get(edge.from.id), b: byId.get(edge.to.id) })),
-      step,
-      topNear: first + (tree.height - 1) * N_STEP,
-      tipNear: first + (tree.height - 1) * N_STEP + TIP_ABOVE,
-      tipTheta: summit.theta,
+      edges: tree.edges.map((edge) => ({ a: byId.get(edge.from.id), b: byId.get(edge.to.id), rang: edge.rang })),
+      roots: nodes.filter((item) => item.node.needs.length === 0),
+      tip: null,
     };
   });
   // bands: the places of a shared talent, neighbour to neighbour around the crown
@@ -133,81 +92,55 @@ export function buildScene(all) {
     const sorted = [...list].sort((a, b) => a.theta - b.theta);
     for (let i = 0; i + 1 < sorted.length; i += 1) bands.push({ a: sorted[i], b: sorted[i + 1] });
   }
+  return { sports, bands, places, span, byId: new Map(sports.map((sport) => [sport.id, sport])) };
+}
+
+// --- where things lie ----------------------------------------------------------------
+
+// view: { w, h, phi, s, lift } → the same with what follows from it.
+// lift: px the sheet is pushed up (on a phone, to keep a talent above its card)
+export function frameOf(view) {
+  const e = smooth(0, 1, view.s);
+  const names = view.w >= 560;
+  const room = names ? [2 * NAME_ROOM, 44] : [0, 0];
+  const k0 = Math.max(0.05, (Math.min(view.w - room[0], view.h - room[1]) - 8) / (2 * (R_RIM + 30)));
+  return { ...view, e, names, k0, k: k0 * (1 + 1.3 * e), cx: view.w / 2, cy: view.h / 2 + e * view.h * 0.9 };
+}
+
+const crownAt = (f, theta, r) => {
+  const d = (theta - f.phi) * RAD;
+  return [f.cx + r * f.k * Math.sin(d), f.cy - r * f.k * Math.cos(d)];
+};
+
+// The sheet of a sport: how large a place of its grid is and where it lies.
+// off: how many sheets to the right of the frame it lies (0: in it)
+export function sheetOf(f, scene, sport) {
+  const off = Math.max(-2, Math.min(2, wrap(sport.mid - f.phi) / scene.span));
+  const { rows } = sport.tree;
+  const px = Math.min(160, (f.w - 12) / COLS);
+  const py = Math.min(132, (f.h - TOP_ROOM - FOOT_ROOM) / rows);
+  const top = TOP_ROOM + (f.h - TOP_ROOM - FOOT_ROOM - py * rows) / 2 - f.lift;
+  // A place holds a shield with its ring of ranks and, below it, its name:
+  // one line where the places are wide, two where they are narrow.
+  const name = px >= 118 ? 17 : 28;
   return {
-    sports,
-    bands,
-    places,
-    colRad,
-    first,
-    byId: new Map(sports.map((sport) => [sport.id, sport])),
-    // how far out the tallest sport reaches when near
-    reach: Math.max(...sports.map((sport) => sport.tipNear)),
+    off, px, py, rows, top,
+    mid: f.w / 2 + off * f.w,
+    foot: top + py * rows,
+    R: Math.max(11, Math.min(23, px * 0.25, (py - name - 10) / 3.16)),
   };
 }
+const sheetAt = (sh, node) => [
+  sh.mid + (node.x - (COLS - 1) / 2) * sh.px,
+  sh.top + (sh.rows - 1 - node.y) * sh.py + sh.R * 1.58 + 5,
+];
 
-// --- the camera ---------------------------------------------------------------
-
-// A camera for a scene. `limit(cam)` may say between which two radii the
-// middle of the frame may lie (see talentmap.js); without it only the reach
-// of the scene counts. `cover`: px at the lower edge of the frame that
-// something lies over (on a phone the card of a talent).
-export function makeCamera(scene) {
-  return { phi: 0, m: 0, t: 0, w: 1, h: 1, k: 1, a: 1, u: 0, cx: 0, cy: 0, k0: 1, k1: 1, seam: 180, reach: scene.reach, first: scene.first, limit: null, cover: 0 };
-}
-
-// Works out the rest of the camera from phi, m, t and the size of the frame.
-export function setCamera(cam) {
-  cam.k0 = Math.max(0.05, (Math.min(cam.w, cam.h) - 8) / (2 * (R_RIM + 34)));
-  cam.k1 = 136 / N_STEP;
-  cam.t = Math.min(1, Math.max(0, cam.t));
-  cam.k = cam.k0 * (cam.k1 / cam.k0) ** cam.t;
-  cam.u = smooth(0.08, 0.6, cam.t);
-  cam.a = 1 + (FAN - 1) * smooth(0.1, 0.7, cam.t);
-  cam.phi = ((cam.phi % 360) + 360) % 360;
-  // from afar the crown stays in the middle; the nearer, the further one can wander
-  const [least, most] = cam.limit ? cam.limit(cam) : [0, cam.reach * smooth(0, 0.18, cam.t)];
-  cam.m = Math.min(most, Math.max(least, cam.m));
-  cam.cx = cam.w / 2;
-  cam.cy = cam.h / 2 + cam.m * cam.k;
-  cam.seam = seamOf(cam);
-}
-
-// The zoom at which names are comfortable to read.
-export const readZoom = (cam) => Math.log(READ_GAP / N_STEP / cam.k0) / Math.log(cam.k1 / cam.k0);
-
-export const radiusOf = (cam, item) => lerp(item.far, item.near, cam.u);
-
-// Any point of a sport, not only a talent: its radius from afar and from near
-// belong together like the tiers of that sport do.
-export const nearOf = (cam, sport, far) => cam.first + ((far - R_FIRST) / sport.step) * N_STEP;
-export function farOf(cam, sport, r) {
-  const q = N_STEP / sport.step;
-  return (r - cam.u * (cam.first - R_FIRST * q)) / (1 - cam.u + cam.u * q);
-}
-// The radius of the first tier and of the feet of the Zweige, as the camera sees them.
-export const firstOf = (cam) => lerp(R_FIRST, cam.first, cam.u);
-export const footOf = (cam) => lerp(R_FOOT, cam.first - FOOT_BELOW, cam.u);
-// The foot of one Zweig: there, or higher up where it builds on another Zweig.
-export const footOfZweig = (cam, zweig) => lerp(zweig.footFar, zweig.footNear, cam.u);
-// How far out a sport reaches: its highest talent and the shield above it.
-export const topOf = (cam, sport) => lerp(R_FIRST + (sport.tree.height - 1) * sport.step, sport.topNear, cam.u);
-export const tipOf = (cam, sport) => lerp(R_RIM, sport.tipNear, cam.u);
-// Where the shield of a sport stands: at the rim in the middle of its sector
-// from afar, above its highest talent when near. → [direction, radius]
-export const tipAt = (cam, sport) => [lerp(sport.mid, sport.tipTheta, cam.u), tipOf(cam, sport)];
-
-// Where a point of the crown lies on the screen: [x, y, spread angle].
-export function project(cam, theta, r) {
-  const d = wrap(theta - cam.phi) * cam.a;
-  const ang = d * RAD;
-  return [cam.cx + r * cam.k * Math.sin(ang), cam.cy - r * cam.k * Math.cos(ang), d];
-}
-
-// The other way round: which direction and how far out lies under a point.
-export function unproject(cam, x, y) {
-  const dx = x - cam.cx;
-  const dy = y - cam.cy;
-  return { theta: cam.phi + Math.atan2(dx, -dy) / RAD / cam.a, r: Math.hypot(dx, dy) / cam.k };
+// Where a talent is drawn and how large: between its place in the crown and
+// its place on the sheet (sh, of its sport), as far as the crown has unrolled.
+export function placeOf(f, sh, item) {
+  const big = BIG[item.node.art];
+  const [x, y] = mix(crownAt(f, item.theta, item.r), sheetAt(sh, item.node), f.e);
+  return [x, y, lerp(Math.max(2.3, Math.min(8.5, 7.4 * f.k0 * big)), sh.R * big, f.e)];
 }
 
 // --- emblems as small pictures ----------------------------------------------------
@@ -229,339 +162,41 @@ function emblem(ctx, img, x, y, half) {
   if (img.ready) ctx.drawImage(img, x - half, y - half, 2 * half, 2 * half);
 }
 
-// --- one frame ----------------------------------------------------------------------
-
-function curve(ctx, cam, t1, r1, t2, r2) {
-  const half = (r1 + r2) / 2;
-  const [x1, y1, d1] = project(cam, t1, r1);
-  const [x2, y2, d2] = project(cam, t2, r2);
-  if (Math.abs(d1) > cam.seam || Math.abs(d2) > cam.seam) return false;
-  const [ax, ay] = project(cam, t1, half);
-  const [bx, by] = project(cam, t2, half);
-  ctx.moveTo(x1, y1);
-  ctx.bezierCurveTo(ax, ay, bx, by, x2, y2);
-  return true;
-}
-
-// The way of the wood from the trunk to a talent a Zweig begins with: the
-// bough to where the Zweige part, straight on to the foot of a Zweig that
-// begins higher up, and from the foot a twig to the talent.
-function boughPath(ctx, cam, sport, zweig, foot) {
-  if (!curve(ctx, cam, sport.mid, R_TRUNK, zweig.theta, foot)) return;
-  const own = footOfZweig(cam, zweig);
-  if (own > foot + 0.5) { const [x, y] = project(cam, zweig.theta, own); ctx.lineTo(x, y); }
-}
-function twigPath(ctx, cam, zweig, item) {
-  curve(ctx, cam, zweig.theta, footOfZweig(cam, zweig), item.theta, radiusOf(cam, item));
-}
+// --- parts of the picture -----------------------------------------------------------
 
 function disc(ctx, x, y, r) {
   ctx.moveTo(x + r, y);
   ctx.arc(x, y, r, 0, 2 * Math.PI);
 }
 
-function plate(ctx, x, y, w, h, r = 3) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+// A line from p up to q that leaves and arrives along `dir`: the four points of its curve.
+function linkOf(p, q, dir) {
+  const reach = 0.5 * ((q[0] - p[0]) * dir[0] + (q[1] - p[1]) * dir[1]);
+  return [p, [p[0] + dir[0] * reach, p[1] + dir[1] * reach], [q[0] - dir[0] * reach, q[1] - dir[1] * reach], q];
+}
+// A twig from the fork of the bough to a talent. In the crown it runs like
+// any line; on a sheet it sets out sideways and then rises, like the arm of a
+// candlestick, so that it reaches the talent from below.
+function twigOf(fork, to, dir, e) {
+  const [p, c1, c2, q] = linkOf(fork, to, dir);
+  return [p, mix(c1, [lerp(fork[0], to[0], 0.92), fork[1]], e), mix(c2, [to[0], fork[1] - 4], e), q];
+}
+function link(ctx, [p, c1, c2, q]) {
+  ctx.moveTo(p[0], p[1]);
+  ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], q[0], q[1]);
+}
+function linkPoints([p, c1, c2, q], points) {
+  for (let i = points.length ? 1 : 0; i <= 12; i += 1) {
+    const s = i / 12;
+    const t = 1 - s;
+    points.push([
+      t * t * t * p[0] + 3 * t * t * s * c1[0] + 3 * t * s * s * c2[0] + s * s * s * q[0],
+      t * t * t * p[1] + 3 * t * t * s * c1[1] + 3 * t * s * s * c2[1] + s * s * s * q[1],
+    ]);
+  }
 }
 
-// A talent as a shield: rim in the colours of its values, a face of stone, its sign.
-// Done it is golden; done once and not kept alive, the gold has gone pale.
-function shield(ctx, item, x, y, R, state, images) {
-  const { node } = item;
-  const ring = RING[node.art] || 0;
-  const s = R / RMAX[node.art];
-  const done = state === 'fertig';
-  const faded = state === 'verblasst';
-  ctx.fillStyle = 'rgba(0,0,0,0.5)';
-  ctx.beginPath(); disc(ctx, x, y + 2 * s, R + ring * s); ctx.fill();
-  if (ring) {
-    ctx.beginPath(); disc(ctx, x, y, R + ring * s);
-    ctx.fillStyle = done ? GOLD : faded ? FADED : COPPER; ctx.fill();
-    ctx.beginPath(); disc(ctx, x, y, R + 1.3 * s);
-    ctx.fillStyle = '#0a0f10'; ctx.fill();
-  }
-  // the rim: one colour per value
-  const colours = done ? [GOLD] : faded ? [FADED] : node.werte.map((id) => COLOURS[id]);
-  const step = (2 * Math.PI) / colours.length;
-  colours.forEach((colour, i) => {
-    ctx.beginPath(); ctx.moveTo(x, y);
-    ctx.arc(x, y, R, Math.PI / 2 + i * step, Math.PI / 2 + (i + 1) * step);
-    ctx.closePath(); ctx.fillStyle = colour; ctx.fill();
-  });
-  ctx.beginPath(); disc(ctx, x, y, R - 3.4 * s);
-  const face = ctx.createRadialGradient(x - R * 0.3, y - R * 0.4, R * 0.1, x, y, R);
-  face.addColorStop(0, done ? '#6b6a4a' : faded ? '#4f5346' : '#557a80');
-  face.addColorStop(0.6, done ? '#3d3f2c' : faded ? '#2f352f' : '#30494f');
-  face.addColorStop(1, '#172a2f');
-  ctx.fillStyle = face; ctx.fill();
-  ctx.lineWidth = 0.8; ctx.strokeStyle = '#0a0d11'; ctx.stroke();
-  const sign = node.art === 'wipfel' ? images.sport(item.sport) : images.stat(node.werte[0]);
-  ctx.save();
-  if (faded) ctx.globalAlpha *= 0.6;
-  emblem(ctx, sign, x, y, R * (node.art === 'wipfel' ? 0.56 : 0.5));
-  ctx.restore();
-}
-
-// draw: { ctx, scene, cam, time, stateOf, picked, path, pickedSport, flights, pending, redraw }
-export function drawFrame(draw) {
-  const { ctx, scene, cam, time, stateOf, picked, path, pickedSport, flights, pending } = draw;
-  const images = {
-    stat: (id) => picture(`stat-${id}`, STAT_ICONS[id], '#e3d7c0', draw.redraw),
-    sport: (id) => picture(`sport-${id}`, sportIcon(id), '#e3d7c0', draw.redraw),
-    tree: () => picture('tree', NAV_ICONS.talente, '#e3d7c0', draw.redraw),
-  };
-  const far = 1 - cam.u;
-  const foot = footOf(cam);
-  const isDone = (item) => stateOf(item.id) === 'fertig' && !pending.has(item.id);
-  let animated = flights.length > 0;
-  ctx.clearRect(0, 0, cam.w, cam.h);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  // growth rings and the bands between shared talents: only from afar
-  if (far > 0.02) {
-    ctx.strokeStyle = `rgba(214,222,214,${0.06 * far})`;
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i += 1) {
-      ctx.beginPath(); disc(ctx, cam.cx, cam.cy, lerp(R_FIRST, R_LAST, i / 4) * cam.k); ctx.stroke();
-    }
-    for (const band of scene.bands) {
-      const on = pickedSport && (band.a.sport === pickedSport || band.b.sport === pickedSport);
-      const [ax, ay, da] = project(cam, band.a.theta, radiusOf(cam, band.a));
-      const [bx, by, db] = project(cam, band.b.theta, radiusOf(cam, band.b));
-      if (Math.abs(da) > cam.seam || Math.abs(db) > cam.seam) continue;
-      const apart = Math.abs(wrap(band.b.theta - band.a.theta)) / 180;
-      const pull = 0.5 * (1 - apart) ** 1.5;
-      ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.quadraticCurveTo(cam.cx + (ax + bx - 2 * cam.cx) * pull, cam.cy + (ay + by - 2 * cam.cy) * pull, bx, by);
-      ctx.strokeStyle = `rgba(246,161,82,${(on ? 0.95 : pickedSport ? 0.05 : 0.3) * far * far})`;
-      ctx.lineWidth = on ? 1.4 : 0.8;
-      ctx.stroke();
-    }
-  }
-
-  const labels = [];
-  const hits = [];
-  for (const sport of scene.sports) {
-    const dMid = Math.abs(wrap(sport.mid - cam.phi));
-    const halfSpan = (sport.to - sport.from) / 2;
-    if ((dMid - halfSpan) * cam.a > cam.seam) continue;
-    const dim = pickedSport && pickedSport !== sport.id && cam.u < 0.5 ? 0.3 : 1;
-    // px between two tiers of this sport (from afar a short tree is stretched more)
-    const rowGap = lerp(sport.step, N_STEP, cam.u) * cam.k;
-    // towards the seam at the back the sport fades out
-    const fade = (cam.a < 1.01 ? 1 : Math.min(1, Math.max(0, (cam.seam - (dMid - halfSpan) * cam.a) / 22))) * dim;
-    ctx.globalAlpha = fade;
-
-    // from afar: the sector of the picked sport
-    if (pickedSport === sport.id && far > 0.05) {
-      const a0 = (wrap(sport.from - 0.6 - cam.phi) * cam.a - 90) * RAD;
-      const a1 = (wrap(sport.to + 0.6 - cam.phi) * cam.a - 90) * RAD;
-      ctx.beginPath();
-      ctx.arc(cam.cx, cam.cy, (R_TRUNK + 4) * cam.k, a0, a1);
-      ctx.arc(cam.cx, cam.cy, (R_RIM + 34) * cam.k, a1, a0, true);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(246,161,82,${0.07 * far})`;
-      ctx.fill();
-    }
-
-    // wood: boughs and twigs, the ones that lead to something done in gold
-    const wood = Math.max(1, Math.min(4.6, 1.5 * cam.k / cam.k0 * 0.5 + 0.6));
-    for (const gold of [false, true]) {
-      ctx.beginPath();
-      for (const zweig of sport.zweige) {
-        const fed = zweig.roots.some(isDone);
-        if (fed === gold) boughPath(ctx, cam, sport, zweig, foot);
-        for (const item of zweig.roots) if (isDone(item) === gold) twigPath(ctx, cam, zweig, item);
-      }
-      ctx.strokeStyle = gold ? GOLD : '#c9651b';
-      ctx.lineWidth = gold ? wood + 0.6 : wood;
-      ctx.stroke();
-      if (gold) animated = flow(ctx, time, wood) || animated;
-    }
-
-    // veins: the lines between the talents
-    const vein = Math.min(1.8, 0.6 + cam.u * 1.2);
-    ctx.beginPath();
-    for (const edge of sport.edges) if (!(isDone(edge.a) && isDone(edge.b))) curve(ctx, cam, edge.a.theta, radiusOf(cam, edge.a), edge.b.theta, radiusOf(cam, edge.b));
-    ctx.strokeStyle = `rgba(228,211,185,${picked ? 0.14 : lerp(0.22, 0.4, cam.u)})`;
-    ctx.lineWidth = vein;
-    ctx.stroke();
-    ctx.beginPath();
-    let any = false;
-    for (const edge of sport.edges) if (isDone(edge.a) && isDone(edge.b)) any = curve(ctx, cam, edge.a.theta, radiusOf(cam, edge.a), edge.b.theta, radiusOf(cam, edge.b)) || any;
-    if (any) {
-      ctx.strokeStyle = GOLD;
-      ctx.lineWidth = vein + 1;
-      ctx.stroke();
-      animated = flow(ctx, time, vein + 1) || animated;
-    }
-    // the way to the picked talent
-    if (picked && picked.sport === sport.id) {
-      ctx.beginPath();
-      for (const edge of sport.edges) if (path.has(edge.a.id) && path.has(edge.b.id)) curve(ctx, cam, edge.a.theta, radiusOf(cam, edge.a), edge.b.theta, radiusOf(cam, edge.b));
-      ctx.strokeStyle = COPPER_BRIGHT;
-      ctx.lineWidth = vein + 1.4;
-      ctx.stroke();
-    }
-
-    // the talents
-    for (const item of sport.nodes) {
-      const r = radiusOf(cam, item);
-      const [x, y, d] = project(cam, item.theta, r);
-      item.shown = Math.abs(d) <= cam.seam && x > -60 && x < cam.w + 60 && y > -60 && y < cam.h + 90;
-      if (!item.shown) continue;
-      const pitch = r * cam.k * cam.a * scene.colRad;
-      const big = BIG[item.node.art] || 1;
-      const R = Math.min(RMAX[item.node.art], Math.max(1.15 * big, 0.42 * pitch * big), Math.max(1.15 * big, 0.4 * rowGap * big));
-      item.x = x; item.y = y; item.size = R;
-      const state = pending.has(item.id) ? 'arbeit' : stateOf(item.id);
-      const off = picked && picked.sport === sport.id && !path.has(item.id) && !picked.node.next.includes(item.node);
-      ctx.globalAlpha = fade * (off ? 0.4 : 1);
-      const reach = reachOf(item.node, R);
-      if (state === 'arbeit') {
-        // in work: a ring that breathes
-        animated = true;
-        const breath = 0.5 + 0.5 * Math.sin(time / 420);
-        ctx.beginPath(); disc(ctx, x, y, reach + 3 + 2.5 * breath);
-        ctx.strokeStyle = `rgba(246,161,82,${0.45 + 0.4 * breath})`;
-        ctx.lineWidth = Math.max(1, R * 0.12);
-        ctx.stroke();
-      }
-      if (R >= 8) {
-        shield(ctx, item, x, y, R, state, images);
-      } else {
-        ctx.beginPath(); disc(ctx, x, y, R);
-        ctx.fillStyle = state === 'fertig' ? GOLD : state === 'verblasst' ? FADED : COLOURS[item.node.werte[0]];
-        ctx.fill();
-        if (big > 1 || state === 'fertig') {
-          ctx.beginPath(); disc(ctx, x, y, R + 1.2);
-          ctx.strokeStyle = state === 'fertig' ? GOLD_BRIGHT : COPPER_BRIGHT;
-          ctx.lineWidth = 0.7;
-          ctx.stroke();
-        }
-      }
-      if (state === 'offen' && R >= 3) {
-        // open: a fine bright ring, here one can begin
-        ctx.beginPath(); disc(ctx, x, y, R >= 8 ? reach + 2.8 : R + (big > 1 ? 2.8 : 1.8));
-        ctx.strokeStyle = 'rgba(243,233,216,0.8)';
-        ctx.lineWidth = R >= 8 ? 1.3 : 0.8;
-        ctx.stroke();
-      }
-      if (picked === item) {
-        ctx.beginPath(); disc(ctx, x, y, reach + 6);
-        ctx.strokeStyle = COPPER_BRIGHT; ctx.lineWidth = 2.2; ctx.stroke();
-      }
-      hits.push(item);
-      // its name, and with more room its Schranke below
-      if (R >= 12 && rowGap >= 64) labels.push({ item, state, gate: rowGap >= 100, alpha: ctx.globalAlpha, weight: (picked === item ? 100 : 0) + (path.has(item.id) ? 20 : 0) + (state === 'arbeit' ? 10 : 0) + (state === 'offen' ? 3 : 0) + big });
-    }
-    ctx.globalAlpha = fade;
-
-    // the names of the Zweige at their feet, once there is room for them
-    if (rowGap >= 52) {
-      ctx.font = PLAQUE_FONT;
-      for (const zweig of sport.zweige) {
-        const [x, y, d] = project(cam, zweig.theta, footOfZweig(cam, zweig));
-        if (Math.abs(d) > cam.seam || x < -120 || x > cam.w + 120 || y < -30 || y > cam.h + 30) continue;
-        const text = zweig.name.toUpperCase();
-        const w = ctx.measureText(text).width + 22;
-        plate(ctx, x - w / 2, y - 12, w, 24);
-        ctx.fillStyle = '#14262b'; ctx.fill();
-        ctx.strokeStyle = 'rgba(232,121,31,0.65)'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = '#e4d3b9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(text, x, y + 0.5);
-        zweig.x = x; zweig.y = y;
-      }
-    }
-
-    // the shield of the sport: at the rim from afar, above its highest talent when near
-    const [tx, ty, td] = project(cam, ...tipAt(cam, sport));
-    sport.tip = null;
-    if (Math.abs(td) <= cam.seam && tx > -80 && tx < cam.w + 80 && ty > -80 && ty < cam.h + 80) {
-      const R = Math.min(26, Math.max(10, 27 * cam.k));
-      const on = pickedSport === sport.id;
-      ctx.beginPath(); disc(ctx, tx, ty + 1.5, R); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
-      const rim = ctx.createLinearGradient(tx - R, ty - R, tx + R, ty + R);
-      rim.addColorStop(0, '#fbc590'); rim.addColorStop(0.35, '#ec7d27'); rim.addColorStop(1, '#461805');
-      ctx.beginPath(); disc(ctx, tx, ty, R); ctx.fillStyle = rim; ctx.fill();
-      ctx.beginPath(); disc(ctx, tx, ty, R * 0.76);
-      const face = ctx.createRadialGradient(tx - R * 0.3, ty - R * 0.4, R * 0.1, tx, ty, R);
-      face.addColorStop(0, '#557a80'); face.addColorStop(0.6, '#30494f'); face.addColorStop(1, '#172a2f');
-      ctx.fillStyle = face; ctx.fill();
-      emblem(ctx, images.sport(sport.id), tx, ty, R * 0.46);
-      if (on) {
-        ctx.beginPath(); disc(ctx, tx, ty, R + 3.5);
-        ctx.strokeStyle = IVORY; ctx.lineWidth = 1.6; ctx.stroke();
-      }
-      sport.tip = { x: tx, y: ty, r: R };
-      if (cam.u > 0.45) {
-        ctx.font = SPORT_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = IVORY; ctx.globalAlpha = fade * smooth(0.45, 0.75, cam.u);
-        ctx.fillText(sport.tree.sport.name, tx, ty - R - 14);
-      }
-    }
-  }
-  ctx.globalAlpha = 1;
-
-  // names: the important ones first, none over another
-  labels.sort((a, b) => b.weight - a.weight);
-  const taken = [];
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  for (const label of labels) {
-    const { item } = label;
-    ctx.font = NAME_FONT;
-    let w = Math.max(...item.lines.map((line) => ctx.measureText(line).width));
-    if (label.gate) { ctx.font = GATE_FONT; w = Math.max(w, ctx.measureText(item.gate).width); }
-    w += 14;
-    const rows = item.lines.length + (label.gate ? 1 : 0);
-    const h = rows * 13 + 6;
-    const box = { x: item.x - w / 2, y: item.y + item.size + (RING[item.node.art] || 0) + 5, w, h };
-    if (taken.some((o) => box.x < o.x + o.w + 3 && o.x < box.x + box.w + 3 && box.y < o.y + o.h + 2 && o.y < box.y + box.h + 2)) continue;
-    taken.push(box);
-    ctx.globalAlpha = label.alpha;
-    plate(ctx, box.x, box.y, box.w, box.h);
-    ctx.fillStyle = picked === item ? '#1d3137' : '#101d21'; ctx.fill();
-    ctx.strokeStyle = picked === item ? COPPER_BRIGHT : label.state === 'fertig' ? 'rgba(242,193,78,0.6)' : 'rgba(214,222,214,0.12)';
-    ctx.lineWidth = 0.8; ctx.stroke();
-    // what is done in gold, what is open or on the way bright, what is still closed quiet
-    const bright = picked === item || path.has(item.id) || label.state === 'offen' || label.state === 'arbeit';
-    ctx.font = NAME_FONT;
-    ctx.fillStyle = label.state === 'fertig' ? GOLD_BRIGHT : bright ? IVORY : '#8fa09f';
-    item.lines.forEach((line, i) => ctx.fillText(line, item.x, box.y + 14 + i * 13));
-    if (label.gate) {
-      ctx.font = GATE_FONT;
-      ctx.fillStyle = label.state === 'fertig' ? GOLD : label.state === 'zu' || label.state === 'verblasst' ? '#a8845c' : COPPER_BRIGHT;
-      ctx.fillText(item.gate, item.x, box.y + 14 + item.lines.length * 13);
-    }
-  }
-  ctx.globalAlpha = 1;
-
-  // the trunk: bark, four rings for the four values, the sign of the tree
-  const R = R_TRUNK * cam.k;
-  if (cam.cy - R < cam.h + 40) {
-    const glow = ctx.createRadialGradient(cam.cx, cam.cy, R * 0.8, cam.cx, cam.cy, R * 1.4);
-    glow.addColorStop(0, 'rgba(232,121,31,0.3)'); glow.addColorStop(1, 'rgba(232,121,31,0)');
-    ctx.beginPath(); disc(ctx, cam.cx, cam.cy, R * 1.4); ctx.fillStyle = glow; ctx.fill();
-    ctx.beginPath(); disc(ctx, cam.cx, cam.cy, R); ctx.fillStyle = '#101d21'; ctx.fill();
-    ctx.strokeStyle = COPPER; ctx.lineWidth = Math.max(2, 5 * cam.k); ctx.stroke();
-    STATS.forEach((st, i) => {
-      ctx.beginPath(); disc(ctx, cam.cx, cam.cy, R * (1 - (9 + i * 9.5) / R_TRUNK));
-      ctx.strokeStyle = COLOURS[st.id]; ctx.lineWidth = Math.max(1.2, 4.2 * cam.k); ctx.stroke();
-    });
-    emblem(ctx, images.tree(), cam.cx, cam.cy, Math.max(5, R * 0.17));
-  }
-
-  // something was just done: a light runs from the trunk to the talent
-  for (const flight of flights) drawFlight(ctx, cam, flight, time, foot);
-
-  draw.hits = hits;
-  return animated;
-}
-
-// Bright strokes that wander along the line just drawn, like water running through it.
+// Bright strokes that wander along the line just drawn, like sap running through it.
 function flow(ctx, time, width) {
   ctx.save();
   ctx.setLineDash([7, 21]);
@@ -570,36 +205,316 @@ function flow(ctx, time, width) {
   ctx.lineWidth = Math.max(1, width * 0.55);
   ctx.stroke();
   ctx.restore();
-  return true;
 }
 
-// flight: { sport, zweig, way: [items from the root to the talent], start }
-export const FLIGHT_MS = 1900;
-function drawFlight(ctx, cam, flight, time, foot) {
-  const t = Math.min(1, (time - flight.start) / FLIGHT_MS);
-  // the whole way as points on the screen
-  const points = [];
-  const add = (t1, r1, t2, r2) => {
-    const half = (r1 + r2) / 2;
-    const p0 = project(cam, t1, r1); const p1 = project(cam, t1, half); const p2 = project(cam, t2, half); const p3 = project(cam, t2, r2);
-    for (let i = points.length ? 1 : 0; i <= 14; i += 1) {
-      const s = i / 14; const q = 1 - s;
-      points.push([q * q * q * p0[0] + 3 * q * q * s * p1[0] + 3 * q * s * s * p2[0] + s * s * s * p3[0], q * q * q * p0[1] + 3 * q * q * s * p1[1] + 3 * q * s * s * p2[1] + s * s * s * p3[1]]);
+// A talent as a shield of stone with its sign. Around it its ranks: a ring in
+// as many parts as it has ranks, the ones taken in gold.
+function medal(ctx, item, x, y, R, look) {
+  const { node } = item;
+  const { rank, state, kann, time, images } = look;
+  const max = node.raenge.length;
+  const done = rank >= max;
+  const closed = state === 'zu' && rank === 0;
+  const u = R / 17;
+  ctx.beginPath(); disc(ctx, x, y + 2 * u, R + 5.4 * u); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
+  // the ranks
+  const ringR = R + 4.6 * u;
+  const part = (2 * Math.PI) / max;
+  const gap = max > 1 ? Math.min(0.2, 5 / ringR) : 0;
+  ctx.lineWidth = 3.1 * u;
+  ctx.lineCap = 'butt';
+  for (let i = 0; i < max; i += 1) {
+    ctx.beginPath();
+    ctx.arc(x, y, ringR, -Math.PI / 2 + i * part + gap / 2, -Math.PI / 2 + (i + 1) * part - gap / 2);
+    if (i < rank) ctx.strokeStyle = GOLD;
+    else if (i === rank && kann) ctx.strokeStyle = `rgba(243,233,216,${0.5 + 0.4 * Math.sin(time / 380)})`;
+    else ctx.strokeStyle = closed ? '#22343a' : '#5d3d22';
+    ctx.stroke();
+  }
+  ctx.lineCap = 'round';
+  // the rim
+  const rim = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
+  if (done) { rim.addColorStop(0, '#fff3c4'); rim.addColorStop(0.4, GOLD); rim.addColorStop(1, '#7a5a12'); }
+  else if (closed) { rim.addColorStop(0, '#6d5136'); rim.addColorStop(1, '#2c1f14'); }
+  else { rim.addColorStop(0, '#fbc590'); rim.addColorStop(0.35, '#ec7d27'); rim.addColorStop(1, '#461805'); }
+  ctx.beginPath(); disc(ctx, x, y, R); ctx.fillStyle = rim; ctx.fill();
+  // the face of stone
+  ctx.beginPath(); disc(ctx, x, y, R - 2.6 * u);
+  const face = ctx.createRadialGradient(x - R * 0.3, y - R * 0.4, R * 0.1, x, y, R);
+  face.addColorStop(0, done ? '#6b6a4a' : closed ? '#33484d' : '#557a80');
+  face.addColorStop(0.6, done ? '#3d3f2c' : closed ? '#213237' : '#30494f');
+  face.addColorStop(1, '#172a2f');
+  ctx.fillStyle = face; ctx.fill();
+  // its value: a fine ring in its colour
+  ctx.beginPath(); disc(ctx, x, y, R - 4.3 * u);
+  ctx.strokeStyle = COLOURS[node.wert]; ctx.lineWidth = 1.1 * u;
+  ctx.globalAlpha *= closed ? 0.3 : 0.85; ctx.stroke(); ctx.globalAlpha /= closed ? 0.3 : 0.85;
+  emblem(ctx, images.sign(node.zeichen, done ? 'gold' : closed ? 'dim' : 'ivory'), x, y, R * 0.56);
+  // a masterpiece wears a second ring
+  if (node.art === 'meister') {
+    ctx.beginPath(); disc(ctx, x, y, ringR + 4.4 * u);
+    ctx.strokeStyle = done ? GOLD : closed ? '#3a2a1c' : WOOD; ctx.lineWidth = 1.2 * u; ctx.stroke();
+  }
+  return ringR + (node.art === 'meister' ? 5 * u : 1.6 * u);
+}
+
+// The shield of a sport, with a ring that tells how much of it is mastered.
+function crest(ctx, sport, x, y, R, share, on, images) {
+  ctx.beginPath(); disc(ctx, x, y + 1.5, R); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
+  const rim = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
+  rim.addColorStop(0, '#fbc590'); rim.addColorStop(0.35, '#ec7d27'); rim.addColorStop(1, '#461805');
+  ctx.beginPath(); disc(ctx, x, y, R); ctx.fillStyle = rim; ctx.fill();
+  ctx.beginPath(); disc(ctx, x, y, R * 0.78);
+  const face = ctx.createRadialGradient(x - R * 0.3, y - R * 0.4, R * 0.1, x, y, R);
+  face.addColorStop(0, '#557a80'); face.addColorStop(0.6, '#30494f'); face.addColorStop(1, '#172a2f');
+  ctx.fillStyle = face; ctx.fill();
+  emblem(ctx, images.sport(sport.id), x, y, R * 0.46);
+  if (R >= 11) {
+    ctx.lineWidth = Math.max(1.6, R * 0.13);
+    ctx.beginPath(); disc(ctx, x, y, R + 4); ctx.strokeStyle = 'rgba(93,61,34,0.9)'; ctx.stroke();
+    if (share > 0) {
+      ctx.beginPath(); ctx.arc(x, y, R + 4, -Math.PI / 2, -Math.PI / 2 + share * 2 * Math.PI);
+      ctx.strokeStyle = GOLD; ctx.stroke();
     }
+  }
+  if (on) {
+    ctx.beginPath(); disc(ctx, x, y, R + 8);
+    ctx.strokeStyle = IVORY; ctx.lineWidth = 1.4; ctx.stroke();
+  }
+}
+
+// --- one frame ----------------------------------------------------------------------
+
+// draw: { ctx, scene, view, time, infoOf, rankShown, picked, flights, redraw }
+//   infoOf(id) → { state, rang, max, kann, ziel }   rankShown(id) → the rank to draw
+// Sets draw.hits (the talents that can be tapped) and returns whether something moves.
+export function drawFrame(draw) {
+  const { ctx, scene, view, time, infoOf, rankShown, picked, flights } = draw;
+  const f = frameOf(view);
+  const images = {
+    sign: (id, tone) => picture(`sign-${id}-${tone}`, talentSign(id), SIGN[tone], draw.redraw),
+    sport: (id) => picture(`sport-${id}`, sportIcon(id), '#e3d7c0', draw.redraw),
+    mark: (id) => picture(`mark-${id}`, sportIcon(id), '#9fb7b9', draw.redraw),
+    tree: () => picture('tree', NAV_ICONS.talente, '#e3d7c0', draw.redraw),
   };
-  const [first] = flight.way;
-  const own = footOfZweig(cam, flight.zweig);
-  add(flight.sport.mid, R_TRUNK, flight.zweig.theta, foot);
-  if (own > foot + 0.5) add(flight.zweig.theta, foot, flight.zweig.theta, own);
-  add(flight.zweig.theta, own, first.theta, radiusOf(cam, first));
-  for (let i = 0; i + 1 < flight.way.length; i += 1) add(flight.way[i].theta, radiusOf(cam, flight.way[i]), flight.way[i + 1].theta, radiusOf(cam, flight.way[i + 1]));
+  const { e } = f;
+  const far = 1 - e;
+  let animated = flights.length > 0;
+  ctx.clearRect(0, 0, f.w, f.h);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = 1;
+
+  // growth rings and the bands between shared talents: only in the crown
+  if (far > 0.02) {
+    ctx.strokeStyle = `rgba(214,222,214,${0.06 * far})`;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < ROWS; i += 1) {
+      ctx.beginPath(); disc(ctx, f.cx, f.cy, lerp(R_FIRST, R_LAST, i / (ROWS - 1)) * f.k); ctx.stroke();
+    }
+    for (const band of scene.bands) {
+      const [ax, ay] = crownAt(f, band.a.theta, band.a.r);
+      const [bx, by] = crownAt(f, band.b.theta, band.b.r);
+      const apart = Math.abs(wrap(band.b.theta - band.a.theta)) / 180;
+      const pull = 0.5 * (1 - apart) ** 1.5;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.quadraticCurveTo(f.cx + (ax + bx - 2 * f.cx) * pull, f.cy + (ay + by - 2 * f.cy) * pull, bx, by);
+      ctx.strokeStyle = `rgba(246,161,82,${0.28 * far * far})`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+  }
+
+  const labels = [];
+  const hits = [];
+  const places = new Map();          // item -> where it is drawn, for the flights
+  for (const sport of scene.sports) {
+    const sh = sheetOf(f, scene, sport);
+    // unrolled, only the sheet in the frame and its neighbours are there
+    const fade = 1 - e * smooth(0.55, 1.35, Math.abs(sh.off));
+    sport.tip = null;
+    if (fade <= 0.01) continue;
+    const near = e * (1 - smooth(0.5, 1, Math.abs(sh.off)));      // how much of a sheet in the frame it is
+    const dm = (sport.mid - f.phi) * RAD;
+    const out = [Math.sin(dm), -Math.cos(dm)];
+    const dir = (() => { const v = mix(out, [0, -1], e); const n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; })();
+    for (const item of sport.nodes) places.set(item, placeOf(f, sh, item));
+    const isDone = (item) => rankShown(item.id) >= item.node.raenge.length;
+    const hasRank = (item) => rankShown(item.id) > 0;
+    ctx.globalAlpha = fade;
+
+    // the sign of the sport, large and faint, behind its sheet
+    if (near > 0.05) {
+      ctx.globalAlpha = 0.05 * near;
+      emblem(ctx, images.mark(sport.id), sh.mid, sh.top + (sh.foot - sh.top) * 0.45, Math.min(f.w, sh.foot - sh.top) * 0.36);
+      ctx.globalAlpha = fade;
+    }
+
+    // wood: the bough from the trunk to where it forks, and a twig to every talent that builds on nothing
+    const trunk = mix(crownAt(f, sport.mid, R_TRUNK), [sh.mid, Math.max(f.h, sh.foot) + 60], e);
+    const fork = mix(crownAt(f, sport.mid, R_FORK), [sh.mid, sh.foot + 20], e);
+    const wood = lerp(Math.max(1, 2.2 * f.k0), 3.4, e);
+    for (const gold of [false, true]) {
+      ctx.beginPath();
+      if (sport.roots.some(hasRank) === gold) { ctx.moveTo(trunk[0], trunk[1]); ctx.lineTo(fork[0], fork[1]); }
+      for (const item of sport.roots) if (hasRank(item) === gold) link(ctx, twigOf(fork, places.get(item), dir, e));
+      ctx.strokeStyle = gold ? GOLD : WOOD;
+      ctx.lineWidth = gold ? wood + 0.6 : wood;
+      ctx.stroke();
+      if (gold) { flow(ctx, time, wood); animated = true; }
+    }
+
+    // veins: from a talent to what builds on it; golden once the rank that is asked for is there
+    const vein = lerp(0.7, 1.8, e);
+    for (const gold of [false, true]) {
+      ctx.beginPath();
+      let any = false;
+      for (const edge of sport.edges) {
+        if ((rankShown(edge.a.id) >= edge.rang) !== gold) continue;
+        link(ctx, linkOf(places.get(edge.a), places.get(edge.b), dir));
+        any = true;
+      }
+      if (!any) continue;
+      ctx.strokeStyle = gold ? GOLD : `rgba(228,211,185,${lerp(0.24, 0.34, e)})`;
+      ctx.lineWidth = gold ? vein + 0.8 : vein;
+      ctx.stroke();
+      if (gold) { flow(ctx, time, vein + 0.8); animated = true; }
+    }
+
+    // the talents
+    for (const item of sport.nodes) {
+      const [x, y, R] = places.get(item);
+      item.shown = x > -40 && x < f.w + 40 && y > -40 && y < f.h + 60;
+      if (!item.shown) continue;
+      item.x = x; item.y = y; item.size = R;
+      const info = infoOf(item.id);
+      const rank = rankShown(item.id);
+      const max = item.node.raenge.length;
+      ctx.globalAlpha = fade;
+      let reach = R;
+      if (R >= 7.5) {
+        reach = medal(ctx, item, x, y, R, { rank, state: info.state, kann: info.kann, time, images });
+        if (info.kann) animated = true;
+      } else {
+        // from afar: a dot in the colour of its value, golden once mastered
+        ctx.beginPath(); disc(ctx, x, y, R);
+        ctx.fillStyle = rank >= max ? GOLD : COLOURS[item.node.wert];
+        if (info.state === 'zu' && rank === 0) ctx.globalAlpha = fade * 0.5;
+        ctx.fill();
+        ctx.globalAlpha = fade;
+        if (rank > 0 || item.node.art !== 'talent') {
+          ctx.beginPath(); disc(ctx, x, y, R + 1.3);
+          ctx.strokeStyle = rank > 0 ? GOLD_BRIGHT : COPPER_BRIGHT; ctx.lineWidth = 0.7; ctx.stroke();
+        }
+      }
+      if (info.ziel) {
+        // a goal: a ring that breathes
+        animated = true;
+        const breath = 0.5 + 0.5 * Math.sin(time / 420);
+        ctx.beginPath(); disc(ctx, x, y, reach + 3.5 + 2.5 * breath);
+        ctx.strokeStyle = `rgba(246,161,82,${0.4 + 0.45 * breath})`;
+        ctx.lineWidth = Math.max(1, R * 0.11);
+        ctx.stroke();
+      }
+      if (picked === item) {
+        ctx.beginPath(); disc(ctx, x, y, reach + 5.5);
+        ctx.strokeStyle = IVORY; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+      if (near > 0.5) hits.push(item);
+      if (near > 0.02 && R >= 9) labels.push({ item, info, rank, max, alpha: smooth(0.75, 1, e) * (1 - smooth(0.45, 0.95, Math.abs(sh.off))), below: y + reach + 3, px: sh.px });
+    }
+    ctx.globalAlpha = fade;
+
+    // the shield of the sport: at the rim of the crown, at the head of its sheet
+    const mastered = sport.nodes.filter(isDone).length;
+    const [tx, ty] = mix(crownAt(f, sport.mid, R_RIM), [sh.mid, Math.max(28 - f.lift, sh.top - 32)], e);
+    const TR = lerp(Math.min(20, Math.max(9, 23 * f.k0)), 18, e);
+    crest(ctx, sport, tx, ty, TR, mastered / sport.nodes.length, false, images);
+    sport.tip = { x: tx, y: ty, r: TR + 6 };
+    // its name beside it, where the crown leaves room
+    if (f.names && far > 0.05) {
+      const side = Math.sin(dm);
+      ctx.font = SPORT_FONT; ctx.textBaseline = 'middle';
+      ctx.fillStyle = IVORY; ctx.globalAlpha = fade * far * 0.92;
+      const name = sport.tree.sport.name.toUpperCase();
+      if (side > 0.3) { ctx.textAlign = 'left'; ctx.fillText(name, tx + TR + 9, ty + 1); }
+      else if (side < -0.3) { ctx.textAlign = 'right'; ctx.fillText(name, tx - TR - 9, ty + 1); }
+      else { ctx.textAlign = 'center'; ctx.fillText(name, tx, ty + (Math.cos(dm) > 0 ? -TR - 13 : TR + 15)); }
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // names below the shields
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const label of labels) {
+    if (label.alpha <= 0.02) continue;
+    const { item, info } = label;
+    const size = label.px < 74 ? 10 : label.px < 130 ? 11 : 12;
+    const most = Math.max(9, Math.min(24, Math.floor((label.px - 4) / (size * 0.54))));
+    const key = `${most}`;
+    if (item.linesFor !== key) { item.lines = nameLines(item.node.name, most); item.linesFor = key; }
+    ctx.font = NAME_FONT(size);
+    const w = Math.max(...item.lines.map((line) => ctx.measureText(line).width)) + 10;
+    const h = item.lines.length * (size + 1.5) + 4.5;
+    ctx.globalAlpha = label.alpha;
+    ctx.beginPath(); ctx.roundRect(item.x - w / 2, label.below, w, h, 3);
+    ctx.fillStyle = picked === item ? '#1d3137' : 'rgba(16,29,33,0.88)'; ctx.fill();
+    if (picked === item) { ctx.strokeStyle = COPPER_BRIGHT; ctx.lineWidth = 0.8; ctx.stroke(); }
+    const closed = info.state === 'zu' && label.rank === 0;
+    ctx.fillStyle = label.rank >= label.max ? GOLD_BRIGHT : closed ? '#8fa09f' : IVORY;
+    item.lines.forEach((line, i) => ctx.fillText(line, item.x, label.below + size + 1 + i * (size + 1.5)));
+  }
+  ctx.globalAlpha = 1;
+
+  // the trunk: bark, four rings for the four values, the sign of the tree
+  const R = R_TRUNK * f.k;
+  if (f.cy - R < f.h + 40) {
+    const glow = ctx.createRadialGradient(f.cx, f.cy, R * 0.8, f.cx, f.cy, R * 1.4);
+    glow.addColorStop(0, 'rgba(232,121,31,0.3)'); glow.addColorStop(1, 'rgba(232,121,31,0)');
+    ctx.beginPath(); disc(ctx, f.cx, f.cy, R * 1.4); ctx.fillStyle = glow; ctx.fill();
+    ctx.beginPath(); disc(ctx, f.cx, f.cy, R); ctx.fillStyle = '#101d21'; ctx.fill();
+    ctx.strokeStyle = COPPER; ctx.lineWidth = Math.max(2, 5 * f.k); ctx.stroke();
+    STATS.forEach((st, i) => {
+      ctx.beginPath(); disc(ctx, f.cx, f.cy, R * (1 - (9 + i * 9.5) / R_TRUNK));
+      ctx.strokeStyle = COLOURS[st.id]; ctx.lineWidth = Math.max(1.2, 4.2 * f.k); ctx.stroke();
+    });
+    emblem(ctx, images.tree(), f.cx, f.cy, Math.max(5, R * 0.17));
+  }
+
+  // a rank was just taken: a light runs up from the foot to the talent
+  for (const flight of flights) {
+    const sport = scene.byId.get(flight.item.sport);
+    const sh = sheetOf(f, scene, sport);
+    const dm = (sport.mid - f.phi) * RAD;
+    const v = mix([Math.sin(dm), -Math.cos(dm)], [0, -1], e);
+    const n = Math.hypot(v[0], v[1]) || 1;
+    const dir = [v[0] / n, v[1] / n];
+    const fork = mix(crownAt(f, sport.mid, R_FORK), [sh.mid, sh.foot + 20], e);
+    const points = [];
+    let from = null;
+    for (const step of flight.way) {
+      const to = places.get(step);
+      if (!to) break;
+      linkPoints(from ? linkOf(from, to, dir) : twigOf(fork, to, dir, e), points);
+      from = to;
+    }
+    if (points.length > 1) light(ctx, points, Math.min(1, (time - flight.start) / FLIGHT_MS));
+  }
+
+  draw.hits = hits;
+  return animated;
+}
+
+// A light on its way along a line, and a ring that spreads where it arrives.
+function light(ctx, points, t) {
   let total = 0;
   const lengths = points.map((p, i) => (i === 0 ? 0 : (total += Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]))));
-  const head = total * (1 - (1 - Math.min(1, t / 0.85)) ** 2);
-  const tail = Math.max(0, head - Math.max(90, total * 0.3));
+  const head = total * (1 - (1 - Math.min(1, t / 0.8)) ** 2);
+  const tail = Math.max(0, head - Math.max(70, total * 0.3));
   ctx.save();
   ctx.shadowColor = GOLD; ctx.shadowBlur = 14;
-  ctx.strokeStyle = GOLD_BRIGHT; ctx.lineWidth = 3.4;
+  ctx.strokeStyle = GOLD_BRIGHT; ctx.lineWidth = 3.2;
   ctx.beginPath();
   let begun = false;
   let tip = points[0];
@@ -610,13 +525,14 @@ function drawFlight(ctx, cam, flight, time, foot) {
     tip = points[i];
   }
   ctx.stroke();
-  ctx.beginPath(); disc(ctx, tip[0], tip[1], 4.5); ctx.fillStyle = '#ffffff'; ctx.fill();
-  // arrived: a ring spreads from the talent
-  if (t > 0.85) {
+  if (t < 0.8) { ctx.beginPath(); disc(ctx, tip[0], tip[1], 4.2); ctx.fillStyle = '#ffffff'; ctx.fill(); }
+  if (t > 0.8) {
     const last = points[points.length - 1];
-    const s = (t - 0.85) / 0.15;
-    ctx.beginPath(); disc(ctx, last[0], last[1], 10 + 46 * s);
+    const s = (t - 0.8) / 0.2;
+    ctx.beginPath(); disc(ctx, last[0], last[1], 14 + 44 * s);
     ctx.strokeStyle = `rgba(255,240,184,${1 - s})`; ctx.lineWidth = 3; ctx.stroke();
   }
   ctx.restore();
 }
+
+export { R_TRUNK, R_RIM };

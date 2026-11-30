@@ -2863,22 +2863,19 @@ button[data-tip], a[data-tip] { cursor: pointer; }
 .layer-row .btn.text.small:disabled { opacity: 0.35; }
 .item-row.is-openable { cursor: pointer; }
 
-/* Talentbaum: the map of all talents (a preview in the test copy) --------- */
+/* Talentbaum: the crown and the sports (a preview in the test copy) --------- */
 .talent-root { display: contents; }
 
 /* The map fills what is left of the window; beside it (or below it on a
-   phone) what is being worked on and the list of the sports. */
-.tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--top-h) - 30px - var(--bar-h) - var(--shield-w) * 0.6 - env(safe-area-inset-bottom) - 26px - 122px); }
-body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--top-h) - 30px - var(--bar-h) - var(--shield-w) * 0.6 - env(safe-area-inset-bottom) - 96px - 122px); }
+   phone) the card of a talent, or what is said about the sport. */
+.tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--top-h) - 30px - var(--bar-h) - var(--shield-w) * 0.6 - env(safe-area-inset-bottom) - 26px - 96px); }
+body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--top-h) - 30px - var(--bar-h) - var(--shield-w) * 0.6 - env(safe-area-inset-bottom) - 96px - 96px); }
 .tm-view .view-head { margin-bottom: 10px; }
-.tm-chips { margin-bottom: 10px; min-height: 36px; }
-.tm-chips .chip { display: inline-flex; align-items: center; }
-.tt-back { gap: 4px; padding-left: 8px; border-color: rgba(246, 161, 82, 0.55); color: var(--ivory-bright); }
-.tt-back .icon { width: 15px; height: 15px; transform: rotate(180deg); }
+.tm-lehre { margin-top: 2px; min-height: 21px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
 .tm-grid { display: grid; gap: 14px; margin-bottom: 18px; }
 .tm-stage {
   position: relative;
-  height: clamp(360px, 128vw, max(360px, var(--tt-h)));
+  height: clamp(420px, 165vw, max(420px, var(--tt-h)));
   overflow: hidden;
   border: 1px solid #090c0f;
   border-radius: var(--radius);
@@ -2893,18 +2890,25 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
   -webkit-user-select: none;
 }
 .tm-stage.is-dragging { cursor: grabbing; }
-.tm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.tt-zoom { position: absolute; z-index: 1; left: 8px; top: 8px; display: grid; gap: 6px; }
-.tt-zoom .icon-btn { width: 36px; height: 36px; background: rgba(16, 29, 33, 0.92); border-color: var(--line-strong); color: var(--ivory); font-size: 20px; line-height: 1; }
+.tm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+/* a sport lies still in its frame: up and down belongs to the page */
+.tm-stage.is-sheet { cursor: default; }
+.tm-stage.is-sheet, .tm-stage.is-sheet .tm-canvas { touch-action: pan-y; }
+.tm-back { position: absolute; z-index: 1; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-color: rgba(246, 161, 82, 0.55); background: rgba(16, 29, 33, 0.92); color: var(--ivory-bright); }
+.tm-back .icon { width: 15px; height: 15px; transform: rotate(180deg); }
+.tm-turn { position: absolute; z-index: 1; right: 8px; top: 8px; display: flex; gap: 6px; }
+.tm-turn .icon-btn { width: 36px; height: 36px; background: rgba(16, 29, 33, 0.92); border-color: var(--line-strong); color: var(--ivory); }
+.tm-turn .icon-btn .icon { width: 17px; height: 17px; }
+.tm-turn .icon-btn:first-child .icon { transform: rotate(180deg); }
 
-/* the card of a sport or a talent: at the bottom on a phone, at the side on wide screens */
+/* The card of a talent: over the lower part of the map on a phone, beside it on a wide screen. */
 .tt-card {
   position: absolute;
   z-index: 2;
   left: 8px;
   right: 8px;
   bottom: 8px;
-  max-height: 64%;
+  max-height: 56%;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 14px 16px 16px;
@@ -2917,21 +2921,47 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
   user-select: text;
   -webkit-user-select: text;
 }
+.tm-sidecard { position: relative; padding: 16px 18px 18px; border-color: rgba(246, 161, 82, 0.5); }
 .tt-card-inner { display: grid; gap: 10px; }
 .tt-card-close { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; }
-.tt-card .eyebrow { padding-right: 40px; font-size: 11px; letter-spacing: 0.14em; }
+.tt-card-inner .eyebrow { padding-right: 40px; font-size: 11px; letter-spacing: 0.14em; }
 .tt-card-title { padding-right: 40px; font-family: var(--font-display); font-size: 21px; line-height: 1.2; color: var(--ivory-bright); }
 .tt-card-inner > .tt-card-title { margin-top: -6px; }
+.tt-card-inner[data-state="gemeistert"] .tt-card-title { color: #fff0b8; }
 .tc-card-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
 .tc-card-head .shield { --shield-w: 54px; }
+.tc-card-head .tt-card-title { padding-right: 0; }
 .tt-card-stats { display: flex; flex-wrap: wrap; gap: 6px; }
 .tt-stat { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 6px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--stat) 55%, transparent); background: color-mix(in srgb, var(--stat) 12%, transparent); color: var(--stat); font-size: 12.5px; }
 .tt-stat .icon { width: 15px; height: 15px; }
 .tt-card-text { color: var(--text); }
-.tt-card-mark { padding: 8px 0 8px 12px; border-left: 2px solid var(--copper); }
-.tt-card-mark .label { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
-.tt-card-mark p:last-child { color: var(--ivory-bright); }
-.tt-card-daily { font-size: 13.5px; color: var(--copper-bright); }
+
+/* the ranks of a talent, one below the other */
+.tm-ranks { list-style: none; display: grid; gap: 2px; margin: 2px 0; padding: 0; }
+.tm-rank { display: grid; grid-template-columns: 14px minmax(0, auto) minmax(0, 1fr); align-items: baseline; gap: 4px 10px; padding: 6px 8px; border-left: 2px solid transparent; border-radius: 4px; font-size: 14px; color: var(--text-2); }
+.tm-rank i { width: 10px; height: 10px; border-radius: 50%; border: 1.4px solid rgba(214, 222, 214, 0.35); transform: translateY(1px); }
+.tm-rank-name { color: var(--text); }
+.tm-rank-what { text-align: right; font-variant-numeric: tabular-nums; color: var(--ivory-bright); }
+.tm-rank.is-done i { border-color: #f2c14e; background: #f2c14e; box-shadow: 0 0 6px rgba(242, 193, 78, 0.6); }
+.tm-rank.is-done .tm-rank-name, .tm-rank.is-done .tm-rank-what { color: #d9c88f; }
+.tm-rank.is-next { border-left-color: var(--copper); background: rgba(246, 161, 82, 0.1); }
+.tm-rank.is-next i { border-color: var(--ivory-bright); }
+.tm-rank.is-next .tm-rank-name { color: var(--ivory-bright); }
+
+/* what is to be done next, and the button that takes the rank */
+.tm-step { display: grid; gap: 6px; padding: 10px 12px 12px; border: 1px solid rgba(246, 161, 82, 0.45); border-radius: 6px; background: rgba(246, 161, 82, 0.07); }
+.tm-step-what { font-size: 19px; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--ivory-bright); }
+.tm-kind { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 4px; border: 1px solid rgba(242, 193, 78, 0.55); background: rgba(242, 193, 78, 0.1); color: #f2c14e; font-size: 12.5px; }
+/* a rank is taken by holding the button */
+.tm-hold { position: relative; overflow: hidden; display: grid; gap: 1px; justify-items: center; width: 100%; min-height: 52px; padding: 7px 14px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tm-hold-fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left center; background: rgba(255, 240, 184, 0.42); }
+.tm-hold.is-holding .tm-hold-fill { transform: scaleX(1); transition: transform var(--hold, 700ms) linear; }
+.tm-hold-text, .tm-hold-hint { position: relative; }
+.tm-hold-hint { font-family: var(--font-body, inherit); font-size: 11.5px; font-weight: 400; letter-spacing: 0.04em; text-transform: none; opacity: 0.85; }
+.tm-mastered { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.04em; color: #fff0b8; }
+.tm-actions { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.tm-actions:empty { display: none; }
+.tm-actions .btn.text { padding: 0; min-height: 30px; color: var(--text-2); }
 .tt-links .label { margin-bottom: 6px; }
 .tt-link-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .tt-link {
@@ -2949,68 +2979,19 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
   text-align: left;
   cursor: pointer;
 }
-.tt-link.is-done { border-left-color: #f2c14e; color: #fff0b8; }
+.tt-link-rank { font-size: 11.5px; color: var(--muted); }
 .tt-jump { border-left-color: var(--copper); color: var(--ivory-bright); }
 .tt-jump .icon { width: 16px; height: 16px; color: var(--copper-bright); }
-.tc-open { justify-self: start; }
 
-/* the Schranke of a talent, and writing down a session */
-.tm-gate { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: 0.02em; color: var(--ivory-bright); }
-.tt-card-inner[data-state="fertig"] .tm-gate { color: #fff0b8; }
-.tm-rule { margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
-.tt-card-mark p.tm-rule:last-child { color: var(--text-2); }
-.tm-form { display: grid; gap: 10px; justify-items: start; width: 100%; }
-.tm-fields { display: flex; flex-wrap: wrap; gap: 10px 14px; }
-.tm-field { display: grid; gap: 4px; }
-.tm-field-name { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.tm-stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: rgba(8, 14, 16, 0.5); }
-.tm-step { width: 38px; min-height: 40px; border: 0; background: rgba(244, 236, 222, 0.06); color: var(--ivory-bright); font-size: 20px; line-height: 1; cursor: pointer; }
-.tm-step:active { background: rgba(246, 161, 82, 0.25); }
-.tm-number { width: 58px; min-height: 40px; border: 0; border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); background: transparent; color: var(--ivory-bright); font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; text-align: center; }
-.tm-number:focus { outline: 2px solid var(--copper-bright); outline-offset: -2px; }
-.tm-times { display: inline-flex; gap: 8px; }
-.tm-time-part { display: inline-flex; align-items: center; gap: 4px; }
-.tm-time { width: 48px; border: 1px solid var(--line-strong); border-radius: 6px; background: rgba(8, 14, 16, 0.5); }
-.tm-time-unit { font-size: 12px; color: var(--muted); }
-.tm-select { min-height: 42px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: rgba(8, 14, 16, 0.5); color: var(--ivory-bright); font: inherit; font-size: 17px; }
-.tm-form-state { font-size: 13.5px; color: var(--text-2); }
-.tm-form-state.is-there { color: #fff0b8; }
-.tm-today { display: grid; gap: 4px; justify-items: start; }
-.tm-work-state.is-there { color: #fff0b8; }
-.tm-work-note { font-size: 13.5px; line-height: 1.45; color: var(--text-2); }
-.tm-work.is-faded .tm-work-state { color: #c9bd92; }
-.tm-history .label { margin-bottom: 6px; }
-.tm-chart { display: flex; align-items: flex-end; gap: 4px; height: 44px; padding-top: 2px; border-top: 1px dashed rgba(242, 193, 78, 0.5); }
-.tm-chart span { flex: 0 1 16px; min-width: 6px; border-radius: 2px 2px 0 0; background: var(--copper); opacity: 0.85; }
-.tm-chart span.is-there { background: #f2c14e; opacity: 1; }
-.tm-units { margin-top: 8px; display: grid; gap: 3px; list-style: none; font-size: 13.5px; color: var(--text); }
-.tm-units li { display: flex; gap: 10px; align-items: baseline; }
-.tm-unit-day { min-width: 44px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.tm-unit-ok { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #f2c14e; }
-.tm-tip { font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
-.tm-tip .label { display: block; margin-bottom: 3px; }
-.tm-probe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
-.tm-probe .btn.text { padding: 0; min-height: 28px; color: var(--text-2); }
-.tm-due { font-size: 12.5px; color: var(--copper-bright); white-space: nowrap; }
-.tm-due.is-faded { color: #c9bd92; }
-.tm-working .section-title:not(:first-child) { margin-top: 14px; }
-
-/* working on a talent */
-.tm-work { display: grid; gap: 6px; justify-items: start; }
-.tm-work .btn.primary { min-height: 42px; }
-.tm-work .btn.text { padding: 0; min-height: 30px; color: var(--text-2); }
-.tm-work .button-row { gap: 16px; }
-.tm-work-state { color: #fff0b8; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.04em; }
-.tm-work.is-closed { justify-items: stretch; }
-.tm-done-line { color: #fff0b8; font-size: 14px; }
-.tm-pips { display: inline-flex; gap: 4px; }
-.tm-pips span { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(242, 193, 78, 0.7); background: transparent; }
-.tm-pips span.on { background: #f2c14e; box-shadow: 0 0 6px rgba(242, 193, 78, 0.7); }
-
+/* beside the map: the sport, one's goals, the list of the sports */
 .tm-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
-.tm-working-none { font-size: 14px; color: var(--text-2); }
-.tm-working-list { display: grid; gap: 6px; }
-.tm-working-row {
+.tm-panels { display: grid; gap: 14px; }
+.tm-panel { display: grid; gap: 10px; }
+.tm-panel .tm-lehre { margin-top: 0; }
+.tm-count { font-size: 13.5px; color: var(--text-2); }
+.tm-how { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tm-rows { display: grid; gap: 6px; }
+.tm-row {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -3024,14 +3005,10 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
   text-align: left;
   cursor: pointer;
 }
-.tm-working-row .icon { width: 18px; height: 18px; color: var(--copper-bright); }
-.tc-legend { display: flex; flex-wrap: wrap; gap: 6px; }
-.tm-states { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 4px; }
-.tm-state { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
-.tm-state i { width: 10px; height: 10px; margin: 3px; border-radius: 50%; background: #3d5a61; box-shadow: 0 0 0 1.6px #101d21, 0 0 0 2.8px rgba(243, 233, 216, 0.8); }
-.tm-state[data-state="arbeit"] i { box-shadow: 0 0 0 1.6px #101d21, 0 0 0 3.2px var(--copper-bright); }
-.tm-state[data-state="fertig"] i { background: #f2c14e; box-shadow: 0 0 6px rgba(242, 193, 78, 0.7); }
-.tm-state[data-state="verblasst"] i { background: #8d8259; box-shadow: none; }
+.tm-row .icon { width: 18px; height: 18px; color: var(--copper-bright); }
+.tm-pips { display: inline-flex; gap: 4px; }
+.tm-pips span { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(242, 193, 78, 0.7); background: transparent; }
+.tm-pips span.on { background: #f2c14e; box-shadow: 0 0 6px rgba(242, 193, 78, 0.7); }
 .tc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .tc-sport-card {
   display: grid;
@@ -3050,11 +3027,10 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
 .tc-sport-name { font-family: var(--font-display); font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ivory-bright); }
 .tc-sport-count { font-size: 11.5px; color: var(--muted); }
 
-@media (min-width: 820px) {
-  .tt-card { left: auto; top: 10px; right: 10px; bottom: auto; width: 332px; max-height: calc(100% - 20px); }
-}
 @media (min-width: 980px) {
-  .tm-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
-  .tm-stage { height: max(420px, var(--tt-h)); }
-  .tm-side { max-height: max(420px, var(--tt-h)); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  /* (beside the map the sport says its line itself) */
+  .tm-view .view-head .tm-lehre { display: none; }
+  .tm-grid { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .tm-stage { height: max(440px, calc(var(--tt-h) + 22px)); }
+  .tm-side { max-height: max(440px, calc(var(--tt-h) + 22px)); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
 }

@@ -453,7 +453,7 @@ export function applyWorldEvent(world, e, ctx) {
       break;
     }
     case 'talent':
-      // working on a talent of the Talentbaum (since 5.24, so gewünscht)
+      // a rank or a goal in the Talentbaum (a draft, shown in the test copy only)
       applyTalentEvent(world.talente, e);
       break;
     case 'lage': {
