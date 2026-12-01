@@ -1558,8 +1558,7 @@ Mehrere Menschen können die App nutzen, jede und jeder mit einem eigenen Envoy.
 - **Rundgang durch das Lager** beim ersten Öffnen, nachdem das Feuer brennt, drei
   Schritte: „Dein Envoy hat das Lagerfeuer errichtet.“ (das Bild), „Ab jetzt kannst du
   das Lager einrichten.“ (der Knopf „Lager einrichten“), „Hat es genug Hygge, kannst du es
-  aufwerten.“ (das Hygge auf dem Bild). Die Ausrufezeichen der ersten Fassung sind weg
-  (Regel: keine Ausrufezeichen). Ist ein Bericht oder anderes Fenster offen, wartet
+  aufwerten.“ (das Hygge auf dem Bild). Ist ein Bericht oder anderes Fenster offen, wartet
   der Rundgang, bis es geschlossen ist. In den Einstellungen zeigt „Rundgänge ansehen“
   alle wieder. Für die anderen Seiten (Händler, Handbuch) folgen sie später.
 - **Einstellungen:** angemeldet als, Stand des Abgleichs, „Jetzt abgleichen“,
