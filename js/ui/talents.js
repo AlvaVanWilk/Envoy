@@ -59,8 +59,9 @@ function buildPage(game, parts) {
   const show = () => {
     const item = map.picked();
     const sport = map.focus();
-    title.textContent = sport ? sport.tree.sport.name : 'Die Krone';
-    lehre.textContent = sport ? sport.tree.sport.lehre : 'Jeder Ast eine Sportart. Tippe einen an.';
+    // (without its soft hyphens; tree.js is not loaded here, the real copy must not load it)
+    title.textContent = sport ? sport.tree.sport.name.replaceAll('\u00AD', '') : 'Die Krone';
+    lehre.textContent = sport ? sport.tree.sport.lehre : 'Jeder Ast eine Sportart, drei Ringe für drei Stufen. Tippe einen Ast an.';
     const card = item ? cards.talentCard(item, map, game, { onClose: () => map.pick(null) }) : null;
     map.card.hidden = !card || wide.matches;
     sideCard.hidden = !card || !wide.matches;

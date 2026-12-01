@@ -14,7 +14,7 @@ export const GEMEINSAM = {
   pistol: {
     name: 'Einbeinige Kniebeuge', zeichen: 'balance', wert: 'kraft', gross: true,
     text: 'Auf einem Bein ganz hinunter und wieder hinauf, das andere bleibt in der Luft.',
-    raenge: [['Bulgarisch', { saetze: 3, wdh: 10 }, 'je Seite'], ['Mit Halt', { saetze: 3, wdh: 5 }, 'je Seite'], ['Zum Kasten', { saetze: 3, wdh: 5 }, 'je Seite'], ['Die erste', { wdh: 1 }, 'Mal je Seite'], ['Frei', { saetze: 3, wdh: 5 }, 'je Seite']],
+    raenge: [['Bulgarisch', { saetze: 3, wdh: 10 }, 'je Seite'], ['Zum Kasten', { saetze: 3, wdh: 5 }, 'je Seite'], ['Die erste', { wdh: 1 }, 'Mal je Seite'], ['Frei', { saetze: 3, wdh: 5 }, 'je Seite']],
   },
   waden: {
     name: 'Wadenheben', zeichen: 'ausdauer', wert: 'kraft',
@@ -31,7 +31,7 @@ export const GEMEINSAM = {
   liegestuetz: {
     name: 'Liegestütz', zeichen: 'liegestuetz', wert: 'kraft', gross: true,
     text: 'Der Körper bleibt eine Linie, die Brust geht bis eine Faustbreite über den Boden.',
-    raenge: [['An der Wand', { saetze: 3, wdh: 20 }], ['Hände erhöht', { saetze: 3, wdh: 15 }], ['Auf den Knien', { saetze: 3, wdh: 15 }], ['Der erste', { wdh: 1 }], ['Sauber', { saetze: 3, wdh: 10 }]],
+    raenge: [['An der Wand', { saetze: 3, wdh: 20 }], ['Hände erhöht', { saetze: 3, wdh: 15 }], ['Der erste', { wdh: 1 }], ['Sauber', { saetze: 3, wdh: 10 }]],
   },
   // --- pulling ---------------------------------------------------------------------
   haengen: {
@@ -42,13 +42,13 @@ export const GEMEINSAM = {
   klimmzug: {
     name: 'Klimmzug', zeichen: 'zug', wert: 'kraft', gross: true,
     text: 'Aus dem langen Hang, bis das Kinn über der Stange ist. Ohne Schwung.',
-    raenge: [['Negativ', { saetze: 3, wdh: 5 }, 'langsam herab'], ['Der erste', { wdh: 1 }], ['Drei', { wdh: 3 }], ['Fünf', { wdh: 5 }], ['Zehn', { wdh: 10 }]],
+    raenge: [['Negativ', { saetze: 3, wdh: 5 }, 'langsam herab'], ['Der erste', { wdh: 1 }], ['Drei', { wdh: 3 }], ['Fünf', { wdh: 5 }]],
   },
   // --- on the hands -----------------------------------------------------------------
   kraehe: {
     name: 'Krähe', zeichen: 'beweglichkeit', wert: 'beweglichkeit',
     text: 'Die Knie auf den Oberarmen, die Füße lösen sich vom Boden.',
-    raenge: [['Abheben', { sek: 5 }], ['Halten', { sek: 20 }], ['Halten', { sek: 60 }]],
+    raenge: [['Abheben', { sek: 5 }], ['Halten', { sek: 15 }], ['Halten', { sek: 30 }]],
   },
   kopfstand: {
     name: 'Kopfstand', zeichen: 'kopfstand', wert: 'beweglichkeit',
@@ -58,7 +58,12 @@ export const GEMEINSAM = {
   handstand: {
     name: 'Handstand', zeichen: 'kopfueber', wert: 'beweglichkeit', gross: true,
     text: 'Hände, Schultern, Hüfte und Füße übereinander.',
-    raenge: [['Wandgang', { saetze: 3, wdh: 3 }], ['An der Wand', { sek: 60 }], ['Aufschwingen', { treffer: 8, von: 10 }], ['Frei', { sek: 10 }], ['Frei', { sek: 30 }]],
+    raenge: [['Wandgang', { saetze: 3, wdh: 3 }], ['An der Wand', { sek: 60 }], ['Aufschwingen', { treffer: 8, von: 10 }], ['Frei', { sek: 10 }]],
+  },
+  freihandstand: {
+    name: 'Freier Handstand', zeichen: 'kopfueber', wert: 'beweglichkeit', gross: true,
+    text: 'Ohne Wand, ohne Schritt: oben bleiben, bis die Zeit um ist.',
+    raenge: [['', { sek: 30 }], ['', { sek: 60 }]],
   },
   // --- the way ------------------------------------------------------------------------
   gehen: {

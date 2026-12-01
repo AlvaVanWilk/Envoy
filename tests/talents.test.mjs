@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SPORTARTEN, talentTrees } from '../js/talents/sportarten.js';
 import { GEMEINSAM } from '../js/talents/gemeinsam.js';
-import { COLS, ROWS, STAT_IDS, nameLines, plainName, buildTree } from '../js/talents/tree.js';
+import { COLS, TIER_ROWS, STUFEN, STAT_IDS, nameLines, plainName, buildTree } from '../js/talents/tree.js';
 import { conditionText, validCondition, zeitText } from '../js/talents/bedingung.js';
 import { applyTalentEvent, emptyTalents } from '../js/talents/progress.js';
 import { talentStates } from '../js/talents/stand.js';
@@ -29,13 +29,17 @@ test('every sport has what its tree needs', () => {
     assert.ok(sport.lehre.endsWith('.') && !sport.lehre.includes('!') && sport.lehre.length <= 48, `${sport.id}: „${sport.lehre}“`);
     assert.ok(sport.werte.length >= 1 && sport.werte.every((id) => STAT_IDS.includes(id)), `${sport.id}: Werte`);
     assert.ok(hasSign(sport.id), `${sport.id}: kein Emblem`);
-    assert.ok(sport.talente.length >= 12 && sport.talente.length <= COLS * ROWS, `${sport.id}: ${sport.talente.length} Talente`);
+    assert.equal(sport.stufen.length, STUFEN.length, `${sport.id}: drei Stufen`);
+    sport.stufen.forEach((stufe, i) => {
+      assert.ok(stufe.talente.length >= 2 && stufe.talente.length <= COLS * (TIER_ROWS - 1), `${sport.id}: Stufe ${i + 1}: ${stufe.talente.length} Talente`);
+      assert.equal(Boolean(stufe.pruefung), i < STUFEN.length - 1, `${sport.id}: Stufe ${i + 1}: eine Prüfung am Ende der ersten beiden`);
+    });
   }
-  assert.equal(trees.length, 12);
+  assert.equal(trees.length, 13);
 });
 
 test('ids are unique and plain', () => {
-  const own = SPORTARTEN.flatMap((sport) => sport.talente.filter((t) => !t.teil).map((t) => [t.id, sport.id]));
+  const own = SPORTARTEN.flatMap((sport) => sport.stufen.flatMap((stufe) => [...stufe.talente, ...(stufe.pruefung ? [stufe.pruefung] : [])]).filter((t) => !t.teil).map((t) => [t.id, sport.id]));
   const seen = new Map(Object.keys(GEMEINSAM).map((id) => [id, 'gemeinsam']));
   for (const [id, wo] of own) {
     assert.ok(/^[a-z0-9-]+$/.test(id), `${wo}: „${id}“ ist keine einfache Kennung`);
@@ -51,12 +55,12 @@ test('every talent is complete: a sign, a value, one to five ranks in numbers', 
     assert.ok(hasSign(node.zeichen), `${where}: Zeichen „${node.zeichen}“ gibt es nicht`);
     assert.ok(talentSign(node.zeichen).startsWith('<svg'), `${where}: Zeichen`);
     assert.ok(STAT_IDS.includes(node.wert), `${where}: Wert ${node.wert}`);
-    assert.ok(['talent', 'gross', 'meister'].includes(node.art), `${where}: Art`);
+    assert.ok(['talent', 'gross', 'meister', 'pruefung'].includes(node.art), `${where}: Art`);
     assert.ok(node.raenge.length >= 1 && node.raenge.length <= 5, `${where}: ${node.raenge.length} Ränge`);
     for (const rank of node.raenge) {
       assert.ok(validCondition(rank.bedingung), `${where}: Bedingung ${JSON.stringify(rank.bedingung)}`);
       const said = conditionText(rank.bedingung, rank.zusatz);
-      assert.ok(said.length >= 2 && said.length <= 64 && /\d/.test(said), `${where}: „${said}“`);
+      assert.ok(said.length >= 2 && said.length <= (node.art === 'pruefung' ? 90 : 64) && /\d/.test(said), `${where}: „${said}“`);
       assert.ok(!/\s{2,}|\s[.,]|[.!]$/.test(said), `${where}: „${said}“`);
       assert.ok((rank.name || '').length <= 24, `${where}: Rang „${rank.name}“ ist zu lang`);
     }
@@ -89,26 +93,40 @@ test('the texts are short and promise nothing about health', () => {
   }
 });
 
-test('every tree stands: what a talent builds on lies below it', () => {
+test('every tree stands: what a talent builds on lies below it, every Stufe ends in its Prüfung', () => {
   for (const tree of trees) {
     const s = tree.sport.id;
-    assert.ok(tree.rows >= 4 && tree.rows <= ROWS, `${s}: ${tree.rows} Reihen`);
+    assert.equal(tree.tiers.length, 3, `${s}: drei Stufen`);
     assert.ok(tree.nodes.some((n) => n.art === 'meister'), `${s}: kein Meisterstück`);
     assert.ok(tree.nodes.some((n) => n.needs.length === 0), `${s}: nichts, womit es beginnt`);
+    tree.tiers.forEach((tier, i) => {
+      assert.ok(tier.rows >= 2 && tier.rows <= TIER_ROWS, `${s}: Stufe ${i + 1} hat ${tier.rows} Reihen`);
+      if (!tier.exam) return;
+      // everything of the Stufe comes together in the Prüfung, and it stands above all of it
+      const own = tree.nodes.filter((n) => n.stufe === i && n !== tier.exam);
+      assert.deepEqual(tier.exam.needs.map((need) => need.id).sort(), own.map((n) => n.id).sort(), `${s}: Prüfung ${i + 1}`);
+      assert.ok(own.every((n) => n.ly < tier.exam.ly), `${s}: über der Prüfung ${i + 1} steht etwas ihrer Stufe`);
+      assert.ok(tier.exam.needs.every((need) => need.rang === need.node.raenge.length), `${s}: die Prüfung will alles ganz`);
+      // and what begins the next Stufe grows out of it
+      const next = tree.nodes.filter((n) => n.stufe === i + 1 && n.needs.some((need) => need.id === tier.exam.id));
+      assert.ok(next.length >= 1, `${s}: über der Prüfung ${i + 1} wächst nichts`);
+    });
     for (const n of tree.nodes) {
       assert.ok(n.x >= 0 && n.x <= COLS - 1 && Number.isInteger(n.x * 2), `${s}: ${n.id} steht in Spalte ${n.x}`);
-      assert.ok(Number.isInteger(n.y) && n.y >= 0 && n.y < ROWS, `${s}: ${n.id} steht in Reihe ${n.y}`);
+      assert.ok(Number.isInteger(n.ly) && n.ly >= 0 && n.ly < TIER_ROWS, `${s}: ${n.id} steht in Reihe ${n.ly}`);
+      assert.equal(n.y, tree.tiers[n.stufe].offset + n.ly);
       for (const need of n.needs) {
         assert.ok(need.node.y < n.y, `${s}: ${n.id} steht nicht über ${need.id}`);
+        assert.ok(need.node.stufe === n.stufe || need.node === tree.tiers[n.stufe - 1]?.exam, `${s}: ${n.id} greift über die Prüfung hinweg nach ${need.id}`);
         assert.ok(need.rang >= 1 && need.rang <= need.node.raenge.length, `${s}: ${n.id} will Rang ${need.rang} von ${need.id}`);
       }
       // a masterpiece is an end: nothing builds on it
       if (n.art === 'meister') assert.equal(n.next.length, 0, `${s}: auf ${n.id} baut etwas auf`);
     }
-    // and a mistake in the list is told, not drawn
-    assert.throws(() => buildTree({ id: 'x', talente: [{ id: 'a', platz: [0, 0], nach: ['fehlt'], raenge: [] }] }), /fehlt/);
-    assert.throws(() => buildTree({ id: 'x', talente: [{ teil: 'gibt-es-nicht', platz: [0, 0] }] }, GEMEINSAM), /gemeinsamen/);
   }
+  // and a mistake in the list is told, not drawn
+  assert.throws(() => buildTree({ id: 'x', stufen: [{ talente: [{ id: 'a', platz: [0, 0], nach: ['fehlt'], raenge: [] }] }] }), /fehlt/);
+  assert.throws(() => buildTree({ id: 'x', stufen: [{ talente: [{ teil: 'gibt-es-nicht', platz: [0, 0] }] }] }, GEMEINSAM), /gemeinsamen/);
 });
 
 test('a tree is laid out tidily: nothing on top of anything else, no line through a shield', () => {
@@ -118,7 +136,7 @@ test('a tree is laid out tidily: nothing on top of anything else, no line throug
     const s = tree.sport.id;
     for (const [i, a] of tree.nodes.entries()) {
       // a talent that builds on nothing is reached from below: nothing stands under it
-      if (a.needs.length === 0) for (const o of tree.nodes) assert.ok(o === a || o.y >= a.y || Math.abs(o.x - a.x) >= 0.6, `${s}: unter ${a.id} steht ${o.id}`);
+      if (a.needs.length === 0 && a.stufe === 0) for (const o of tree.nodes) assert.ok(o === a || o.y >= a.y || Math.abs(o.x - a.x) >= 0.6, `${s}: unter ${a.id} steht ${o.id}`);
       for (const b of tree.nodes.slice(i + 1)) {
         const dx = Math.abs(a.x - b.x) * PX; const dy = Math.abs(a.y - b.y) * PY;
         assert.ok(Math.hypot(dx, dy) >= 52, `${s}: ${a.id} und ${b.id} stehen zu nah`);
@@ -256,31 +274,55 @@ test('a talent opens once what it builds on has the rank that is asked for', () 
 });
 
 test('a shared talent is the same talent everywhere: open through any of its sports, its ranks count in all', () => {
-  // Klimmzug: in Calisthenics after Rudern (rank 2), in Bouldern after Hängen (rank 2), at the gym after Latzug (rank 3)
+  // Seilspringen: in Tennis it begins the tree, in Rope Skipping it comes after the Grundsprung (Etappe 2)
   let now = talentStates(all, reached([]));
-  assert.equal(now.byId.get('klimmzug').state, 'zu');
-  now = talentStates(all, reached([rank('ge-latzug', 3)]));
-  assert.equal(now.byId.get('klimmzug').state, 'offen');
-  // in the other sports the way to it is still shown as missing
-  assert.deepEqual(now.missing('klimmzug', 'geraete'), []);
-  assert.deepEqual(now.missing('klimmzug', 'bouldern').map((need) => need.node.id), ['haengen']);
-  // its ranks open what builds on it in every sport
-  now = talentStates(all, reached([rank('ge-latzug', 3), rank('klimmzug', 3)]));
-  assert.equal(now.byId.get('bo-blockieren').state, 'offen');
+  assert.equal(now.byId.get('seildauer').state, 'offen');
+  // in Rope Skipping the way to it is still shown as missing
+  assert.deepEqual(now.missing('seildauer', 'tennis'), []);
+  assert.deepEqual(now.missing('seildauer', 'ropeskipping').map((need) => [need.node.id, need.rang]), [['rs-grundsprung', 2]]);
+  // its Etappen count in both: what builds on it opens in each
+  now = talentStates(all, reached([rank('seildauer', 2)]));
+  assert.equal(now.byId.get('te-beinarbeit').state, 'offen');
+  // (what lies in a higher Stufe still waits for its Prüfung)
+  assert.equal(now.byId.get('rs-tempo').state, 'zu');
+});
+
+test('a Stufe opens once the Prüfung below it is mastered, and only then', () => {
+  const cali = trees.find((tree) => tree.sport.id === 'calisthenics');
+  const first = cali.nodes.filter((n) => n.stufe === 0 && n.art !== 'pruefung');
+  const exam = cali.tiers[0].exam;
+  let now = talentStates(all, reached([]));
+  assert.deepEqual(now.shown.get('calisthenics'), { tiers: 1, near: 0 });
+  assert.equal(now.byId.get(exam.id).state, 'zu');
+  // all of the Grundstufe but its Prüfung: the Prüfung is open, the Aufbaustufe still hidden, and near
+  const all1 = first.map((n) => rank(n.id, n.raenge.length));
+  now = talentStates(all, reached(all1));
+  assert.equal(now.byId.get(exam.id).kann, true);
+  assert.deepEqual(now.shown.get('calisthenics'), { tiers: 1, near: 1 });
+  assert.equal(now.byId.get('cali-lsitz').state, 'zu');
+  // the Prüfung mastered: the Aufbaustufe is there, what begins it is open
+  now = talentStates(all, reached([...all1, rank(exam.id, 1)]));
+  assert.equal(now.shown.get('calisthenics').tiers, 2);
+  assert.equal(now.byId.get('cali-lsitz').state, 'offen');
+  // half of the Grundstufe is not enough for its Prüfung
+  now = talentStates(all, reached(all1.slice(0, 3)));
+  assert.equal(now.byId.get(exam.id).kann, false);
+  assert.ok(now.shown.get('calisthenics').near > 0 && now.shown.get('calisthenics').near < 1);
 });
 
 // --- the picture ---------------------------------------------------------------------------
 
-test('the crown holds every sport, and unrolled every sport lies whole in its frame', async () => {
+test('the crown holds every sport in three rings, and unrolled a sport fits its frame or can be climbed along', async () => {
   const { buildScene, frameOf, sheetOf, placeOf, R_RIM } = await import('../js/ui/talentdraw.js');
   const scene = buildScene(all);
-  assert.equal(scene.sports.length, 12);
+  assert.equal(scene.sports.length, 13);
   for (const sport of scene.sports) {
-    // every talent in the slice of its sport, further out the higher it stands
+    // every talent in the slice of its sport, further out the higher it stands, in the ring of its Stufe
     for (const item of sport.nodes) {
       assert.ok(Math.abs(item.theta - sport.mid) < scene.span / 2, `${sport.id}: ${item.id} ragt in die Nachbarn`);
       for (const need of item.node.needs) assert.ok(sport.byId.get(need.id).r < item.r, `${sport.id}: ${item.id}`);
     }
+    for (const a of sport.nodes) for (const b of sport.nodes) if (a.node.stufe < b.node.stufe) assert.ok(a.r < b.r, `${sport.id}: ${a.id} liegt außerhalb seines Rings`);
     assert.ok(sport.roots.length >= 1, `${sport.id}: nichts hängt am Ast`);
   }
   // the bands of the crown join the places of shared talents, and nothing else
@@ -290,25 +332,36 @@ test('the crown holds every sport, and unrolled every sport lies whole in its fr
     // the crown: everything inside the frame
     const far = frameOf({ w, h, phi: 0, s: 0, lift: 0 });
     for (const sport of scene.sports) {
-      const sh = sheetOf(far, scene, sport);
+      const sh = sheetOf(far, scene, sport, 3);
       for (const item of sport.nodes) {
         const [x, y] = placeOf(far, sh, item);
         assert.ok(x > 0 && x < w && y > 0 && y < h && Math.hypot(x - far.cx, y - far.cy) < R_RIM * far.k, `${w}×${h}: ${item.id} liegt außerhalb der Krone`);
       }
     }
-    // a sport: all of it in the frame, below the buttons, with room for the names
     for (const sport of scene.sports) {
-      const near = frameOf({ w, h, phi: sport.mid, s: 1, lift: 0 });
-      const sh = sheetOf(near, scene, sport);
-      assert.equal(sh.off, 0);
-      for (const item of sport.nodes) {
-        const [x, y, R] = placeOf(near, sh, item);
-        assert.ok(x - R > 2 && x + R < w - 2, `${w}×${h}: ${sport.id}: ${item.id} ragt seitlich hinaus`);
-        assert.ok(y - R > 44 && y + R + 14 < h, `${w}×${h}: ${sport.id}: ${item.id} ragt oben oder unten hinaus (${Math.round(y)})`);
+      for (const tiers of [1, 2, 3]) {
+        const shown = sport.nodes.filter((item) => item.node.stufe < tiers);
+        // the Grundstufe alone always fits; taller ones can be climbed from the foot (0) to the top (1)
+        const climbs = tiers === 1 ? [1] : [0, 0.5, 1];
+        for (const climb of climbs) {
+          const near = frameOf({ w, h, phi: sport.mid, s: 1, lift: 0, climb });
+          const sh = sheetOf(near, scene, sport, tiers);
+          assert.equal(sh.off, 0);
+          if (tiers === 1) assert.equal(sh.over, 0, `${w}×${h}: ${sport.id}: die Grundstufe passt nicht ins Fenster`);
+          for (const item of shown) {
+            const [x, , R] = placeOf(near, sh, item);
+            assert.ok(x - R > 2 && x + R < w - 2, `${w}×${h}: ${sport.id}: ${item.id} ragt seitlich hinaus`);
+          }
+          // at the top the highest talent is below the buttons, at the foot the lowest above the edge
+          const ys = shown.map((item) => placeOf(near, sh, item)[1]);
+          if (climb === 1) assert.ok(Math.min(...ys) - sh.R * 1.4 > 44, `${w}×${h}: ${sport.id}: oben verdeckt`);
+          if (climb === 0 || sh.over === 0) assert.ok(Math.max(...ys) + sh.R + 14 < h, `${w}×${h}: ${sport.id}: unten abgeschnitten`);
+        }
       }
       // the neighbours lie one frame to the left and to the right
+      const near = frameOf({ w, h, phi: sport.mid, s: 1, lift: 0 });
       const next = scene.sports[(sport.index + 1) % scene.sports.length];
-      assert.equal(sheetOf(near, scene, next).off, 1);
+      assert.ok(Math.abs(sheetOf(near, scene, next).off - 1) < 1e-9);
     }
   }
 });

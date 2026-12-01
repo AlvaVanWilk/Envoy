@@ -1,8 +1,11 @@
 // Talentbaum: draws the crown and the sports onto a canvas.
 //
 // There are two pictures, and the one unrolls into the other:
-//   the crown   all sports around the trunk, seen from above
-//   a sport     its talents on a small grid, the whole of it in the frame
+//   the crown   all sports around the trunk, seen from above, in three rings:
+//               the Grundstufe inside, the Aufbaustufe, the Leistungsstufe outside
+//   a sport     its talents on a small grid, Stufe above Stufe; what is not
+//               open yet is hidden. When it is taller than the frame, `climb`
+//               says how far up one looks (0: the foot, 1: the top).
 // `s` says how far the crown has unrolled (0: the crown, 1: a sport), `phi`
 // which direction stands at the top, and so which sport one looks at.
 // Unrolled, the sports lie side by side like the leaves of a fan laid flat,
@@ -15,7 +18,7 @@ import { STATS } from '../config.js';
 import { NAV_ICONS } from './icons.js';
 import { sportIcon } from './sporticons.js';
 import { talentSign } from './talentglyphs.js';
-import { COLS, ROWS, nameLines, plainName } from '../talents/tree.js';
+import { COLS, STUFEN, nameLines, plainName } from '../talents/tree.js';
 
 // the crown, in its own units
 const R_TRUNK = 64;
@@ -28,9 +31,11 @@ const NAME_ROOM = 86;         // px at the sides of the crown for the names of t
 // a sheet
 const TOP_ROOM = 62;          // px above the talents, for the shield of the sport
 const FOOT_ROOM = 34;         // px below them, for the fork of the bough
+const PY_LEAST = 92;          // px a row needs at least, for a shield and two lines of its name
+const BAND = (R_LAST - R_FIRST) / STUFEN.length;   // the width of a ring of the crown
 
 const RAD = Math.PI / 180;
-const BIG = { talent: 1, gross: 1.16, meister: 1.3 };
+const BIG = { talent: 1, gross: 1.16, meister: 1.3, pruefung: 1.36 };
 const COLOURS = { kraft: '#f08a3e', ausdauer: '#a8c48a', beweglichkeit: '#74b5c4', gelassenheit: '#aaa4e2' };
 const GOLD = '#f2c14e';
 const GOLD_BRIGHT = '#fff0b8';
@@ -66,7 +71,8 @@ export function buildScene(all) {
         id: node.id,
         sport: tree.sport.id,
         theta: mid + (node.x - (COLS - 1) / 2) * colDeg,
-        r: R_FIRST + (node.y * (R_LAST - R_FIRST)) / (ROWS - 1),
+        // in the ring of its Stufe, further out the higher it stands
+        r: R_FIRST + BAND * (node.stufe + (0.84 * node.ly) / Math.max(1, tree.tiers[node.stufe].rows - 1)),
         x: 0, y: 0, size: 0, shown: false,
       };
       byId.set(node.id, item);
@@ -97,8 +103,9 @@ export function buildScene(all) {
 
 // --- where things lie ----------------------------------------------------------------
 
-// view: { w, h, phi, s, lift } → the same with what follows from it.
+// view: { w, h, phi, s, lift, climb } → the same with what follows from it.
 // lift: px the sheet is pushed up (on a phone, to keep a talent above its card)
+// climb: how far up a sport that is taller than the frame is seen (0 to 1)
 export function frameOf(view) {
   const e = smooth(0, 1, view.s);
   const names = view.w >= 560;
@@ -113,18 +120,23 @@ const crownAt = (f, theta, r) => {
 };
 
 // The sheet of a sport: how large a place of its grid is and where it lies.
+// tiers: how many Stufen of it are shown.
 // off: how many sheets to the right of the frame it lies (0: in it)
-export function sheetOf(f, scene, sport) {
+// over: px it is taller than the frame (0: it fits)
+export function sheetOf(f, scene, sport, tiers = 1) {
   const off = Math.max(-2, Math.min(2, wrap(sport.mid - f.phi) / scene.span));
-  const { rows } = sport.tree;
+  const rows = sport.tree.tiers.slice(0, tiers).reduce((sum, tier) => sum + tier.rows, 0);
+  const avail = f.h - TOP_ROOM - FOOT_ROOM;
   const px = Math.min(160, (f.w - 12) / COLS);
-  const py = Math.min(132, (f.h - TOP_ROOM - FOOT_ROOM) / rows);
-  const top = TOP_ROOM + (f.h - TOP_ROOM - FOOT_ROOM - py * rows) / 2 - f.lift;
+  const py = Math.min(132, Math.max(Math.min(PY_LEAST, avail / 4), avail / rows));
+  const over = Math.max(0, py * rows - avail);
+  const climb = Math.max(0, Math.min(1, f.climb ?? 1));
+  const top = TOP_ROOM + (over > 0 ? -over * (1 - climb) : (avail - py * rows) / 2) - f.lift;
   // A place holds a shield with its ring of ranks and, below it, its name:
   // one line where the places are wide, two where they are narrow.
   const name = px >= 118 ? 17 : 28;
   return {
-    off, px, py, rows, top,
+    off, px, py, rows, top, over, tiers,
     mid: f.w / 2 + off * f.w,
     foot: top + py * rows,
     R: Math.max(11, Math.min(23, px * 0.25, (py - name - 10) / 3.16)),
@@ -138,6 +150,7 @@ const sheetAt = (sh, node) => [
 // Where a talent is drawn and how large: between its place in the crown and
 // its place on the sheet (sh, of its sport), as far as the crown has unrolled.
 export function placeOf(f, sh, item) {
+  // (a sheet only knows the rows of the Stufen it shows)
   const big = BIG[item.node.art];
   const [x, y] = mix(crownAt(f, item.theta, item.r), sheetAt(sh, item.node), f.e);
   return [x, y, lerp(Math.max(2.3, Math.min(8.5, 7.4 * f.k0 * big)), sh.R * big, f.e)];
@@ -250,12 +263,20 @@ function medal(ctx, item, x, y, R, look) {
   ctx.strokeStyle = COLOURS[node.wert]; ctx.lineWidth = 1.1 * u;
   ctx.globalAlpha *= closed ? 0.3 : 0.85; ctx.stroke(); ctx.globalAlpha /= closed ? 0.3 : 0.85;
   emblem(ctx, images.sign(node.zeichen, done ? 'gold' : closed ? 'dim' : 'ivory'), x, y, R * 0.56);
-  // a masterpiece wears a second ring
+  // a masterpiece wears a second ring, a Prüfung a ring of beads
   if (node.art === 'meister') {
     ctx.beginPath(); disc(ctx, x, y, ringR + 4.4 * u);
     ctx.strokeStyle = done ? GOLD : closed ? '#3a2a1c' : WOOD; ctx.lineWidth = 1.2 * u; ctx.stroke();
+  } else if (node.art === 'pruefung') {
+    ctx.fillStyle = done ? GOLD : closed ? '#3a2a1c' : COPPER_BRIGHT;
+    ctx.beginPath();
+    for (let i = 0; i < 16; i += 1) {
+      const a = (i / 16) * 2 * Math.PI;
+      disc(ctx, x + Math.cos(a) * (ringR + 5 * u), y + Math.sin(a) * (ringR + 5 * u), 1.3 * u);
+    }
+    ctx.fill();
   }
-  return ringR + (node.art === 'meister' ? 5 * u : 1.6 * u);
+  return ringR + (node.art === 'meister' || node.art === 'pruefung' ? 6 * u : 1.6 * u);
 }
 
 // The shield of a sport, with a ring that tells how much of it is mastered.
@@ -285,11 +306,12 @@ function crest(ctx, sport, x, y, R, share, on, images) {
 
 // --- one frame ----------------------------------------------------------------------
 
-// draw: { ctx, scene, view, time, infoOf, rankShown, picked, flights, redraw }
+// draw: { ctx, scene, view, time, infoOf, rankShown, shownOf, picked, flights, redraw }
 //   infoOf(id) → { state, rang, max, kann, ziel }   rankShown(id) → the rank to draw
+//   shownOf(sportId) → { tiers, near }: how many Stufen are open, how far the highest is
 // Sets draw.hits (the talents that can be tapped) and returns whether something moves.
 export function drawFrame(draw) {
-  const { ctx, scene, view, time, infoOf, rankShown, picked, flights } = draw;
+  const { ctx, scene, view, time, infoOf, rankShown, shownOf, picked, flights } = draw;
   const f = frameOf(view);
   const images = {
     sign: (id, tone) => picture(`sign-${id}-${tone}`, talentSign(id), SIGN[tone], draw.redraw),
@@ -305,14 +327,22 @@ export function drawFrame(draw) {
   ctx.lineJoin = 'round';
   ctx.globalAlpha = 1;
 
-  // growth rings and the bands between shared talents: only in the crown
+  // what is open: the Stufen up to the first Prüfung not yet mastered
+  for (const sport of scene.sports) {
+    const { tiers } = shownOf(sport.id);
+    for (const item of sport.nodes) item.open = item.node.stufe < tiers;
+  }
+
+  // the rings of the Stufen and the bands between shared talents: only in the crown
   if (far > 0.02) {
-    ctx.strokeStyle = `rgba(214,222,214,${0.06 * far})`;
+    // the three rings of the Stufen
     ctx.lineWidth = 1;
-    for (let i = 0; i < ROWS; i += 1) {
-      ctx.beginPath(); disc(ctx, f.cx, f.cy, lerp(R_FIRST, R_LAST, i / (ROWS - 1)) * f.k); ctx.stroke();
+    for (let i = 1; i <= STUFEN.length; i += 1) {
+      ctx.strokeStyle = `rgba(214,222,214,${(i === STUFEN.length ? 0.05 : 0.1) * far})`;
+      ctx.beginPath(); disc(ctx, f.cx, f.cy, (R_FIRST + BAND * i - BAND * 0.08) * f.k); ctx.stroke();
     }
     for (const band of scene.bands) {
+      if (!band.a.open || !band.b.open) continue;
       const [ax, ay] = crownAt(f, band.a.theta, band.a.r);
       const [bx, by] = crownAt(f, band.b.theta, band.b.r);
       const apart = Math.abs(wrap(band.b.theta - band.a.theta)) / 180;
@@ -330,7 +360,8 @@ export function drawFrame(draw) {
   const hits = [];
   const places = new Map();          // item -> where it is drawn, for the flights
   for (const sport of scene.sports) {
-    const sh = sheetOf(f, scene, sport);
+    const { tiers, near: ripe } = shownOf(sport.id);
+    const sh = sheetOf(f, scene, sport, tiers);
     // unrolled, only the sheet in the frame and its neighbours are there
     const fade = 1 - e * smooth(0.55, 1.35, Math.abs(sh.off));
     sport.tip = null;
@@ -339,7 +370,7 @@ export function drawFrame(draw) {
     const dm = (sport.mid - f.phi) * RAD;
     const out = [Math.sin(dm), -Math.cos(dm)];
     const dir = (() => { const v = mix(out, [0, -1], e); const n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; })();
-    for (const item of sport.nodes) places.set(item, placeOf(f, sh, item));
+    for (const item of sport.nodes) if (item.open) places.set(item, placeOf(f, sh, item));
     const isDone = (item) => rankShown(item.id) >= item.node.raenge.length;
     const hasRank = (item) => rankShown(item.id) > 0;
     ctx.globalAlpha = fade;
@@ -371,7 +402,7 @@ export function drawFrame(draw) {
       ctx.beginPath();
       let any = false;
       for (const edge of sport.edges) {
-        if ((rankShown(edge.a.id) >= edge.rang) !== gold) continue;
+        if (!edge.a.open || !edge.b.open || (rankShown(edge.a.id) >= edge.rang) !== gold) continue;
         link(ctx, linkOf(places.get(edge.a), places.get(edge.b), dir));
         any = true;
       }
@@ -382,8 +413,43 @@ export function drawFrame(draw) {
       if (gold) { flow(ctx, time, vein + 0.8); animated = true; }
     }
 
+    // where a Stufe begins, on the sheet: a faint line (its name stands on the cards)
+    if (near > 0.3 && tiers > 1) {
+      ctx.save();
+      ctx.globalAlpha = fade * Math.min(1, near);
+      ctx.setLineDash([3, 6]);
+      ctx.strokeStyle = 'rgba(228,211,185,0.2)'; ctx.lineWidth = 1;
+      for (let i = 1; i < tiers; i += 1) {
+        const line = sh.top + (sh.rows - sport.tree.tiers[i].offset) * sh.py;
+        ctx.beginPath(); ctx.moveTo(sh.mid - f.w / 2 + 6, line); ctx.lineTo(sh.mid + f.w / 2 - 6, line); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.globalAlpha = fade;
+    }
+
+    // above a Prüfung that comes near, branches can be made out that go on
+    const exam = sport.tree.tiers[tiers - 1].exam;
+    if (exam && ripe >= 0.5 && near > 0.3) {
+      const [x, y, R] = places.get(sport.byId.get(exam.id));
+      ctx.save();
+      for (const side of [-1, 0, 1]) {
+        const tipX = x + side * sh.px * 1.1;
+        const tipY = y - sh.py * 0.95;
+        const grad = ctx.createLinearGradient(x, y - R, tipX, tipY);
+        grad.addColorStop(0, `rgba(228,211,185,${0.42 * (ripe - 0.4) * near})`);
+        grad.addColorStop(1, 'rgba(228,211,185,0)');
+        ctx.strokeStyle = grad; ctx.lineWidth = vein;
+        ctx.beginPath(); ctx.moveTo(x, y - R - 4);
+        ctx.bezierCurveTo(x, y - R - sh.py * 0.4, tipX, y - sh.py * 0.5, tipX, tipY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // the talents
     for (const item of sport.nodes) {
+      item.shown = false;
+      if (!item.open) continue;
       const [x, y, R] = places.get(item);
       item.shown = x > -40 && x < f.w + 40 && y > -40 && y < f.h + 60;
       if (!item.shown) continue;
@@ -485,7 +551,7 @@ export function drawFrame(draw) {
   // a rank was just taken: a light runs up from the foot to the talent
   for (const flight of flights) {
     const sport = scene.byId.get(flight.item.sport);
-    const sh = sheetOf(f, scene, sport);
+    const sh = sheetOf(f, scene, sport, shownOf(sport.id).tiers);
     const dm = (sport.mid - f.phi) * RAD;
     const v = mix([Math.sin(dm), -Math.cos(dm)], [0, -1], e);
     const n = Math.hypot(v[0], v[1]) || 1;
@@ -535,4 +601,4 @@ function light(ctx, points, t) {
   ctx.restore();
 }
 
-export { R_TRUNK, R_RIM };
+export { R_TRUNK, R_RIM, TOP_ROOM, FOOT_ROOM };

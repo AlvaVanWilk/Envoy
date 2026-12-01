@@ -186,18 +186,21 @@ Talentbaum bei allen vier Stats auf 10 (Inhalt folgt).
 - Talentbaum: in der echten Fassung nur ein Rundschild mit Schloss im Menü; Antippen öffnet
   eine eigene Seite, die den Abstand der vier Werte zu Level 10 zeigt, sonst keine Funktion
   dahinter. Als Inhalt gibt es einen **Entwurf**, zu sehen nur in der Testfassung: ein
-  Skillbaum je Sportart (zwölf, von der Nutzerin gewählt: Yoga, Calisthenics, Bouldern,
+  Skillbaum je Sportart (von der Nutzerin gewählt: Yoga, Calisthenics, Bouldern,
   Gerätetraining, Kettlebell, Joggen, Wandern, E-Bike, Schwimmen, Tennis, Rope Skipping,
-  Skateboard; die Zahlen auf eine Frau zugeschnitten, so gewünscht). Stand seit 5.26: Ein
-  Talent hat Ränge mit Bedingungen in Zahlen, einen Rang nimmt man selbst, wenn man ihn
-  wirklich geschafft hat; die Krone (alle Sportarten um den Stamm) rollt sich in eine
-  Sportart ab, Erreichtes ist golden. Der Entwurf ist kein Beschluss: Aufbau, Regeln und
-  Inhalte sind Claudes Vorschlag und dürfen sich frei ändern. Fest ist daran nur der Satz
-  aus Punkt 2 (der Envoy hat nichts geschafft, was der Spieler nicht wirklich geschafft
-  hat) und dass er zum Stil von Envoy passt. Talente bewirken im Spiel noch nichts; das und
-  der Weg in die echte Fassung sind offen. Beschreibung in `docs/talentbaum.md` (dort auch,
-  was von der Nutzerin stammt und was nicht), alle Talente in `docs/talentbaum-liste.md`
-  (erzeugt mit `node tools/talentliste.mjs`)
+  Skateboard, Meditation; die Zahlen auf eine Frau zugeschnitten, so gewünscht). Jeder Ast
+  wächst in drei Stufen, den drei Ringen der Krone; am Ende der ersten beiden steht eine
+  Prüfung, auf der alles darunter zusammenläuft und die alles darunter braucht; erst dann
+  öffnet sich die nächste Stufe, bis dahin bleibt sie verborgen (so gewünscht, 5.27). Ein
+  Talent hat Etappen mit Zielen in Zahlen, eine Etappe nimmt man selbst, wenn man sie
+  wirklich geschafft hat. Der Entwurf ist kein Beschluss: Aufbau, Regeln und Inhalte sind
+  sonst Claudes Vorschlag und dürfen sich frei ändern. Fest ist daran der Satz aus Punkt 2
+  (der Envoy hat nichts geschafft, was der Spieler nicht wirklich geschafft hat) und dass er
+  zum Stil von Envoy passt. Besprochen und noch nicht gebaut: kluge Knoten, kalt und
+  aufwärmen, Titel und je Ast ein Kleidungsstück an den Prüfungen. Talente bewirken im Spiel
+  noch nichts; der Weg in die echte Fassung ist offen. Beschreibung in `docs/talentbaum.md`
+  (dort auch, was von der Nutzerin stammt und was nicht), alle Talente in
+  `docs/talentbaum-liste.md` (erzeugt mit `node tools/talentliste.mjs`)
 - Rundgänge für die anderen Seiten (folgen später)
 - Mehrspieler über die Arena hinaus, Freunde, Chat
 - Ernährungsmodul

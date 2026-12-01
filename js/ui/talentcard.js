@@ -8,17 +8,18 @@ import { STAT_ICONS, UI_ICONS } from './icons.js';
 import { shield } from './shield.js';
 import { sportIcon } from './sporticons.js';
 import { sectionTitle } from './parts.js';
-import { plainName } from '../talents/tree.js';
+import { plainName, STUFEN } from '../talents/tree.js';
 import { conditionText } from '../talents/bedingung.js';
 
 const HOLD_MS = 700;
+const KIND = { meister: 'Meisterstück', pruefung: 'Prüfung' };
 const statName = (id) => STATS.find((s) => s.id === id).name;
 const closeButton = (onClose) => h('button', { class: 'icon-btn tt-card-close', 'aria-label': 'Schließen', onclick: onClose }, icon(UI_ICONS.close));
 const statChip = (id) => h('span', { class: 'tt-stat', 'data-stat': id }, icon(STAT_ICONS[id]), statName(id));
 
 // Small lights: the ranks of a talent, the ones taken lit.
 export function pips(done, of) {
-  return h('span', { class: 'tm-pips', 'aria-label': `Rang ${done} von ${of}` },
+  return h('span', { class: 'tm-pips', 'aria-label': `Etappe ${done} von ${of}` },
     Array.from({ length: of }, (_, i) => h('span', { class: i < done ? 'on' : '' })));
 }
 
@@ -53,14 +54,14 @@ export function talentCard(item, map, game, { onClose }) {
   const max = node.raenge.length;
   const done = info.rang >= max;
   const missing = map.missing(item.id, item.sport);
-  const elsewhere = map.scene.places.get(item.id).filter((other) => other.sport !== item.sport);
+  const elsewhere = map.scene.places.get(item.id).filter((other) => other.sport !== item.sport && other.node.stufe < map.shownOf(other.sport).tiers);
 
   let step = null;
   if (done) step = h('p', { class: 'tm-mastered' }, 'Gemeistert.');
   else if (info.kann) {
     const next = node.raenge[info.rang];
     step = h('div', { class: 'tm-step' },
-      h('p', { class: 'label' }, max === 1 ? 'Zu schaffen' : `Rang ${info.rang + 1}`, next.name ? ` · ${next.name}` : ''),
+      h('p', { class: 'label' }, max === 1 ? 'Zu schaffen' : `Etappe ${info.rang + 1}`, next.name ? ` · ${next.name}` : ''),
       h('p', { class: 'tm-step-what' }, conditionText(next.bedingung, next.zusatz)),
       holdButton('Geschafft', () => game.talent(item.id, 'rang', { rang: info.rang + 1 })));
   } else if (missing.length > 0) {
@@ -70,7 +71,7 @@ export function talentCard(item, map, game, { onClose }) {
         const other = sport.byId.get(need.node.id);
         const partly = need.rang < need.node.raenge.length;
         return h('button', { class: 'tt-link', 'data-stat': need.node.wert, onclick: () => map.pick(other) },
-          plainName(need.node.name), partly ? h('span', { class: 'tt-link-rank' }, `Rang ${need.rang}`) : null);
+          plainName(need.node.name), partly ? h('span', { class: 'tt-link-rank' }, `Etappe ${need.rang}`) : null);
       })));
   }
 
@@ -78,25 +79,26 @@ export function talentCard(item, map, game, { onClose }) {
     const state = i < info.rang ? 'is-done' : i === info.rang && info.kann ? 'is-next' : '';
     return h('li', { class: `tm-rank ${state}` },
       h('i', {}),
-      h('span', { class: 'tm-rank-name' }, rank.name || `Rang ${i + 1}`),
+      h('span', { class: 'tm-rank-name' }, rank.name || `Etappe ${i + 1}`),
       h('span', { class: 'tm-rank-what' }, conditionText(rank.bedingung, rank.zusatz)));
   })) : null;
 
   return h('div', { class: 'tt-card-inner', 'data-state': info.state },
     closeButton(onClose),
-    h('p', { class: 'eyebrow' }, sport.tree.sport.name, max > 1 ? ` · Rang ${info.rang} von ${max}` : ''),
+    h('p', { class: 'eyebrow' }, plainName(sport.tree.sport.name), ' · ', node.art === 'pruefung' ? `Prüfung der ${STUFEN[node.stufe]}` : STUFEN[node.stufe], max > 1 ? ` · Etappe ${info.rang} von ${max}` : ''),
     h('h2', { class: 'tt-card-title' }, plainName(node.name)),
-    h('div', { class: 'tt-card-stats' }, statChip(node.wert), node.art === 'meister' ? h('span', { class: 'tm-kind' }, 'Meisterstück') : null),
+    h('div', { class: 'tt-card-stats' }, statChip(node.wert), KIND[node.art] ? h('span', { class: 'tm-kind' }, KIND[node.art]) : null),
+    node.art === 'pruefung' && !done ? h('p', { class: 'tm-how' }, `Alles darunter kommt hier zusammen. Geschafft öffnet sich die ${STUFEN[node.stufe + 1]}.`) : null,
     node.text ? h('p', { class: 'tt-card-text' }, node.text) : null,
     step,
     ranks,
     h('div', { class: 'tm-actions' },
       done ? null : h('button', { class: 'btn text small', onclick: () => game.talent(item.id, 'ziel', { an: !info.ziel }) }, info.ziel ? 'Kein Ziel mehr' : 'Als Ziel merken'),
-      info.rang > 0 ? h('button', { class: 'btn text small', onclick: () => game.talent(item.id, 'rang', { rang: info.rang - 1 }) }, 'Rang zurücknehmen') : null),
+      info.rang > 0 ? h('button', { class: 'btn text small', onclick: () => game.talent(item.id, 'rang', { rang: info.rang - 1 }) }, 'Etappe zurücknehmen') : null),
     elsewhere.length > 0 ? h('div', { class: 'tt-links' },
       h('p', { class: 'label' }, 'Auch in'),
       h('div', { class: 'tt-link-row' }, elsewhere.map((other) => h('button', { class: 'tt-link tt-jump', onclick: () => map.pick(other) },
-        icon(sportIcon(other.sport)), map.scene.byId.get(other.sport).tree.sport.name)))) : null);
+        icon(sportIcon(other.sport)), plainName(map.scene.byId.get(other.sport).tree.sport.name))))) : null);
 }
 
 const goalRow = (item, map) => {
@@ -119,12 +121,12 @@ export function sportPanel(sport, map) {
     h('div', { class: 'tc-card-head' },
       shield(sportIcon(sport.id)),
       h('div', {},
-        h('h2', { class: 'tt-card-title' }, sport.tree.sport.name),
+        h('h2', { class: 'tt-card-title' }, plainName(sport.tree.sport.name)),
         h('p', { class: 'tm-lehre' }, sport.tree.sport.lehre))),
     h('div', { class: 'tt-card-stats' }, sport.tree.sport.werte.map(statChip)),
-    h('p', { class: 'tm-count' }, `${mastered} von ${sport.nodes.length} Talenten gemeistert`),
+    h('p', { class: 'tm-count' }, `${STUFEN[map.shownOf(sport.id).tiers - 1]} · ${mastered} von ${sport.nodes.filter((item) => item.node.stufe < map.shownOf(sport.id).tiers).length} gemeistert`),
     goals.length > 0 ? [sectionTitle('Ziele'), h('div', { class: 'tm-rows' }, goals.map((item) => goalRow(item, map)))] : null,
-    h('p', { class: 'tm-how' }, 'Ein Talent hat Ränge, jeder mit einer Bedingung. Was hell umrandet ist, lässt sich angehen.'));
+    h('p', { class: 'tm-how' }, 'Ein Talent hat Etappen, jede mit einem Ziel. Was hell umrandet ist, lässt sich angehen. Am Ende jeder Stufe steht eine Prüfung, auf der alles darunter zusammenkommt; geschafft wächst der Ast weiter.'));
 }
 
 // Beside the map while the crown is whole: one's goals, and the sports to step into.
@@ -142,6 +144,6 @@ export function crownPanel(map) {
     },
     shield(sportIcon(sport.id)),
     h('span', { class: 'tc-sport-name' }, sport.tree.sport.name),
-    h('span', { class: 'tc-sport-count' }, `${masteredIn(map, sport)} von ${sport.nodes.length}`)))),
+    h('span', { class: 'tc-sport-count' }, STUFEN[map.shownOf(sport.id).tiers - 1])))),
   ];
 }

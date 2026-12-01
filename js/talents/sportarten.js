@@ -17,6 +17,7 @@ import schwimmen from './sportarten/schwimmen.js';
 import tennis from './sportarten/tennis.js';
 import ropeskipping from './sportarten/ropeskipping.js';
 import skateboard from './sportarten/skateboard.js';
+import meditation from './sportarten/meditation.js';
 
 export const SPORTARTEN = [
   yoga,
@@ -31,6 +32,7 @@ export const SPORTARTEN = [
   tennis,
   ropeskipping,
   skateboard,
+  meditation,
 ];
 
 // All trees, and where every talent stands: Map id → [{ tree, node }]

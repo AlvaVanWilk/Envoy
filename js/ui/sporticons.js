@@ -30,6 +30,8 @@ export const SPORT_ICONS = {
   schwimmen: emblem(`<circle cx="16.6" cy="7" r="2.3"/>${stroke('M5.4 11.8l4.6-4.4l4.2 2.8', 2.2)}${stroke('M1.8 15.4c1.9-1.6 3.6-1.6 5.5 0s3.6 1.6 5.5 0s3.6-1.6 5.5 0c1.3 1.1 2.6 1.3 3.9.6M1.8 20c1.9-1.6 3.6-1.6 5.5 0s3.6 1.6 5.5 0s3.6-1.6 5.5 0c1.3 1.1 2.6 1.3 3.9.6', 1.9)}`),
   // mountains under the sun
   wandern: emblem(`<path d="M1.4 20.6L8.6 7.6l3.5 6l2.7-3.9l7.8 10.9Z"/><circle cx="18.4" cy="4.8" r="2.3"/>${eng('M7 10.6l1.7 1.3l1.6-1.5', 1)}${eng('M8.2 20.2c1-2.4 2.9-2.3 3.5-4.7', 1)}`),
+  // someone sitting still inside an open circle
+  meditation: emblem(`${stroke('M18.6 5.4A9.4 9.4 0 1 0 21.2 13', 1.6)}<circle cx="12" cy="7.6" r="2"/><path d="M12 10.2c1.9 0 3 1.2 3.2 3.2l.3 2.4l2.3.9c.8.3.7 1.5-.2 1.5H6.4c-.9 0-1-1.2-.2-1.5l2.3-.9l.3-2.4c.2-2 1.3-3.2 3.2-3.2Z"/>${eng('M9.6 16.2c1.6.6 3.2.6 4.8 0', 0.9)}`),
   // a boulder with holds, a mat below
   bouldern: emblem(`<path d="M4 19.8L5.2 8.8l5.2-5.6l6.6 1.2l3.4 6.4l-1.2 9Z"/><rect x="2.6" y="20.5" width="18.8" height="1.9" rx="0.7" opacity="0.75"/>${engFill('M8.2 9.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM13 12.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0ZM9.2 16a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0Z')}${eng('M12.4 4.4l1.8 4.2M16 8.6l3 1.8', 0.8)}`),
 };

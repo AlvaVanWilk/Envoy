@@ -3,15 +3,16 @@
 //
 // There are two places to be:
 //   the crown   one finger turns it; a tap on a sport unrolls it
-//   a sport     the whole of it lies in the frame. A tap on a talent picks it,
-//               wiping sideways leads to the neighbouring sport, „Krone“ (or
-//               two fingers moving together) rolls it up again.
+//   a sport     its open Stufen, one above the other. A tap on a talent picks
+//               it, wiping sideways leads to the neighbouring sport, „Krone“
+//               (or two fingers moving together) rolls it up again. Once it
+//               is taller than the frame, wiping up and down climbs along it.
 // Nothing can be wiped out of the frame, and there is nothing in between.
 
 import { h, icon } from './dom.js';
 import { UI_ICONS } from './icons.js';
 import { talentStates } from '../talents/stand.js';
-import { buildScene, drawFrame, frameOf, wrap, FLIGHT_MS, R_TRUNK, R_RIM } from './talentdraw.js';
+import { buildScene, drawFrame, frameOf, sheetOf, wrap, FLIGHT_MS, R_TRUNK, R_RIM, TOP_ROOM, FOOT_ROOM } from './talentdraw.js';
 
 const DRAG_START = 7;
 const OPEN_MS = 900;
@@ -23,7 +24,7 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 // all: from talentTrees(). on: { pick(item|null), focus(sport|null) }
 export function talentMap(all, on) {
   const scene = buildScene(all);
-  const view = { w: 1, h: 1, phi: 0, s: 0, lift: 0 };
+  const view = { w: 1, h: 1, phi: 0, s: 0, lift: 0, climb: 1 };
   const canvas = h('canvas', { class: 'tm-canvas', tabindex: '0', 'aria-label': 'Talentbaum' });
   const ctx = canvas.getContext('2d');
   const card = h('aside', { class: 'tt-card', hidden: true });
@@ -47,6 +48,9 @@ export function talentMap(all, on) {
     const flight = flights.find((fl) => fl.item.id === id);
     return flight && performance.now() - flight.start < FLIGHT_MS * 0.8 ? flight.from : infoOf(id).rang;
   };
+  const shownOf = (id) => stand?.shown.get(id) || { tiers: 1, near: 0 };
+  // the sheet of a sport as it lies when it is unrolled
+  const sheetFor = (sport, climb = view.climb) => sheetOf(frameOf({ ...view, s: 1, phi: sport.mid, lift: 0, climb }), scene, sport, shownOf(sport.id).tiers);
   const sportNear = (phi) => scene.sports.reduce((best, s) => (Math.abs(wrap(s.mid - phi)) < Math.abs(wrap(best.mid - phi)) ? s : best));
   const isHome = () => view.s < 0.5;
 
@@ -60,7 +64,7 @@ export function talentMap(all, on) {
     const want = liftWanted();
     const follows = Math.abs(want - view.lift) > 0.5 && !still();
     view.lift = follows ? view.lift + (want - view.lift) * 0.22 : want;
-    const animated = drawFrame(Object.assign(draw, { time: now, infoOf, rankShown, picked, flights }));
+    const animated = drawFrame(Object.assign(draw, { time: now, infoOf, rankShown, shownOf, picked, flights }));
     if ((animated && !still()) || anim || flights.length > 0 || follows) start();
   }
   function start() {
@@ -83,14 +87,16 @@ export function talentMap(all, on) {
     const crown = anim ? anim.to.s < 0.5 : isHome();
     const sport = crown ? null : sportNear(anim ? anim.to.phi : view.phi);
     stage.classList.toggle('is-sheet', !crown);
+    // a sport taller than the frame takes the up and down of the finger for itself
+    stage.classList.toggle('is-tall', Boolean(sport) && sheetFor(sport).over > 0);
     back.hidden = crown;
     turnBar.hidden = crown || scene.sports.length < 2;
     if (sport !== focus) { focus = sport; on.focus(sport); }
   }
   function go(to, ms) {
-    const from = { phi: view.phi, s: view.s };
-    const goal = { phi: from.phi + wrap(to.phi - from.phi), s: to.s };
-    if (still()) { Object.assign(view, { phi: ((goal.phi % 360) + 360) % 360, s: goal.s }); anim = null; tell(); redraw(); return; }
+    const from = { phi: view.phi, s: view.s, climb: view.climb };
+    const goal = { phi: from.phi + wrap(to.phi - from.phi), s: to.s, climb: to.climb ?? view.climb };
+    if (still()) { Object.assign(view, { phi: ((goal.phi % 360) + 360) % 360, s: goal.s, climb: goal.climb }); anim = null; tell(); redraw(); return; }
     anim = { from, to: goal, start: performance.now(), ms };
     tell();
     start();
@@ -100,13 +106,15 @@ export function talentMap(all, on) {
     const e = t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
     view.phi = (((anim.from.phi + (anim.to.phi - anim.from.phi) * e) % 360) + 360) % 360;
     view.s = anim.from.s + (anim.to.s - anim.from.s) * e;
+    view.climb = anim.from.climb + (anim.to.climb - anim.from.climb) * e;
     if (t >= 1) { anim = null; tell(); }
   }
 
   // Unrolls the crown into a sport.
   function open(sport) {
     if (picked && picked.sport !== sport.id) pick(null);
-    go({ phi: sport.mid, s: 1 }, isHome() ? OPEN_MS : TURN_MS + 200);
+    // (a tall one is seen from its top, where it grows)
+    go({ phi: sport.mid, s: 1, climb: 1 }, isHome() ? OPEN_MS : TURN_MS + 200);
   }
   // Rolls it up again.
   function home() {
@@ -119,7 +127,19 @@ export function talentMap(all, on) {
     pick(null);
     const now = sportNear(anim ? anim.to.phi : view.phi);
     const next = scene.sports[(now.index + dir + scene.sports.length) % scene.sports.length];
-    go({ phi: next.mid, s: 1 }, TURN_MS);
+    go({ phi: next.mid, s: 1, climb: 1 }, TURN_MS);
+  }
+
+  // How far up a talent is in sight, if its sport is taller than the frame.
+  function climbFor(item, sport) {
+    const sh = sheetFor(sport, 1);
+    if (sh.over <= 0) return 1;
+    const cur = sportNear(view.phi) === sport && !isHome() ? view.climb : 1;
+    const yAt = (climb) => TOP_ROOM - sh.over * (1 - climb) + (sh.rows - 1 - item.node.y) * sh.py + sh.R * 1.58 + 5;
+    const y = yAt(cur);
+    if (y > TOP_ROOM + 30 && y < view.h - FOOT_ROOM - 40) return cur;
+    const want = (TOP_ROOM + view.h - FOOT_ROOM) / 2;
+    return Math.max(0, Math.min(1, cur + (want - y) / sh.over));
   }
 
   // --- picking --------------------------------------------------------------------
@@ -127,8 +147,13 @@ export function talentMap(all, on) {
     if (picked === item) return;
     picked = item;
     on.pick(item);
-    // a talent of a sport that is not in the frame: there first
-    if (item && (isHome() || sportNear(view.phi).id !== item.sport)) go({ phi: scene.byId.get(item.sport).mid, s: 1 }, isHome() ? OPEN_MS : TURN_MS + 200);
+    // a talent of a sport that is not in the frame: there first; up or down to it in a tall one
+    if (item) {
+      const sport = scene.byId.get(item.sport);
+      const away = isHome() || sportNear(view.phi) !== sport;
+      const climb = climbFor(item, sport);
+      if (away || Math.abs(climb - view.climb) > 0.001) go({ phi: sport.mid, s: 1, climb }, away ? (isHome() ? OPEN_MS : TURN_MS + 200) : TURN_MS);
+    }
     redraw();
   }
 
@@ -170,7 +195,7 @@ export function talentMap(all, on) {
     const p = local(e);
     fingers.set(e.pointerId, p);
     canvas.setPointerCapture?.(e.pointerId);
-    if (fingers.size === 1) { moved = false; grab = { start: p, phi: view.phi, angle: angleAt(p) }; pinch = null; }
+    if (fingers.size === 1) { moved = false; grab = { start: p, phi: view.phi, climb: view.climb, angle: angleAt(p), axis: null }; pinch = null; }
     if (fingers.size === 2) {
       const [a, b] = [...fingers.values()];
       pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) };
@@ -196,12 +221,17 @@ export function talentMap(all, on) {
       if (!moved && Math.hypot(p.x - grab.start.x, p.y - grab.start.y) > DRAG_START) {
         moved = true;
         stage.classList.add('is-dragging');
+        // in a sport: sideways to the neighbours, up and down along a tall one
+        grab.axis = Math.abs(p.x - grab.start.x) >= Math.abs(p.y - grab.start.y) ? 'x' : 'y';
       }
       if (!moved) return;
       if (isHome()) {
         // the crown turns with the finger
         const angle = angleAt(p);
         if (angle !== null && grab.angle !== null) view.phi = (((grab.phi - (angle - grab.angle)) % 360) + 360) % 360;
+      } else if (grab.axis === 'y') {
+        const over = sheetFor(sportNear(grab.phi)).over;
+        if (over > 0) view.climb = Math.max(0, Math.min(1, grab.climb + (p.y - grab.start.y) / over));
       } else {
         // the sheets move sideways with it
         view.phi = (((grab.phi - ((p.x - grab.start.x) / view.w) * scene.span) % 360) + 360) % 360;
@@ -216,7 +246,7 @@ export function talentMap(all, on) {
     stage.classList.remove('is-dragging');
     if (fingers.size > 0) { grab = null; return; }
     if (!moved && !anim && e.type === 'pointerup') tap(p.x, p.y);
-    else if (grab && moved && !anim && !isHome()) {
+    else if (grab && moved && !anim && !isHome() && grab.axis !== 'y') {
       // let go between two sheets: on to the next if it was pulled far enough, else back
       const pulled = -(p.x - grab.start.x) / view.w;
       const steps = Math.abs(pulled) > 0.16 ? Math.sign(pulled) * Math.max(1, Math.round(Math.abs(pulled))) : 0;
@@ -228,11 +258,26 @@ export function talentMap(all, on) {
     grab = null; pinch = null;
   };
   canvas.addEventListener('pointerup', lift);
+  // the wheel climbs along a tall sport
+  canvas.addEventListener('wheel', (e) => {
+    if (isHome() || anim) return;
+    const over = sheetFor(sportNear(view.phi)).over;
+    if (over <= 0) return;
+    const climb = Math.max(0, Math.min(1, view.climb - e.deltaY / over));
+    if (climb === view.climb) return;
+    e.preventDefault();
+    view.climb = climb;
+    redraw();
+  }, { passive: false });
   canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') turn(-1);
     else if (e.key === 'ArrowRight') turn(1);
-    else if (e.key === 'Escape' && !isHome()) { if (picked) pick(null); else home(); } else return;
+    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !isHome()) {
+      const over = sheetFor(sportNear(view.phi)).over;
+      if (over <= 0) return;
+      go({ phi: view.phi, s: 1, climb: Math.max(0, Math.min(1, view.climb + (e.key === 'ArrowUp' ? 1 : -1) * (view.h * 0.4) / over)) }, TURN_MS);
+    } else if (e.key === 'Escape' && !isHome()) { if (picked) pick(null); else home(); } else return;
     e.preventDefault();
   });
   // the card and the buttons belong to themselves
@@ -268,6 +313,7 @@ export function talentMap(all, on) {
   function refresh(talents) {
     const before = stand;
     stand = talentStates(all, talents);
+    tell();
     if (before && !still()) {
       for (const [id, info] of stand.byId) {
         const had = before.byId.get(id).rang;
@@ -298,6 +344,7 @@ export function talentMap(all, on) {
     home,
     turn,
     isHome,
+    shownOf,
     // a talent by its id, in a sport if it is given
     find: (id, sportId = null) => (scene.places.get(id) || []).find((item) => !sportId || item.sport === sportId) || null,
   };

@@ -2894,6 +2894,8 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
 /* a sport lies still in its frame: up and down belongs to the page */
 .tm-stage.is-sheet { cursor: default; }
 .tm-stage.is-sheet, .tm-stage.is-sheet .tm-canvas { touch-action: pan-y; }
+/* a sport taller than the frame: up and down climbs along it */
+.tm-stage.is-sheet.is-tall, .tm-stage.is-sheet.is-tall .tm-canvas { touch-action: none; }
 .tm-back { position: absolute; z-index: 1; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-color: rgba(246, 161, 82, 0.55); background: rgba(16, 29, 33, 0.92); color: var(--ivory-bright); }
 .tm-back .icon { width: 15px; height: 15px; transform: rotate(180deg); }
 .tm-turn { position: absolute; z-index: 1; right: 8px; top: 8px; display: flex; gap: 6px; }

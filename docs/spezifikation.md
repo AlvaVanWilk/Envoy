@@ -287,7 +287,7 @@ Ausgangsdokument beschrieben und wird in Phase 2 umgesetzt.
 | Beweglichkeit | verzweigt nach Körperregion | Spezialisierungsäste: Yoga, Animal-like, Mobility |
 | Gelassenheit | schmal und tief | Meditation wird länger und tiefer, nicht breiter |
 
-### Bäume der Sportarten (Entwurf, nur in der Testfassung; in dieser Form seit 5.26)
+### Bäume der Sportarten (Entwurf, nur in der Testfassung; Etappen seit 5.26, Stufen seit 5.27)
 
 Als Inhalt für den Talentbaum gibt es einen Entwurf nach Sportarten, beschrieben in
 `docs/talentbaum.md`, zum Durchlesen in `docs/talentbaum-liste.md`. Zu sehen ist er **nur
@@ -296,30 +296,37 @@ in der Testfassung** (Seite „Talentbaum“). Die echte Fassung zeigt weiter da
 Der Satz, an dem er hängt (so gesagt am 30.11.2026): Der Envoy hat nichts geschafft, was
 der Spieler nicht wirklich geschafft hat.
 
-- **Zwölf Sportarten** (von der Nutzerin gewählt, Zahlen auf eine Frau zugeschnitten): Yoga,
+- **Dreizehn Äste** (von der Nutzerin gewählt, Zahlen auf eine Frau zugeschnitten): Yoga,
   Calisthenics, Bouldern, Gerätetraining, Kettlebell, Joggen, Wandern, E-Bike, Schwimmen,
-  Tennis, Rope Skipping, Skateboard. Jede ist ein kleiner Baum von 15 bis 23 Talenten, der
-  ganz ins Fenster passt.
-- **Ein Talent hat einen bis fünf Ränge**, jeder mit einer Bedingung in Zahlen (Sätze,
-  Wiederholungen, Haltezeit, Dauer, Strecke, Zeit, Höhenmeter, Gewicht, Treffer von
-  Versuchen, ein Schwierigkeitsgrad). Der letzte Rang ist das Talent gemeistert.
-- **Einen Rang nimmt man selbst** („Geschafft“ gedrückt halten), wenn die Bedingung
-  wirklich geschafft ist; er lässt sich zurücknehmen. Die App misst nichts.
-- **Offen** ist ein Talent, sobald alles, worauf es aufbaut, den verlangten Rang hat.
+  Tennis, Rope Skipping, Skateboard, Meditation.
+- **Drei Stufen je Ast** (so gewünscht: drei Ringe um die Krone): Grundstufe, Aufbaustufe,
+  Leistungsstufe. Am Ende der ersten beiden steht eine **Prüfung**, auf der alles darunter
+  zusammenläuft und die alles darunter braucht (so gewünscht). Geschafft öffnet sie die
+  nächste Stufe; bis dahin ist die verborgen und deutet sich nur an, wenn man der Prüfung
+  näher kommt (so gewünscht).
+- **Ein Talent hat eine bis fünf Etappen**, jede mit einem Ziel in Zahlen. Die letzte ist das
+  Talent gemeistert. Jede Etappe lässt sich gezielt angehen.
+- **Eine Etappe nimmt man selbst** („Geschafft“ gedrückt halten), wenn sie wirklich geschafft
+  ist; sie lässt sich zurücknehmen. Die App misst nichts.
 - **Geteilte Talente** sind in jeder ihrer Sportarten dasselbe Talent.
-- **Zwei Ansichten:** die Krone (alle Sportarten um den Stamm, das Tageswerk) und eine
-  Sportart; die Krone rollt sich in die Sportart ab. Erreichtes ist golden.
+- **Zwei Ansichten:** die Krone (alle Äste um den Stamm, das Tageswerk, in drei Ringen) und
+  ein Ast, Stufe über Stufe; was höher ist als das Fenster, lässt sich hochschieben.
 - Ein Talent bewirkt im Spiel noch nichts. Das Tageswerk bleibt, wie es ist.
 
-Das meiste davon ist ein Vorschlag von Claude und kein Beschluss; was von wem stammt, steht
-in `docs/talentbaum.md`. Der Aufbau oben (Stufen in einem Knoten, weiter ab 3/5, Meisterung)
+Besprochen und noch nicht gebaut: kluge Knoten (nur die nächste Etappe, Timer, Eintragen,
+Rückmeldung, Ruhe nach Art der Belastung), kalt und aufwärmen nach einer Pause (Geschafftes
+wird nie gelöscht, Gemeistertes fällt nie zurück, eine Prüfung hält ihre Stufe warm), Titel
+und je Ast ein Kleidungsstück an den Prüfungen, das beim nächsten Übergang besser wird.
+
+Was davon von der Nutzerin stammt und was ein Vorschlag von Claude ist, steht in
+`docs/talentbaum.md`. Der Aufbau oben (Stufen in einem Knoten, weiter ab 3/5, Meisterung)
 findet sich darin wieder; das Ersetzen der Tagesaufgabe ist nicht gebaut.
 
-Ereignis `talent`: `{ talent, was: 'rang', rang }` und `{ talent, was: 'ziel', an }`.
+Ereignis `talent`: `{ talent, was: 'rang', rang }` (die Etappe) und `{ talent, was: 'ziel', an }`.
 Ereignisse früherer Entwürfe mit anderem `was` werden übergangen.
 
-Offen bleibt: was Talente im Spiel bewirken, wann der Talentbaum in die echte Fassung kommt
-und ob Kinder eigene Zahlen bekommen.
+Offen bleibt: was Talente im Spiel sonst bewirken, wann der Talentbaum in die echte Fassung
+kommt und ob Kinder eigene Zahlen bekommen.
 
 ## Ausrüstung
 

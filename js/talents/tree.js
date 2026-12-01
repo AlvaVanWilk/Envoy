@@ -1,20 +1,32 @@
 // Talentbaum: turns the written list of a sport into its tree.
 //
-// A sport (sportarten/*.js) is a list of talents. A talent stands on a place
-// of a small grid, COLS wide and at most ROWS high, the first row at the
-// foot. It has ranks: steps that can be measured, each with its condition
-// (see bedingung.js). The last rank is the talent mastered.
+// A sport (sportarten/*.js) grows through three Stufen, like the rings of the
+// crown: Grundstufe, Aufbaustufe, Leistungsstufe. Every Stufe is a small grid,
+// COLS wide, the first row at the foot. The first two end in a Prüfung: one
+// talent above all the others of the Stufe, on which they all come together.
+// Once it is mastered the next Stufe opens; until then it is hidden.
+//
+// A talent has ranks („Etappen“): steps that can be measured, each with its
+// condition (see bedingung.js). The last one is the talent mastered.
 //
 //   { id, name, zeichen, wert, platz: [x, y], nach: ['other', 'other@2'],
 //     text, gross | meister, raenge: [[name, condition, extra], ...] }
 //
-// `nach` names what the talent builds on, with the rank that is needed if not
-// the whole of it ('klimmzug@2'). It always stands in a row below.
+// `platz` is the place inside its Stufe. `nach` names what the talent builds
+// on, in the same Stufe, with the rank that is needed if not the whole of it
+// ('klimmzug@2'); it always stands in a row below. A talent of a higher Stufe
+// that builds on nothing grows out of the Prüfung below it.
 // A talent several sports share is written once (gemeinsam.js) and placed by
 // each sport with { teil: id, platz, nach }.
+//
+//   { id, name, lehre, werte, stufen: [
+//       { talente: [...], pruefung: { id, name, zeichen, wert, text, raenge } },
+//       { talente: [...], pruefung: { ... } },
+//       { talente: [...] } ] }
 
 export const COLS = 5;
-export const ROWS = 6;
+export const TIER_ROWS = 4;      // rows a Stufe may have, its Prüfung included
+export const STUFEN = ['Grundstufe', 'Aufbaustufe', 'Leistungsstufe'];
 export const STAT_IDS = ['kraft', 'ausdauer', 'beweglichkeit', 'gelassenheit'];
 
 // A soft hyphen in a name (of a talent or of a sport) says where a long word may be broken.
@@ -64,32 +76,57 @@ export function nameLines(name, most = 13) {
 }
 
 // sport: one of sportarten/*.js. shared: the talents of gemeinsam.js by id.
-// → { sport, nodes, byId, edges, rows }
-//   node: { id, name, zeichen, wert, art, text, raenge, x, y, shared, needs, next }
-//   needs: [{ id, rang, node }]   edges: [{ from, to, rang }]
+// → { sport, nodes, byId, edges, rows, tiers }
+//   node: { id, name, zeichen, wert, art, text, raenge, x, y, stufe, ly, shared, needs, next }
+//     y: the row in the whole tree, ly: the row in its Stufe, stufe: 0, 1 or 2
+//     art: talent, gross, meister or pruefung
+//   needs: [{ id, rang, node, drawn }]   edges: [{ from, to, rang }]
+//   tiers: [{ offset, rows, exam }]      (rows with the Prüfung)
 export function buildTree(sport, shared = {}) {
   const fail = (text) => { throw new Error(`${sport.id}: ${text}`); };
-  const nodes = sport.talente.map((entry) => {
+  const make = (entry, stufe, place) => {
     const base = entry.teil ? shared[entry.teil] : entry;
     if (!base) fail(`„${entry.teil}“ steht nicht bei den gemeinsamen Talenten`);
-    const [x, y] = entry.platz || [];
+    const [x, ly] = place;
     return {
       id: entry.teil || entry.id,
       name: base.name,
       zeichen: base.zeichen,
       wert: base.wert,
-      art: base.meister ? 'meister' : base.gross ? 'gross' : 'talent',
+      art: entry.pruefung ? 'pruefung' : base.meister ? 'meister' : base.gross ? 'gross' : 'talent',
       text: base.text || '',
       raenge: (base.raenge || []).map(([name, bedingung, zusatz = '']) => ({ name, bedingung, zusatz })),
       x,
-      y,
+      y: 0,
+      ly,
+      stufe,
       shared: Boolean(entry.teil),
       needs: (entry.nach || []).map((ref) => {
         const [id, rank] = ref.split('@');
-        return { id, rang: rank ? Number(rank) : 0 };
+        return { id, rang: rank ? Number(rank) : 0, drawn: true };
       }),
       next: [],
     };
+  };
+  const nodes = [];
+  const tiers = [];
+  let offset = 0;
+  (sport.stufen || []).forEach((stufe, index) => {
+    const own = (stufe.talente || []).map((entry) => make(entry, index, entry.platz || []));
+    const rows = Math.max(0, ...own.map((node) => node.ly + 1));
+    const exam = stufe.pruefung ? make({ ...stufe.pruefung, pruefung: true }, index, stufe.pruefung.platz || [2, rows]) : null;
+    if (exam) {
+      // everything of the Stufe comes together in its Prüfung; a line comes from what nothing else builds on
+      const inner = new Set(own.flatMap((node) => node.needs.map((need) => need.id)));
+      exam.needs = own.map((node) => ({ id: node.id, rang: 0, drawn: !inner.has(node.id) }));
+    }
+    const before = tiers[index - 1]?.exam;
+    for (const node of own) if (before && node.needs.length === 0) node.needs.push({ id: before.id, rang: 0, drawn: true });
+    const all = exam ? [...own, exam] : own;
+    for (const node of all) node.y = offset + node.ly;
+    tiers.push({ offset, rows: rows + (exam ? 1 : 0), exam });
+    offset += rows + (exam ? 1 : 0);
+    nodes.push(...all);
   });
   const byId = new Map();
   for (const node of nodes) {
@@ -105,8 +142,8 @@ export function buildTree(sport, shared = {}) {
       if (!need.rang) need.rang = before.raenge.length;
       need.node = before;
       before.next.push(node);
-      edges.push({ from: before, to: node, rang: need.rang });
+      if (need.drawn) edges.push({ from: before, to: node, rang: need.rang });
     }
   }
-  return { sport, nodes, byId, edges, rows: Math.max(...nodes.map((node) => node.y)) + 1 };
+  return { sport, nodes, byId, edges, rows: offset, tiers };
 }

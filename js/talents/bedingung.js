@@ -14,7 +14,8 @@
 //   { treffer: 7, von: 10 }           7 von 10
 //   { grad: '6A', anzahl: 3 }         3 × 6A
 //   { lk: 20 }                        LK 20
-//   { tage: 3, km: 18 }               3 Tage, 18 km
+//   { tage: 3, km: 18 }               3 Tage, je 18 km
+//   { tage: 10, min: 20 }             10 Tage, je 20 min
 //   { zeit: 20 }                      0:20 (a time alone: a run against the clock)
 //
 // A few words can follow („je Seite“, „ohne Absetzen“; with a comma in front
@@ -48,7 +49,7 @@ export function conditionText(g, zusatz = '') {
     main = g.anzahl > 1 ? `${g.anzahl} × ${grad}` : grad;
   }
   else if (g.lk !== undefined) main = `LK ${zahl(g.lk)}`;
-  else if (g.tage !== undefined) main = `${g.tage} Tage${g.km !== undefined ? `, je ${zahl(g.km)} km` : ''}`;
+  else if (g.tage !== undefined) main = `${g.tage} Tage${g.km !== undefined ? `, je ${zahl(g.km)} km` : g.min !== undefined ? `, je ${zahl(g.min)} min` : ''}`;
   else if (g.saetze !== undefined) {
     const each = g.wdh !== undefined ? `${g.wdh}` : g.sek !== undefined ? `${g.sek} s` : g.min !== undefined ? `${zahl(g.min)} min` : g.m !== undefined ? `${g.m} m` : '';
     main = `${g.saetze} × ${each}`;

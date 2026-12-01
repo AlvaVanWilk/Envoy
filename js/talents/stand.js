@@ -8,9 +8,13 @@
 // A talent is open once everything it builds on has the rank that is asked
 // for. A talent several sports share is the same talent everywhere: it opens
 // as soon as one of its sports reaches it, and its ranks count in all of them.
+//
+// A sport shows its Stufen up to the first Prüfung that is not mastered; what
+// lies above is hidden. `near` says how far the highest shown Stufe is (the
+// share of its talents mastered), so the drawing can hint at what follows.
 
 // all: from talentTrees(). talents: world.talente.
-// → { byId: Map id → { state, rang, max, kann, ziel, tage }, missing(id, sportId) }
+// → { byId: Map id → { state, rang, max, kann, ziel, tage }, shown: Map sportId → { tiers, near }, missing(id, sportId) }
 //   kann: the next rank can be taken now
 export function talentStates(all, talents) {
   const rankOf = (id) => Math.min(talents[id]?.rang || 0, all.places.get(id)[0].node.raenge.length);
@@ -29,8 +33,17 @@ export function talentStates(all, talents) {
       tage: talents[id]?.tage || {},
     });
   }
+  const shown = new Map();
+  for (const tree of all.trees) {
+    let tiers = 1;
+    while (tiers < tree.tiers.length && rankOf(tree.tiers[tiers - 1].exam.id) >= tree.tiers[tiers - 1].exam.raenge.length) tiers += 1;
+    const top = tree.nodes.filter((node) => node.stufe === tiers - 1 && node.art !== 'pruefung');
+    const near = top.length ? top.filter((node) => rankOf(node.id) >= node.raenge.length).length / top.length : 0;
+    shown.set(tree.sport.id, { tiers, near: tree.tiers[tiers - 1].exam ? near : 0 });
+  }
   return {
     byId,
+    shown,
     // What a talent still waits for in a sport: [{ node, rang }]
     missing(id, sportId) {
       const places = all.places.get(id);
