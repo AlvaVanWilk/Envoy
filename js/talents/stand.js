@@ -13,9 +13,11 @@
 // lies above is hidden. `near` says how far the highest shown Stufe is (the
 // share of its talents mastered), so the drawing can hint at what follows.
 //
-// After a try a talent rests for a day or two (see training.js).
+// After a try a talent rests for a day or two; one that is begun and left
+// alone for weeks grows cold and is warmed up with its last Etappe (see training.js).
 
-import { readyOn } from './training.js';
+import { readyOn, coldAfter } from './training.js';
+import { daysBetween } from '../days.js';
 
 // The day a talent can be tried again, if its last try was too recent; else null.
 function restingUntil(node, rang, tries, today) {
@@ -27,9 +29,19 @@ function restingUntil(node, rang, tries, today) {
   return ready > today ? ready : null;
 }
 
+// Begun, not mastered, and nothing done at it for longer than it keeps.
+function isCold(node, rang, max, entry, today) {
+  if (!today || rang === 0 || rang >= max || !entry) return false;
+  const days = [...Object.values(entry.tage || {}), ...(entry.versuche || []).map((t) => t.d)].filter(Boolean).sort();
+  const last = days[days.length - 1];
+  return Boolean(last) && daysBetween(last, today) > coldAfter(node);
+}
+
 // all: from talentTrees(). talents: world.talente. today: the day it is.
-// → { byId: Map id → { state, rang, max, kann, ziel, tage, versuche, ruhtBis }, shown: Map sportId → { tiers, near }, missing(id, sportId) }
+// → { byId: Map id → { state, rang, max, kann, ziel, tage, versuche, ruhtBis, kalt, bestes }, shown: Map sportId → { tiers, near }, missing(id, sportId) }
 //   kann: the next Etappe can be worked at; ruhtBis: the day it can be tried again, if it rests now
+//   kalt: begun, not mastered, and left alone too long: its last Etappe is asked for once more
+//   bestes: the most Etappen it ever had
 export function talentStates(all, talents, today = null) {
   const rankOf = (id) => Math.min(talents[id]?.rang || 0, all.places.get(id)[0].node.raenge.length);
   const unmet = (node) => node.needs.filter((need) => rankOf(need.id) < need.rang);
@@ -47,6 +59,8 @@ export function talentStates(all, talents, today = null) {
       tage: talents[id]?.tage || {},
       versuche: talents[id]?.versuche || [],
       ruhtBis: restingUntil(places[0].node, rang, talents[id]?.versuche || [], today),
+      kalt: isCold(places[0].node, rang, max, talents[id], today),
+      bestes: Math.max(talents[id]?.bestes || 0, rang),
     });
   }
   const shown = new Map();

@@ -6,13 +6,15 @@
 //                     reaches the goal, the Etappe is taken
 //   what is said      after a try: reached, nearly, more than last time
 //   resting           after a try the talent rests a day or two (training.js)
+//   warming up        a talent left alone for weeks asks for its last Etappe
+//                     once more; falling short sets it to what was really done
 
 import { h, icon } from './dom.js';
 import { UI_ICONS } from './icons.js';
 import { openTimer } from './timer.js';
 import { plainName } from '../talents/tree.js';
 import { conditionText, zeitText } from '../talents/bedingung.js';
-import { entryFields, share, countsDays, daysCounted, feedback, timerPlan } from '../talents/training.js';
+import { entryFields, share, countsDays, daysCounted, feedback, timerPlan, standsAt, dayPart } from '../talents/training.js';
 import { addDays, formatDayLong } from '../days.js';
 
 // What is open on a card while one types (talent id), and what was said after the last try.
@@ -69,8 +71,9 @@ function form(goal, start, onSave, onCancel) {
 export function workPanel(item, info, game, redraw) {
   const { node } = item;
   const max = node.raenge.length;
-  const etappe = info.rang + 1;
-  const next = node.raenge[info.rang];
+  const warm = info.kalt;
+  const etappe = warm ? info.rang : info.rang + 1;
+  const next = node.raenge[etappe - 1];
   const goal = next.bedingung;
   const today = game.state.today;
   const tries = info.versuche.filter((t) => t.etappe === etappe);
@@ -80,7 +83,15 @@ export function workPanel(item, info, game, redraw) {
   const fresh = note && Date.now() - note.at < SAID_MS ? note : null;
 
   // (a goal that counts days is reached day by day: each day is measured without the number of days)
-  const dayGoal = countsDays(goal) ? (({ tage, ...day }) => day)(goal) : goal;
+  const dayGoal = dayPart(goal);
+  const saveWarm = (wert) => {
+    const ok = share(dayGoal, wert) >= 1;
+    const auf = ok ? info.rang : standsAt(node, wert, info.rang);
+    said.set(item.id, { text: feedback({ warm: { ok, rang: auf } }), good: ok, at: Date.now() });
+    entering = null;
+    prefill = null;
+    game.talent(item.id, 'versuch', { etappe, wert, ok, warm: true, ...(ok ? {} : { auf }) });
+  };
   const save = (wert) => {
     const part = share(dayGoal, wert);
     const days = countsDays(goal) ? daysCounted(goal, [...tries.filter((t) => t.d !== today), { d: today, wert }]) : null;
@@ -106,7 +117,7 @@ export function workPanel(item, info, game, redraw) {
 
   let body;
   if (entering === item.id) {
-    body = form(dayGoal, prefill || last?.wert, save, () => { entering = null; prefill = null; redraw(); });
+    body = form(dayGoal, prefill || last?.wert, warm ? saveWarm : save, () => { entering = null; prefill = null; redraw(); });
   } else if (info.ruhtBis) {
     body = h('p', { class: 'tm-rest' }, icon(UI_ICONS.pause), `Ruht bis ${weekday(info.ruhtBis, today)}.`);
   } else {
@@ -115,10 +126,12 @@ export function workPanel(item, info, game, redraw) {
       h('button', { class: plan ? 'btn' : 'btn primary', type: 'button', onclick: () => { entering = item.id; redraw(); } }, icon(UI_ICONS.note), 'Eintragen'));
   }
 
-  return h('div', { class: 'tm-step' },
-    h('p', { class: 'label' }, max === 1 ? 'Zu schaffen' : `Etappe ${etappe}`, next.name ? ` · ${next.name}` : ''),
-    h('p', { class: 'tm-step-what' }, conditionText(goal, next.zusatz)),
-    counted !== null ? h('p', { class: 'tm-count' }, `${counted} von ${goal.tage} Tagen`) : null,
+  return h('div', { class: `tm-step${warm ? ' is-cold' : ''}` },
+    h('p', { class: 'label' }, warm ? 'Aufwärmen · ' : '', max === 1 ? 'Zu schaffen' : `Etappe ${etappe}`, next.name ? ` · ${next.name}` : '',
+      !warm && etappe <= info.bestes ? ' · schon einmal geschafft' : ''),
+    warm ? h('p', { class: 'tm-how' }, 'Lange nicht geübt. Diese Etappe noch einmal, dann geht es weiter.') : null,
+    h('p', { class: 'tm-step-what' }, conditionText(warm ? dayGoal : goal, next.zusatz)),
+    counted !== null && !warm ? h('p', { class: 'tm-count' }, `${counted} von ${goal.tage} Tagen`) : null,
     last && !fresh ? h('p', { class: 'tm-last' }, 'Zuletzt: ', conditionText(countsDays(goal) ? last.wert : { ...last.wert, ...(goal.von ? { von: goal.von } : {}) })) : null,
     fresh ? h('p', { class: `tm-said${fresh.good ? ' is-good' : ''}` }, fresh.text) : null,
     body);

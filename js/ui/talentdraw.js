@@ -38,6 +38,7 @@ const RAD = Math.PI / 180;
 const BIG = { talent: 1, gross: 1.16, meister: 1.3, pruefung: 1.36 };
 const COLOURS = { kraft: '#f08a3e', ausdauer: '#a8c48a', beweglichkeit: '#74b5c4', gelassenheit: '#aaa4e2' };
 const GOLD = '#f2c14e';
+const FROST = '#9fc3cc';      // the Etappen of a talent grown cold
 const GOLD_BRIGHT = '#fff0b8';
 const COPPER = '#e8791f';
 const COPPER_BRIGHT = '#f6a152';
@@ -224,7 +225,7 @@ function flow(ctx, time, width) {
 // as many parts as it has ranks, the ones taken in gold.
 function medal(ctx, item, x, y, R, look) {
   const { node } = item;
-  const { rank, state, kann, time, images } = look;
+  const { rank, state, kann, kalt, time, images } = look;
   const max = node.raenge.length;
   const done = rank >= max;
   const closed = state === 'zu' && rank === 0;
@@ -239,7 +240,7 @@ function medal(ctx, item, x, y, R, look) {
   for (let i = 0; i < max; i += 1) {
     ctx.beginPath();
     ctx.arc(x, y, ringR, -Math.PI / 2 + i * part + gap / 2, -Math.PI / 2 + (i + 1) * part - gap / 2);
-    if (i < rank) ctx.strokeStyle = GOLD;
+    if (i < rank) ctx.strokeStyle = kalt ? FROST : GOLD;
     else if (i === rank && kann) ctx.strokeStyle = `rgba(243,233,216,${0.5 + 0.4 * Math.sin(time / 380)})`;
     else ctx.strokeStyle = closed ? '#22343a' : '#5d3d22';
     ctx.stroke();
@@ -460,7 +461,7 @@ export function drawFrame(draw) {
       ctx.globalAlpha = fade;
       let reach = R;
       if (R >= 7.5) {
-        reach = medal(ctx, item, x, y, R, { rank, state: info.state, kann: info.kann, time, images });
+        reach = medal(ctx, item, x, y, R, { rank, state: info.state, kann: info.kann, kalt: info.kalt, time, images });
         if (info.kann) animated = true;
       } else {
         // from afar: a dot in the colour of its value, golden once mastered

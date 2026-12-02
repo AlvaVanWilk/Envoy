@@ -33,6 +33,15 @@ Ein Skillbaum wie in einem Rollenspiel, nur dass seine Fähigkeiten echte sind.
   Gelassenheit einen, eine Prüfung drei). Solange steht auf der Karte „Ruht bis Freitag“;
   andere Talente sind frei. Einige Ziele zählen Tage („10 Tage, je 20 min“): Jeder Tag, der
   reicht, zählt, bei Kilometern Tag für Tag, bei Minuten darf zwischen zweien einer fehlen.
+- **Kalt und Aufwärmen:** Ein begonnenes Talent, an dem lange nichts getan wurde, wird kalt,
+  so wie der Körper vergisst, was nicht gefragt ist: Ausdauer nach drei Wochen, Beweglichkeit
+  nach vier, Kraft und Gelassenheit nach sechs. Seine Etappen leuchten dann blassblau statt
+  golden, und die Karte will die letzte Etappe noch einmal sehen („Aufwärmen“). Wer sie
+  schafft, macht weiter; wer weniger schafft, steht bei der Etappe, die das Eingetragene noch
+  erreicht. Der Tag, an dem eine Etappe zuerst geschafft wurde, bleibt, und eine Etappe, die
+  schon einmal geschafft war, heißt so. Gemeistertes wird nie kalt; da eine Prüfung alles
+  ihrer Stufe gemeistert braucht, bleibt eine bestandene Stufe ganz. Auch ein Versuch, der
+  nicht reicht, ist Training und hält warm. Eine Frist zeigt die App nicht an.
 - **Geteilte Talente** stehen in mehreren Sportarten (die Kniebeuge, das Seilspringen). Es
   ist überall dasselbe Talent: offen, sobald eine Sportart es erreicht, und seine Etappen
   gelten in allen.
@@ -111,7 +120,8 @@ mit Gold nachgefahren wird, die drei Ringe mit einem Knoten am Übergang, auf de
 darunter zusammenläuft und der den Ast weiter entfaltet, dass dafür alles darunter nötig ist,
 dass der nächste Ring verborgen bleibt und sich höchstens andeutet, Namen für die Ringe, die
 zur Wirklichkeit passen, dass es je Ast ein Kleidungsstück gibt, das beim nächsten Übergang
-besser wird, und der Satz, an dem alles hängt: Der Envoy hat nichts geschafft, was der
+besser wird, die Idee, dass Liegengelassenes verloren geht, Geschafftes aber sicher ist und
+sich auffrischen lässt, und der Satz, an dem alles hängt: Der Envoy hat nichts geschafft, was der
 Spieler nicht wirklich geschafft hat.
 
 Alles andere habe ich (Claude) entschieden, und es lässt sich ändern, ohne dass etwas
@@ -119,8 +129,9 @@ daran hängt:
 
 - die Namen Grundstufe, Aufbaustufe, Leistungsstufe und Prüfung
 - dass sich der nächste Ring zeigt, sobald die Hälfte der Stufe gemeistert ist
-- Etappen statt eingetragener Trainingseinheiten, kein Verblassen (für später besprochen:
-  ein Talent wird nach einer Pause kalt und will seine letzte Etappe noch einmal sehen)
+- Etappen statt eingetragener Trainingseinheiten
+- wann ein Talent kalt wird (drei, vier, sechs Wochen), dass ein Versuch warm hält und dass
+  man beim Aufwärmen bei der Etappe landet, die das Eingetragene noch erreicht
 - dass eine Etappe genommen ist, sobald das Eingetragene ihr Ziel erreicht, und „fast“
   ab 85 Prozent
 - die Ruhetage und wie die Tage gezählt werden
@@ -130,10 +141,7 @@ daran hängt:
 
 Besprochen und noch nicht gebaut:
 
-1. **Kalt und Aufwärmen:** Nach einer Pause wird ein Talent kalt; aufgewärmt wird mit seiner
-   letzten Etappe. Geschafft bleibt geschafft, wer weniger schafft, steht dort, wo sie wirklich
-   steht. Gemeistertes fällt nie zurück, eine Prüfung hält ihre Stufe warm.
-2. **Titel und Kleidung** an den Prüfungen: je Ast ein Stück, das beim nächsten Übergang
+1. **Titel und Kleidung** an den Prüfungen: je Ast ein Stück, das beim nächsten Übergang
    besser wird (Zeichnungen der Nutzerin).
 
 ## Offen
@@ -181,12 +189,12 @@ Schild läuft, die Namen passen und jede Grundstufe ganz ins Fenster passt.
 | `js/talents/tree.js` | macht aus der Liste einen Baum |
 | `js/talents/bedingung.js` | die Bedingung eines Rangs als Text |
 | `js/talents/progress.js` | was erreicht ist, aus den Ereignissen (auch in der echten Fassung geladen, damit beide denselben Spielstand lesen) |
-| `js/talents/training.js` | Eintragen, Vergleich mit dem Ziel, Tage zählen, Ruhetage, Timer |
+| `js/talents/training.js` | Eintragen, Vergleich mit dem Ziel, Tage zählen, Ruhetage, kalt, Timer |
 | `js/talents/stand.js` | was jedes Talent gerade ist (zu, offen, begonnen, gemeistert) und wie viele Stufen einer Sportart offen sind |
 | `js/ui/talents.js` | die Seite (echte Fassung: nur das Schloss) |
 | `js/ui/talentmap.js` | die Karte: drehen, abrollen, blättern, am Baum entlang, antippen |
 | `js/ui/talentdraw.js` | zeichnet Krone und Baum |
-| `js/ui/talentwork.js` | die nächste Etappe auf der Karte: Starten, Eintragen, Rückmeldung, Ruhe |
+| `js/ui/talentwork.js` | die nächste Etappe auf der Karte: Starten, Eintragen, Rückmeldung, Ruhe, Aufwärmen |
 | `js/ui/talentcard.js` | die Karte eines Talents, einer Sportart, der Krone |
 | `js/ui/talentglyphs.js` | die Zeichen der Talente |
 | `js/ui/sporticons.js` | die Zeichen der Sportarten |

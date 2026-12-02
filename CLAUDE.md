@@ -194,11 +194,12 @@ Talentbaum bei allen vier Stats auf 10 (Inhalt folgt).
   öffnet sich die nächste Stufe, bis dahin bleibt sie verborgen (so gewünscht, 5.27). Ein
   Talent hat Etappen mit Zielen in Zahlen; es zeigt nur die nächste, mit „Starten“ (Timer)
   und „Eintragen“, sagt nach einem Versuch, wie nah er war, und ruht danach nach Art der
-  Belastung (so gewünscht, 5.28; `js/talents/training.js`, `js/ui/talentwork.js`). Der Entwurf ist kein Beschluss: Aufbau, Regeln und Inhalte sind
+  Belastung (so gewünscht, 5.28; `js/talents/training.js`, `js/ui/talentwork.js`); ein
+  begonnenes Talent, lange liegen gelassen, wird kalt und will seine letzte Etappe noch einmal
+  sehen, Gemeistertes nie (5.29). Der Entwurf ist kein Beschluss: Aufbau, Regeln und Inhalte sind
   sonst Claudes Vorschlag und dürfen sich frei ändern. Fest ist daran der Satz aus Punkt 2
   (der Envoy hat nichts geschafft, was der Spieler nicht wirklich geschafft hat) und dass er
-  zum Stil von Envoy passt. Besprochen und noch nicht gebaut: kalt und
-  aufwärmen, Titel und je Ast ein Kleidungsstück an den Prüfungen. Talente bewirken im Spiel
+  zum Stil von Envoy passt. Besprochen und noch nicht gebaut: Titel und je Ast ein Kleidungsstück an den Prüfungen. Talente bewirken im Spiel
   noch nichts; der Weg in die echte Fassung ist offen. Beschreibung in `docs/talentbaum.md`
   (dort auch, was von der Nutzerin stammt und was nicht), alle Talente in
   `docs/talentbaum-liste.md` (erzeugt mit `node tools/talentliste.mjs`)

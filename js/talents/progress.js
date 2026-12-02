@@ -5,19 +5,23 @@
 // enters what one did (a `versuch`); when it reaches the goal of the next
 // Etappe, that one is taken. The app measures nothing, it asks and believes.
 // An Etappe can be given back, and a talent can be marked as a goal.
+// A talent left alone grows cold (see training.js): a warm-up try at its last
+// Etappe that falls short sets it to what was really done (`auf`). The days
+// an Etappe was first taken stay, and so does the best it ever had.
 //
-// One event of the type `talent`: { talent, was, rang?, an?, etappe?, wert?, ok? }
+// One event of the type `talent`: { talent, was, rang?, an?, etappe?, wert?, ok?, warm?, auf? }
 //   rang     the Etappe the talent has from now on (0: none)
 //   ziel     marked as a goal (`an`: false takes the mark away)
 //   versuch  a try at Etappe `etappe`: what was done (`wert`, in the numbers
-//            of its goal), and whether it reached it (`ok`)
-// → talents: { [id]: { rang, ziel, tage: { [Etappe]: the day it was taken },
+//            of its goal), and whether it reached it (`ok`); `warm`: a
+//            warm-up, `auf`: the Etappe it stands at after one that fell short
+// → talents: { [id]: { rang, bestes, ziel, tage: { [Etappe]: the day it was first taken },
 //              versuche: [{ d, etappe, wert, ok }] (the last ones) } }
 
 export const emptyTalents = () => ({});
 
 const KEEP = 40;      // tries kept per talent
-const entryOf = (talents, id) => talents[id] || (talents[id] = { rang: 0, ziel: false, tage: {}, versuche: [] });
+const entryOf = (talents, id) => talents[id] || (talents[id] = { rang: 0, bestes: 0, ziel: false, tage: {}, versuche: [] });
 
 export function applyTalentEvent(talents, e) {
   if (typeof e.talent !== 'string' || !e.talent) return;
@@ -29,6 +33,7 @@ export function applyTalentEvent(talents, e) {
     for (const key of Object.keys(entry.tage)) if (Number(key) > rank) delete entry.tage[key];
     for (let r = entry.rang + 1; r <= rank; r += 1) entry.tage[r] = e.d;
     entry.rang = rank;
+    entry.bestes = rank;
   } else if (e.was === 'ziel') {
     entryOf(talents, e.talent).ziel = e.an !== false;
   } else if (e.was === 'versuch') {
@@ -38,8 +43,12 @@ export function applyTalentEvent(talents, e) {
     entry.versuche.push({ d: e.d, etappe, wert: e.wert, ok: Boolean(e.ok) });
     if (entry.versuche.length > KEEP) entry.versuche.shift();
     if (e.ok && etappe > entry.rang) {
-      for (let r = entry.rang + 1; r <= etappe; r += 1) entry.tage[r] = e.d;
+      for (let r = entry.rang + 1; r <= etappe; r += 1) if (!entry.tage[r]) entry.tage[r] = e.d;
       entry.rang = etappe;
+      entry.bestes = Math.max(entry.bestes, etappe);
+    } else if (e.warm && !e.ok) {
+      const at = Math.floor(Number(e.auf));
+      if (Number.isFinite(at) && at >= 0 && at < entry.rang) entry.rang = at;
     }
   }
   // (events of earlier drafts of the Talentbaum, with another `was`, are passed over)

@@ -11,7 +11,7 @@ import { COLS, TIER_ROWS, STUFEN, STAT_IDS, nameLines, plainName, buildTree } fr
 import { conditionText, validCondition, zeitText } from '../js/talents/bedingung.js';
 import { applyTalentEvent, emptyTalents } from '../js/talents/progress.js';
 import { talentStates } from '../js/talents/stand.js';
-import { entryFields, share, countsDays, daysCounted, restDays, feedback, timerPlan } from '../js/talents/training.js';
+import { entryFields, share, countsDays, daysCounted, restDays, feedback, timerPlan, coldAfter, standsAt } from '../js/talents/training.js';
 import { hasSign, talentSign } from '../js/ui/talentglyphs.js';
 import { replay } from '../js/replay.js';
 import { buildCatalog } from '../js/catalog.js';
@@ -216,13 +216,13 @@ function reached(events) {
 
 test('a rank is taken, given back, and a talent marked as a goal, by events alone', () => {
   let state = reached([rank('klimmzug', 1, '2026-06-01'), rank('klimmzug', 2, '2026-06-20')]);
-  assert.deepEqual(state.klimmzug, { rang: 2, ziel: false, tage: { 1: '2026-06-01', 2: '2026-06-20' }, versuche: [] });
+  assert.deepEqual(state.klimmzug, { rang: 2, bestes: 2, ziel: false, tage: { 1: '2026-06-01', 2: '2026-06-20' }, versuche: [] });
   // several ranks at once: each gets the day
   state = reached([rank('brett', 3, '2026-06-05')]);
   assert.deepEqual(state.brett.tage, { 1: '2026-06-05', 2: '2026-06-05', 3: '2026-06-05' });
   // a rank given back takes its day with it
   state = reached([rank('klimmzug', 2, '2026-06-01'), rank('klimmzug', 1, '2026-06-02')]);
-  assert.deepEqual(state.klimmzug, { rang: 1, ziel: false, tage: { 1: '2026-06-01' }, versuche: [] });
+  assert.deepEqual(state.klimmzug, { rang: 1, bestes: 1, ziel: false, tage: { 1: '2026-06-01' }, versuche: [] });
   // a goal, and no goal any more
   state = reached([ev({ talent: 'handstand', was: 'ziel', an: true })]);
   assert.equal(state.handstand.ziel, true);
@@ -238,7 +238,7 @@ test('the events of the talents arrive in the state of the game', () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url)));
   const catalog = buildCatalog(read('uebungen.json'), read('ausruestung.json'), read('welt.json'));
   const state = replay([rank('klimmzug', 1), ev({ talent: 'klimmzug', was: 'ziel', an: true })], catalog, DAY, Date.parse(`${DAY}T12:00:00`));
-  assert.deepEqual(state.world.talente.klimmzug, { rang: 1, ziel: true, tage: { 1: DAY }, versuche: [] });
+  assert.deepEqual(state.world.talente.klimmzug, { rang: 1, bestes: 1, ziel: true, tage: { 1: DAY }, versuche: [] });
 });
 
 test('a talent opens once what it builds on has the rank that is asked for', () => {
@@ -363,6 +363,44 @@ test('after a try a talent rests, as long as its kind of work wants', () => {
   now = talentStates(all, reached([tries('2026-06-01', 1, false)]), '2026-06-05');
   assert.equal(now.byId.get('liegestuetz').rang, 0);
   assert.equal(now.byId.get('liegestuetz').versuche.length, 1);
+});
+
+test('a talent left alone grows cold, is warmed up with its last Etappe, and never loses what was mastered', () => {
+  assert.equal(coldAfter({ wert: 'ausdauer' }), 21);
+  assert.equal(coldAfter({ wert: 'kraft' }), 42);
+  const squat = (d, etappe, wdh, ok, more = {}) => ev({ talent: 'kniebeuge', was: 'versuch', etappe, wert: { saetze: 3, wdh }, ok, ...more }, d);
+  const two = [squat('2026-01-01', 1, 10, true), squat('2026-01-05', 2, 15, true)];
+  const at = (events, day) => talentStates(all, reached(events), day).byId.get('kniebeuge');
+  // six weeks are still warm for strength, a day more is cold
+  assert.equal(at(two, '2026-02-16').kalt, false);
+  assert.equal(at(two, '2026-02-17').kalt, true);
+  // a try that falls short still counts as training: it keeps the talent warm
+  assert.equal(at([...two, squat('2026-02-10', 3, 12, false)], '2026-03-01').kalt, false);
+  // warmed up: the last Etappe once more, and it goes on
+  const warmed = at([...two, squat('2026-03-01', 2, 15, true, { warm: true })], '2026-03-03');
+  assert.equal(warmed.kalt, false);
+  assert.equal(warmed.rang, 2);
+  assert.equal(warmed.tage[2], '2026-01-05');
+  // falling short: it stands where it really stands, and keeps its best
+  assert.equal(standsAt(all.places.get('kniebeuge')[0].node, { saetze: 3, wdh: 12 }, 2), 1);
+  assert.equal(standsAt(all.places.get('kniebeuge')[0].node, { saetze: 3, wdh: 6 }, 2), 0);
+  const fell = at([...two, squat('2026-03-01', 2, 12, false, { warm: true, auf: 1 })], '2026-03-02');
+  assert.equal(fell.rang, 1);
+  assert.equal(fell.bestes, 2);
+  assert.equal(fell.kalt, false);
+  assert.equal(fell.tage[2], '2026-01-05');
+  // taken again: the day it was first taken stays
+  const again = at([...two, squat('2026-03-01', 2, 12, false, { warm: true, auf: 1 }), squat('2026-03-04', 2, 15, true)], '2026-03-05');
+  assert.equal(again.rang, 2);
+  assert.equal(again.tage[2], '2026-01-05');
+  // a warm-up can never raise a talent
+  assert.equal(at([...two, squat('2026-03-01', 2, 12, false, { warm: true, auf: 3 })], '2026-03-02').rang, 2);
+  // mastered never grows cold
+  const all3 = [...two, squat('2026-01-09', 3, 20, true)];
+  assert.equal(at(all3, '2027-01-01').state, 'gemeistert');
+  assert.equal(at(all3, '2027-01-01').kalt, false);
+  assert.match(feedback({ warm: { ok: true, rang: 2 } }), /^Wieder warm/);
+  assert.match(feedback({ warm: { ok: false, rang: 1 } }), /Etappe 1/);
 });
 
 test('a timer leads through a try where time counts', () => {

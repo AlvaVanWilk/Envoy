@@ -16,6 +16,12 @@
 //   Ausdauer, easy                   1 day
 //   Beweglichkeit, Gelassenheit      the next day already
 // A timer can lead through a try where time is what counts.
+//
+// A talent that is begun but left alone grows cold, as the body forgets what
+// it is not asked for: endurance soonest, strength later. A cold talent first
+// asks for its last Etappe once more (warming up); whoever still manages it
+// goes on, whoever manages less stands where she really stands. Nothing
+// mastered ever grows cold or falls back.
 
 import { SKALEN } from './bedingung.js';
 import { addDays, daysBetween } from '../days.js';
@@ -90,11 +96,32 @@ export function restDays(node, goal) {
   return 1;
 }
 
+// After how many days without training a talent that is begun grows cold.
+export function coldAfter(node) {
+  return { ausdauer: 21, kraft: 42, beweglichkeit: 28, gelassenheit: 42 }[node.wert] ?? 28;
+}
+
+// Where a warm-up that fell short leaves a talent that stood at Etappe `rang`:
+// the highest Etappe below it the try still reaches. (An Etappe asked for in
+// other numbers than were entered cannot be compared; it is believed.)
+export function standsAt(node, wert, rang) {
+  for (let etappe = rang - 1; etappe >= 1; etappe -= 1) {
+    const goal = dayPart(node.raenge[etappe - 1].bedingung);
+    if (!entryFields(goal).every(({ key }) => wert[key] !== undefined)) return etappe;
+    if (share(goal, wert) >= 1) return etappe;
+  }
+  return 0;
+}
+
+// A goal that counts days, measured for one day (without the number of days).
+export const dayPart = (goal) => (countsDays(goal) ? (({ tage, ...day }) => day)(goal) : goal);
+
 // The day from which the talent can be tried again, after the try on `day`.
 export const readyOn = (node, goal, day) => addDays(day, restDays(node, goal));
 
 // What is said after a try. before: the share of the last try of the same Etappe, or null
-export function feedback({ reached, mastered, part, before, counted = null }) {
+export function feedback({ reached, mastered, part, before, counted = null, warm = null }) {
+  if (warm) return warm.ok ? 'Wieder warm. Weiter mit der nächsten Etappe.' : warm.rang > 0 ? `Du stehst jetzt bei Etappe ${warm.rang}. Von hier geht es wieder hinauf.` : 'Du beginnst wieder bei der ersten Etappe. Es geht schneller als beim ersten Mal.';
   if (mastered) return 'Gemeistert.';
   if (reached) return 'Geschafft. Die nächste Etappe ist offen.';
   if (counted) return `Tag ${counted.days} von ${counted.of}.`;

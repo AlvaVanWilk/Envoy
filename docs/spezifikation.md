@@ -312,14 +312,16 @@ der Spieler nicht wirklich geschafft hat.
   als beim letzten Mal. Nach einem Versuch ruht das Talent nach Art der Belastung (so
   gewünscht; die Tage sind Claudes Vorschlag: Kraft und harte Ausdauer zwei, sonst einer,
   eine Prüfung drei). Die App misst nichts.
+- **Kalt und Aufwärmen** (5.29): Ein begonnenes Talent, an dem lange nichts getan wurde
+  (Ausdauer drei Wochen, Beweglichkeit vier, Kraft und Gelassenheit sechs), wird kalt und will
+  seine letzte Etappe noch einmal sehen. Wer weniger schafft, steht bei der Etappe, die das
+  Eingetragene noch erreicht; geschafft Gewesenes bleibt vermerkt. Gemeistertes wird nie kalt.
 - **Geteilte Talente** sind in jeder ihrer Sportarten dasselbe Talent.
 - **Zwei Ansichten:** die Krone (alle Äste um den Stamm, das Tageswerk, in drei Ringen) und
   ein Ast, Stufe über Stufe; was höher ist als das Fenster, lässt sich hochschieben.
 - Ein Talent bewirkt im Spiel noch nichts. Das Tageswerk bleibt, wie es ist.
 
-Besprochen und noch nicht gebaut: kalt und aufwärmen nach einer Pause (Geschafftes
-wird nie gelöscht, Gemeistertes fällt nie zurück, eine Prüfung hält ihre Stufe warm), Titel
-und je Ast ein Kleidungsstück an den Prüfungen, das beim nächsten Übergang besser wird.
+Besprochen und noch nicht gebaut: Titel und je Ast ein Kleidungsstück an den Prüfungen, das beim nächsten Übergang besser wird.
 
 Was davon von der Nutzerin stammt und was ein Vorschlag von Claude ist, steht in
 `docs/talentbaum.md`. Der Aufbau oben (Stufen in einem Knoten, weiter ab 3/5, Meisterung)
