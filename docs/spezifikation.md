@@ -306,15 +306,18 @@ der Spieler nicht wirklich geschafft hat.
   näher kommt (so gewünscht).
 - **Ein Talent hat eine bis fünf Etappen**, jede mit einem Ziel in Zahlen. Die letzte ist das
   Talent gemeistert. Jede Etappe lässt sich gezielt angehen.
-- **Eine Etappe nimmt man selbst** („Geschafft“ gedrückt halten), wenn sie wirklich geschafft
-  ist; sie lässt sich zurücknehmen. Die App misst nichts.
+- **Ein Talent führt durch seine nächste Etappe** (seit 5.28, so gewünscht): Zu sehen ist nur
+  sie. „Starten“ öffnet den Timer, wo Zeit zählt; danach trägt man ein, was geschafft wurde.
+  Reicht es, ist die Etappe genommen; sonst sagt das Talent, wie nah es war und ob es mehr war
+  als beim letzten Mal. Nach einem Versuch ruht das Talent nach Art der Belastung (so
+  gewünscht; die Tage sind Claudes Vorschlag: Kraft und harte Ausdauer zwei, sonst einer,
+  eine Prüfung drei). Die App misst nichts.
 - **Geteilte Talente** sind in jeder ihrer Sportarten dasselbe Talent.
 - **Zwei Ansichten:** die Krone (alle Äste um den Stamm, das Tageswerk, in drei Ringen) und
   ein Ast, Stufe über Stufe; was höher ist als das Fenster, lässt sich hochschieben.
 - Ein Talent bewirkt im Spiel noch nichts. Das Tageswerk bleibt, wie es ist.
 
-Besprochen und noch nicht gebaut: kluge Knoten (nur die nächste Etappe, Timer, Eintragen,
-Rückmeldung, Ruhe nach Art der Belastung), kalt und aufwärmen nach einer Pause (Geschafftes
+Besprochen und noch nicht gebaut: kalt und aufwärmen nach einer Pause (Geschafftes
 wird nie gelöscht, Gemeistertes fällt nie zurück, eine Prüfung hält ihre Stufe warm), Titel
 und je Ast ein Kleidungsstück an den Prüfungen, das beim nächsten Übergang besser wird.
 
@@ -322,7 +325,8 @@ Was davon von der Nutzerin stammt und was ein Vorschlag von Claude ist, steht in
 `docs/talentbaum.md`. Der Aufbau oben (Stufen in einem Knoten, weiter ab 3/5, Meisterung)
 findet sich darin wieder; das Ersetzen der Tagesaufgabe ist nicht gebaut.
 
-Ereignis `talent`: `{ talent, was: 'rang', rang }` (die Etappe) und `{ talent, was: 'ziel', an }`.
+Ereignis `talent`: `{ talent, was: 'versuch', etappe, wert, ok }` (ein eingetragener Versuch),
+`{ talent, was: 'rang', rang }` (die Etappe, etwa zurückgenommen) und `{ talent, was: 'ziel', an }`.
 Ereignisse früherer Entwürfe mit anderem `was` werden übergangen.
 
 Offen bleibt: was Talente im Spiel sonst bewirken, wann der Talentbaum in die echte Fassung

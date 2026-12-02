@@ -38,10 +38,12 @@
 //   abbau    { deko }                         a built Deko taken down, half its material back
 //   lage     { inst, lage }                   where a piece lies among the layers of the figure, chosen by
 //                                             the person (a number like the layers of SLOTS, null: as drawn)
-//   talent   { talent, was, rang?, an? }      a talent of the Talentbaum (see talents/progress.js):
-//                                             was 'rang' (the rank it has from now on), 'ziel' (marked as a
-//                                             goal; an: false takes the mark away). Earlier drafts wrote
-//                                             other kinds of `was`; those are passed over.
+//   talent   { talent, was, rang?, an?, etappe?, wert?, ok? }
+//                                             a talent of the Talentbaum (see talents/progress.js):
+//                                             was 'versuch' (a try at Etappe `etappe`: what was done, and
+//                                             whether it reached the goal), 'rang' (the Etappe it has from now
+//                                             on), 'ziel' (marked as a goal; an: false takes the mark away).
+//                                             Earlier drafts wrote other kinds of `was`; those are passed over.
 //   place, unplace, build                     from earlier versions (furniture, extending the home); ignored now
 //
 // Only from the test copy of the app (see stage.js), to try things out:

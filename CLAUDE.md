@@ -192,11 +192,12 @@ Talentbaum bei allen vier Stats auf 10 (Inhalt folgt).
   wächst in drei Stufen, den drei Ringen der Krone; am Ende der ersten beiden steht eine
   Prüfung, auf der alles darunter zusammenläuft und die alles darunter braucht; erst dann
   öffnet sich die nächste Stufe, bis dahin bleibt sie verborgen (so gewünscht, 5.27). Ein
-  Talent hat Etappen mit Zielen in Zahlen, eine Etappe nimmt man selbst, wenn man sie
-  wirklich geschafft hat. Der Entwurf ist kein Beschluss: Aufbau, Regeln und Inhalte sind
+  Talent hat Etappen mit Zielen in Zahlen; es zeigt nur die nächste, mit „Starten“ (Timer)
+  und „Eintragen“, sagt nach einem Versuch, wie nah er war, und ruht danach nach Art der
+  Belastung (so gewünscht, 5.28; `js/talents/training.js`, `js/ui/talentwork.js`). Der Entwurf ist kein Beschluss: Aufbau, Regeln und Inhalte sind
   sonst Claudes Vorschlag und dürfen sich frei ändern. Fest ist daran der Satz aus Punkt 2
   (der Envoy hat nichts geschafft, was der Spieler nicht wirklich geschafft hat) und dass er
-  zum Stil von Envoy passt. Besprochen und noch nicht gebaut: kluge Knoten, kalt und
+  zum Stil von Envoy passt. Besprochen und noch nicht gebaut: kalt und
   aufwärmen, Titel und je Ast ein Kleidungsstück an den Prüfungen. Talente bewirken im Spiel
   noch nichts; der Weg in die echte Fassung ist offen. Beschreibung in `docs/talentbaum.md`
   (dort auch, was von der Nutzerin stammt und was nicht), alle Talente in

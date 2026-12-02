@@ -11,6 +11,7 @@ import { COLS, TIER_ROWS, STUFEN, STAT_IDS, nameLines, plainName, buildTree } fr
 import { conditionText, validCondition, zeitText } from '../js/talents/bedingung.js';
 import { applyTalentEvent, emptyTalents } from '../js/talents/progress.js';
 import { talentStates } from '../js/talents/stand.js';
+import { entryFields, share, countsDays, daysCounted, restDays, feedback, timerPlan } from '../js/talents/training.js';
 import { hasSign, talentSign } from '../js/ui/talentglyphs.js';
 import { replay } from '../js/replay.js';
 import { buildCatalog } from '../js/catalog.js';
@@ -215,13 +216,13 @@ function reached(events) {
 
 test('a rank is taken, given back, and a talent marked as a goal, by events alone', () => {
   let state = reached([rank('klimmzug', 1, '2026-06-01'), rank('klimmzug', 2, '2026-06-20')]);
-  assert.deepEqual(state.klimmzug, { rang: 2, ziel: false, tage: { 1: '2026-06-01', 2: '2026-06-20' } });
+  assert.deepEqual(state.klimmzug, { rang: 2, ziel: false, tage: { 1: '2026-06-01', 2: '2026-06-20' }, versuche: [] });
   // several ranks at once: each gets the day
   state = reached([rank('brett', 3, '2026-06-05')]);
   assert.deepEqual(state.brett.tage, { 1: '2026-06-05', 2: '2026-06-05', 3: '2026-06-05' });
   // a rank given back takes its day with it
   state = reached([rank('klimmzug', 2, '2026-06-01'), rank('klimmzug', 1, '2026-06-02')]);
-  assert.deepEqual(state.klimmzug, { rang: 1, ziel: false, tage: { 1: '2026-06-01' } });
+  assert.deepEqual(state.klimmzug, { rang: 1, ziel: false, tage: { 1: '2026-06-01' }, versuche: [] });
   // a goal, and no goal any more
   state = reached([ev({ talent: 'handstand', was: 'ziel', an: true })]);
   assert.equal(state.handstand.ziel, true);
@@ -237,7 +238,7 @@ test('the events of the talents arrive in the state of the game', () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url)));
   const catalog = buildCatalog(read('uebungen.json'), read('ausruestung.json'), read('welt.json'));
   const state = replay([rank('klimmzug', 1), ev({ talent: 'klimmzug', was: 'ziel', an: true })], catalog, DAY, Date.parse(`${DAY}T12:00:00`));
-  assert.deepEqual(state.world.talente.klimmzug, { rang: 1, ziel: true, tage: { 1: DAY } });
+  assert.deepEqual(state.world.talente.klimmzug, { rang: 1, ziel: true, tage: { 1: DAY }, versuche: [] });
 });
 
 test('a talent opens once what it builds on has the rank that is asked for', () => {
@@ -308,6 +309,75 @@ test('a Stufe opens once the Prüfung below it is mastered, and only then', () =
   now = talentStates(all, reached(all1.slice(0, 3)));
   assert.equal(now.byId.get(exam.id).kann, false);
   assert.ok(now.shown.get('calisthenics').near > 0 && now.shown.get('calisthenics').near < 1);
+});
+
+test('a try is entered in the numbers of its goal and compared with it', () => {
+  // what is asked: the numbers of the goal, the tries out of a fixed number, a grade from its scale
+  assert.deepEqual(entryFields({ saetze: 3, wdh: 10, kg: 16 }).map((f) => [f.key, f.label]), [['saetze', 'Sätze'], ['wdh', 'Wiederholungen je Satz'], ['kg', 'Kilogramm']]);
+  assert.deepEqual(entryFields({ treffer: 7, von: 10 }).map((f) => f.label), ['Gelungen von 10']);
+  assert.equal(entryFields({ grad: '6A', anzahl: 3 })[0].scale.includes('6B'), true);
+  assert.deepEqual(entryFields({ tage: 10, min: 20 }).map((f) => f.key), ['min']);
+  // the weakest number decides; less is better for a time
+  assert.equal(share({ saetze: 3, wdh: 10 }, { saetze: 3, wdh: 10 }), 1);
+  assert.equal(share({ saetze: 3, wdh: 10 }, { saetze: 3, wdh: 9 }), 0.9);
+  assert.equal(share({ saetze: 3, wdh: 10 }, { saetze: 2, wdh: 12 }), 2 / 3);
+  assert.ok(share({ km: 5, zeit: 1800 }, { km: 5, zeit: 1750 }) >= 1);
+  assert.ok(share({ km: 5, zeit: 1800 }, { km: 5, zeit: 1900 }) < 1);
+  assert.ok(share({ grad: '6A', anzahl: 3 }, { grad: '6A+', anzahl: 3 }) >= 1);
+  assert.ok(share({ grad: '6A', anzahl: 3 }, { grad: '5C', anzahl: 3 }) < 1);
+  assert.ok(share({ lk: 20 }, { lk: 19 }) >= 1);
+  assert.equal(share({ sek: 30 }, {}), 0);
+  // goals that count days: days in a row that reach the minutes, a short gap does not break them
+  assert.ok(countsDays({ tage: 10, min: 20 }) && !countsDays({ tage: 3 }));
+  const sat = (d, min) => ({ d, wert: { min } });
+  assert.equal(daysCounted({ tage: 5, min: 10 }, [sat('2026-12-01', 10), sat('2026-12-02', 12), sat('2026-12-04', 10)]), 3);
+  assert.equal(daysCounted({ tage: 5, min: 10 }, [sat('2026-12-01', 10), sat('2026-12-02', 5), sat('2026-12-03', 10)]), 2);
+  assert.equal(daysCounted({ tage: 5, min: 10 }, [sat('2026-12-01', 10), sat('2026-12-09', 10)]), 1);
+  // kilometres on several days: one day after the other
+  assert.equal(daysCounted({ tage: 2, km: 20 }, [{ d: '2026-12-01', wert: { km: 21 } }, { d: '2026-12-03', wert: { km: 22 } }]), 1);
+  // what is said
+  assert.equal(feedback({ reached: true, mastered: false, part: 1, before: null }), 'Geschafft. Die nächste Etappe ist offen.');
+  assert.equal(feedback({ reached: true, mastered: true, part: 1, before: null }), 'Gemeistert.');
+  assert.match(feedback({ reached: false, part: 0.9, before: null }), /^Fast geschafft/);
+  assert.equal(feedback({ reached: false, part: 0.6, before: 0.5 }), 'Mehr als beim letzten Mal.');
+  assert.equal(feedback({ reached: false, part: 0.4, before: 0.1, counted: { days: 4, of: 10 } }), 'Tag 4 von 10.');
+});
+
+test('after a try a talent rests, as long as its kind of work wants', () => {
+  const node = (wert, art = 'talent') => ({ wert, art, raenge: [] });
+  assert.equal(restDays(node('kraft'), { saetze: 3, wdh: 10 }), 2);
+  assert.equal(restDays(node('ausdauer'), { min: 20 }), 1);
+  assert.equal(restDays(node('ausdauer'), { km: 5, zeit: 1800 }), 2);
+  assert.equal(restDays(node('ausdauer'), { km: 21.1 }), 2);
+  assert.equal(restDays(node('beweglichkeit'), { sek: 30 }), 1);
+  assert.equal(restDays(node('gelassenheit'), { tage: 10, min: 20 }), 1);
+  assert.equal(restDays(node('kraft', 'pruefung'), { wdh: 3 }), 3);
+  // in the state of a talent: the day it can be tried again
+  const tries = (d, etappe, ok) => ev({ talent: 'liegestuetz', was: 'versuch', etappe, wert: { saetze: 3, wdh: 20 }, ok }, d);
+  let now = talentStates(all, reached([tries('2026-06-01', 1, true)]), '2026-06-02');
+  assert.equal(now.byId.get('liegestuetz').rang, 1);
+  assert.equal(now.byId.get('liegestuetz').ruhtBis, '2026-06-03');
+  now = talentStates(all, reached([tries('2026-06-01', 1, true)]), '2026-06-03');
+  assert.equal(now.byId.get('liegestuetz').ruhtBis, null);
+  // a try that falls short is kept, and takes nothing
+  now = talentStates(all, reached([tries('2026-06-01', 1, false)]), '2026-06-05');
+  assert.equal(now.byId.get('liegestuetz').rang, 0);
+  assert.equal(now.byId.get('liegestuetz').versuche.length, 1);
+});
+
+test('a timer leads through a try where time counts', () => {
+  // holding, on each side
+  assert.deepEqual(timerPlan({ sek: 30 }, 'je Seite').map((p) => [p.label, p.seconds]), [['Gleich geht es los', 10], ['Eine Seite', 30], ['Seite wechseln', 8], ['Andere Seite', 30]]);
+  // running and walking by turns
+  const run = timerPlan({ saetze: 8, min: 1 }, 'laufen, dazwischen 2 min gehen');
+  assert.equal(run.filter((p) => p.label === 'Gehen').length, 7);
+  assert.equal(run.reduce((sum, p) => sum + p.seconds, 0), 10 + 8 * 60 + 7 * 120);
+  // sets with a rest between
+  assert.equal(timerPlan({ saetze: 3, wdh: 10 }).filter((p) => p.label === 'Pause').length, 2);
+  // a distance or a grade has no timer
+  assert.equal(timerPlan({ km: 5 }), null);
+  assert.equal(timerPlan({ grad: '6A', anzahl: 3 }), null);
+  assert.equal(timerPlan({ tage: 10, min: 20 }), null);
 });
 
 // --- the picture ---------------------------------------------------------------------------

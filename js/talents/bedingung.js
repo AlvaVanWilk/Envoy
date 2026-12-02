@@ -22,7 +22,7 @@
 // they are set off: „, ein Pfad“). Nothing here touches the page.
 
 // Scales of difficulty, each from easy to hard.
-const SKALEN = [
+export const SKALEN = [
   ['3', '4', '5A', '5B', '5C', '6A', '6A+', '6B', '6B+', '6C', '6C+', '7A', '7A+', '7B', '7B+', '7C', '7C+', '8A', '8A+', '8B'],   // bouldering (Fontainebleau)
   ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'],     // hiking (SAC)
   ['S0', 'S1', 'S2', 'S3', 'S4', 'S5'],     // trails by bike (Singletrail-Skala)

@@ -1,9 +1,9 @@
 // Talentbaum: what every talent is right now, among the others.
 //
 //   zu          something it builds on is missing
-//   offen       its first rank can be taken
-//   begonnen    it has ranks, but not all of them
-//   gemeistert  it has all its ranks
+//   offen       its first Etappe can be worked at
+//   begonnen    it has Etappen, but not all of them
+//   gemeistert  it has all its Etappen
 //
 // A talent is open once everything it builds on has the rank that is asked
 // for. A talent several sports share is the same talent everywhere: it opens
@@ -12,11 +12,25 @@
 // A sport shows its Stufen up to the first Prüfung that is not mastered; what
 // lies above is hidden. `near` says how far the highest shown Stufe is (the
 // share of its talents mastered), so the drawing can hint at what follows.
+//
+// After a try a talent rests for a day or two (see training.js).
 
-// all: from talentTrees(). talents: world.talente.
-// → { byId: Map id → { state, rang, max, kann, ziel, tage }, shown: Map sportId → { tiers, near }, missing(id, sportId) }
-//   kann: the next rank can be taken now
-export function talentStates(all, talents) {
+import { readyOn } from './training.js';
+
+// The day a talent can be tried again, if its last try was too recent; else null.
+function restingUntil(node, rang, tries, today) {
+  const last = tries[tries.length - 1];
+  const next = node.raenge[rang];
+  if (!today || !last || !next) return null;
+  const goal = node.raenge[Math.min(last.etappe, node.raenge.length) - 1].bedingung;
+  const ready = readyOn(node, goal, last.d);
+  return ready > today ? ready : null;
+}
+
+// all: from talentTrees(). talents: world.talente. today: the day it is.
+// → { byId: Map id → { state, rang, max, kann, ziel, tage, versuche, ruhtBis }, shown: Map sportId → { tiers, near }, missing(id, sportId) }
+//   kann: the next Etappe can be worked at; ruhtBis: the day it can be tried again, if it rests now
+export function talentStates(all, talents, today = null) {
   const rankOf = (id) => Math.min(talents[id]?.rang || 0, all.places.get(id)[0].node.raenge.length);
   const unmet = (node) => node.needs.filter((need) => rankOf(need.id) < need.rang);
   const byId = new Map();
@@ -31,6 +45,8 @@ export function talentStates(all, talents) {
       kann: open && rang < max,
       ziel: Boolean(talents[id]?.ziel) && rang < max,
       tage: talents[id]?.tage || {},
+      versuche: talents[id]?.versuche || [],
+      ruhtBis: restingUntil(places[0].node, rang, talents[id]?.versuche || [], today),
     });
   }
   const shown = new Map();

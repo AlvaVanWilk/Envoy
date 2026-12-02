@@ -22,9 +22,17 @@ Ein Skillbaum wie in einem Rollenspiel, nur dass seine Fähigkeiten echte sind.
   Zweigs in der Leistungsstufe.
 - **Ein Talent hat Etappen**, eine bis fünf, jede mit einem Ziel in Zahlen („3 × 10“,
   „60 s halten“, „5 km in 30:00“, „7 von 10“). Die letzte ist das Talent gemeistert.
-- **Eine Etappe nimmt man selbst**, wenn man sie wirklich geschafft hat: Talent antippen,
-  „Geschafft“ gedrückt halten. Die App misst nichts; sie fragt und glaubt. Eine Etappe lässt
-  sich zurücknehmen.
+- **Ein Talent führt durch seine nächste Etappe** (seit 5.28): Man sieht nur sie, nicht die
+  danach. „Starten“ öffnet einen Timer, wo Zeit zählt (halten, Sätze mit Pause, laufen und
+  gehen im Wechsel). Nach dem Training trägt man ein, was man geschafft hat, in den Zahlen
+  des Ziels. Reicht es, ist die Etappe genommen; sonst sagt das Talent, wie nah es war und
+  ob es mehr war als beim letzten Mal. Die App misst nichts; sie fragt und glaubt. Eine
+  Etappe lässt sich zurücknehmen.
+- **Ruhe:** Nach einem Versuch ruht ein Talent, wie der Körper nach dieser Art Arbeit
+  (Kraft zwei Tage, harte oder lange Ausdauer zwei, leichte Ausdauer, Beweglichkeit und
+  Gelassenheit einen, eine Prüfung drei). Solange steht auf der Karte „Ruht bis Freitag“;
+  andere Talente sind frei. Einige Ziele zählen Tage („10 Tage, je 20 min“): Jeder Tag, der
+  reicht, zählt, bei Kilometern Tag für Tag, bei Minuten darf zwischen zweien einer fehlen.
 - **Geteilte Talente** stehen in mehreren Sportarten (die Kniebeuge, das Seilspringen). Es
   ist überall dasselbe Talent: offen, sobald eine Sportart es erreicht, und seine Etappen
   gelten in allen.
@@ -62,8 +70,10 @@ erreicht ist, fließt danach Gold, auch in der Krone zu sehen.
 ## Die Karte eines Talents
 
 Auf dem iPad neben dem Baum, am Telefon über seinem unteren Teil (der Baum rückt hoch, damit
-das Talent sichtbar bleibt). Sie nennt zuerst, was als Nächstes zu schaffen ist, mit dem
-Knopf dazu, darunter alle Etappen. Ist das Talent noch verschlossen, steht dort, worauf es
+das Talent sichtbar bleibt). Sie nennt das Ziel der nächsten Etappe mit „Starten“ und
+„Eintragen“, was zuletzt eingetragen wurde und was nach dem letzten Versuch gesagt wurde,
+darunter die Etappen, die schon genommen sind, und wie viele danach noch kommen.
+Ist das Talent noch verschlossen, steht dort, worauf es
 aufbaut, zum Antippen. Dazu „Als Ziel merken“, „Etappe zurücknehmen“ und bei geteilten
 Talenten die anderen Sportarten.
 
@@ -111,20 +121,19 @@ daran hängt:
 - dass sich der nächste Ring zeigt, sobald die Hälfte der Stufe gemeistert ist
 - Etappen statt eingetragener Trainingseinheiten, kein Verblassen (für später besprochen:
   ein Talent wird nach einer Pause kalt und will seine letzte Etappe noch einmal sehen)
-- gedrückt halten statt tippen, damit keine Etappe aus Versehen genommen wird
+- dass eine Etappe genommen ist, sobald das Eingetragene ihr Ziel erreicht, und „fast“
+  ab 85 Prozent
+- die Ruhetage und wie die Tage gezählt werden
 - welche Talente es gibt, wie sie heißen, wo sie stehen und was ihre Etappen verlangen
 
 ## Was als Nächstes kommt
 
 Besprochen und noch nicht gebaut:
 
-1. **Kluge Knoten:** nur die nächste Etappe sehen, „Starten“ mit dem Timer, am Ende
-   eintragen, was geschafft wurde, und eine Rückmeldung (fast geschafft, mehr als beim letzten
-   Mal). Ruhe nach Art der Belastung, bevor dasselbe Talent wieder dran ist.
-2. **Kalt und Aufwärmen:** Nach einer Pause wird ein Talent kalt; aufgewärmt wird mit seiner
+1. **Kalt und Aufwärmen:** Nach einer Pause wird ein Talent kalt; aufgewärmt wird mit seiner
    letzten Etappe. Geschafft bleibt geschafft, wer weniger schafft, steht dort, wo sie wirklich
    steht. Gemeistertes fällt nie zurück, eine Prüfung hält ihre Stufe warm.
-3. **Titel und Kleidung** an den Prüfungen: je Ast ein Stück, das beim nächsten Übergang
+2. **Titel und Kleidung** an den Prüfungen: je Ast ein Stück, das beim nächsten Übergang
    besser wird (Zeichnungen der Nutzerin).
 
 ## Offen
@@ -172,16 +181,19 @@ Schild läuft, die Namen passen und jede Grundstufe ganz ins Fenster passt.
 | `js/talents/tree.js` | macht aus der Liste einen Baum |
 | `js/talents/bedingung.js` | die Bedingung eines Rangs als Text |
 | `js/talents/progress.js` | was erreicht ist, aus den Ereignissen (auch in der echten Fassung geladen, damit beide denselben Spielstand lesen) |
+| `js/talents/training.js` | Eintragen, Vergleich mit dem Ziel, Tage zählen, Ruhetage, Timer |
 | `js/talents/stand.js` | was jedes Talent gerade ist (zu, offen, begonnen, gemeistert) und wie viele Stufen einer Sportart offen sind |
 | `js/ui/talents.js` | die Seite (echte Fassung: nur das Schloss) |
 | `js/ui/talentmap.js` | die Karte: drehen, abrollen, blättern, am Baum entlang, antippen |
 | `js/ui/talentdraw.js` | zeichnet Krone und Baum |
+| `js/ui/talentwork.js` | die nächste Etappe auf der Karte: Starten, Eintragen, Rückmeldung, Ruhe |
 | `js/ui/talentcard.js` | die Karte eines Talents, einer Sportart, der Krone |
 | `js/ui/talentglyphs.js` | die Zeichen der Talente |
 | `js/ui/sporticons.js` | die Zeichen der Sportarten |
 | `tools/talentliste.mjs` | erzeugt `docs/talentbaum-liste.md` |
 | `tests/talents.test.mjs` | prüft Bäume, Etappen, Stufen und Zustand |
 
-Gespeichert wird das Ereignis `talent`: `{ talent, was: 'rang', rang }` setzt die Etappe,
+Gespeichert wird das Ereignis `talent`: `{ talent, was: 'versuch', etappe, wert, ok }` hält
+einen Versuch fest (bei `ok` ist die Etappe genommen), `{ talent, was: 'rang', rang }` setzt die Etappe,
 `{ talent, was: 'ziel', an }` merkt ein Ziel. Ereignisse früherer Entwürfe mit anderem `was`
 werden übergangen.

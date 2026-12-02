@@ -1,6 +1,7 @@
 // Talentbaum: what stands beside the map (or, on a phone, lies over its lower
-// part). The card of a talent with its ranks, and what is said about a sport
-// and about the crown while no talent is picked.
+// part). The card of a talent: the Etappen taken and the next one, to work at
+// (talentwork.js); and what is said about a sport and about the crown while no
+// talent is picked.
 
 import { h, icon } from './dom.js';
 import { STATS } from '../config.js';
@@ -10,44 +11,22 @@ import { sportIcon } from './sporticons.js';
 import { sectionTitle } from './parts.js';
 import { plainName, STUFEN } from '../talents/tree.js';
 import { conditionText } from '../talents/bedingung.js';
+import { workPanel, lastSaid } from './talentwork.js';
 
-const HOLD_MS = 700;
 const KIND = { meister: 'Meisterstück', pruefung: 'Prüfung' };
 const statName = (id) => STATS.find((s) => s.id === id).name;
 const closeButton = (onClose) => h('button', { class: 'icon-btn tt-card-close', 'aria-label': 'Schließen', onclick: onClose }, icon(UI_ICONS.close));
 const statChip = (id) => h('span', { class: 'tt-stat', 'data-stat': id }, icon(STAT_ICONS[id]), statName(id));
 
-// Small lights: the ranks of a talent, the ones taken lit.
+// Small lights: the Etappen of a talent, the ones taken lit.
 export function pips(done, of) {
   return h('span', { class: 'tm-pips', 'aria-label': `Etappe ${done} von ${of}` },
     Array.from({ length: of }, (_, i) => h('span', { class: i < done ? 'on' : '' })));
 }
 
-// A button that wants to be held: a rank is not taken by a slip of the finger.
-function holdButton(label, onDone) {
-  const btn = h('button', { class: 'btn primary tm-hold', type: 'button', style: { '--hold': `${HOLD_MS}ms` } },
-    h('span', { class: 'tm-hold-fill' }),
-    h('span', { class: 'tm-hold-text' }, label),
-    h('span', { class: 'tm-hold-hint' }, 'gedrückt halten'));
-  let timer = 0;
-  const stop = () => { clearTimeout(timer); timer = 0; btn.classList.remove('is-holding'); };
-  const begin = (e) => {
-    if (timer) return;
-    e.preventDefault();
-    btn.classList.add('is-holding');
-    timer = setTimeout(() => { stop(); onDone(); }, HOLD_MS);
-  };
-  btn.addEventListener('pointerdown', begin);
-  for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) btn.addEventListener(type, stop);
-  btn.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) begin(e); });
-  btn.addEventListener('keyup', stop);
-  btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  return btn;
-}
-
 // item: a talent of the map's scene. map: from talentMap().
-// The card says first what is to be done next, then shows all ranks.
-export function talentCard(item, map, game, { onClose }) {
+// redraw: draws the card again (while one types into it).
+export function talentCard(item, map, game, { onClose, redraw }) {
   const { node } = item;
   const sport = map.scene.byId.get(item.sport);
   const info = map.infoOf(item.id);
@@ -57,14 +36,9 @@ export function talentCard(item, map, game, { onClose }) {
   const elsewhere = map.scene.places.get(item.id).filter((other) => other.sport !== item.sport && other.node.stufe < map.shownOf(other.sport).tiers);
 
   let step = null;
-  if (done) step = h('p', { class: 'tm-mastered' }, 'Gemeistert.');
-  else if (info.kann) {
-    const next = node.raenge[info.rang];
-    step = h('div', { class: 'tm-step' },
-      h('p', { class: 'label' }, max === 1 ? 'Zu schaffen' : `Etappe ${info.rang + 1}`, next.name ? ` · ${next.name}` : ''),
-      h('p', { class: 'tm-step-what' }, conditionText(next.bedingung, next.zusatz)),
-      holdButton('Geschafft', () => game.talent(item.id, 'rang', { rang: info.rang + 1 })));
-  } else if (missing.length > 0) {
+  if (done) step = h('p', { class: 'tm-mastered' }, lastSaid(item.id)?.text || 'Gemeistert.');
+  else if (info.kann) step = workPanel(item, info, game, redraw);
+  else if (missing.length > 0) {
     step = h('div', { class: 'tt-links' },
       h('p', { class: 'label' }, 'Baut auf'),
       h('div', { class: 'tt-link-row' }, missing.map((need) => {
@@ -75,13 +49,15 @@ export function talentCard(item, map, game, { onClose }) {
       })));
   }
 
-  const ranks = max > 1 || !info.kann ? h('ol', { class: 'tm-ranks' }, node.raenge.map((rank, i) => {
-    const state = i < info.rang ? 'is-done' : i === info.rang && info.kann ? 'is-next' : '';
-    return h('li', { class: `tm-rank ${state}` },
+  // the Etappen taken; of the ones to come only how many there are
+  const taken = node.raenge.slice(0, info.rang);
+  const ahead = max - info.rang - (info.kann && !done ? 1 : 0);
+  const ranks = taken.length > 0 || ahead > 0 ? h('div', { class: 'tm-ranks-wrap' },
+    taken.length > 0 ? h('ol', { class: 'tm-ranks' }, taken.map((rank, i) => h('li', { class: 'tm-rank is-done' },
       h('i', {}),
       h('span', { class: 'tm-rank-name' }, rank.name || `Etappe ${i + 1}`),
-      h('span', { class: 'tm-rank-what' }, conditionText(rank.bedingung, rank.zusatz)));
-  })) : null;
+      h('span', { class: 'tm-rank-what' }, conditionText(rank.bedingung, rank.zusatz))))) : null,
+    ahead > 0 ? h('p', { class: 'tm-ahead' }, ahead === 1 ? 'Danach noch eine Etappe.' : `Danach noch ${ahead} Etappen.`) : null) : null;
 
   return h('div', { class: 'tt-card-inner', 'data-state': info.state },
     closeButton(onClose),

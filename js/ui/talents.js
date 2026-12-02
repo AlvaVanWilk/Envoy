@@ -62,7 +62,7 @@ function buildPage(game, parts) {
     // (without its soft hyphens; tree.js is not loaded here, the real copy must not load it)
     title.textContent = sport ? sport.tree.sport.name.replaceAll('\u00AD', '') : 'Die Krone';
     lehre.textContent = sport ? sport.tree.sport.lehre : 'Jeder Ast eine Sportart, drei Ringe für drei Stufen. Tippe einen Ast an.';
-    const card = item ? cards.talentCard(item, map, game, { onClose: () => map.pick(null) }) : null;
+    const card = item ? cards.talentCard(item, map, game, { onClose: () => map.pick(null), redraw: show }) : null;
     map.card.hidden = !card || wide.matches;
     sideCard.hidden = !card || !wide.matches;
     replaceChildren(map.card, card && !wide.matches ? card : null);
@@ -111,7 +111,7 @@ function buildPage(game, parts) {
   return {
     el,
     update(g) {
-      map.refresh(g.state.world.talente || {});
+      map.refresh(g.state.world.talente || {}, g.state.today);
       show();
       replaceChildren(lock, lockPanel(g));
       followAddress();

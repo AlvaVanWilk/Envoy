@@ -42,7 +42,7 @@ export function talentMap(all, on) {
   let running = false;
   const draw = { ctx, scene, view, hits: [], redraw: () => start() };
 
-  const infoOf = (id) => stand?.byId.get(id) || { state: 'zu', rang: 0, max: 1, kann: false, ziel: false, tage: {} };
+  const infoOf = (id) => stand?.byId.get(id) || { state: 'zu', rang: 0, max: 1, kann: false, ziel: false, tage: {}, versuche: [], ruhtBis: null };
   // (while its light is on the way, a talent still shows the rank it had)
   const rankShown = (id) => {
     const flight = flights.find((fl) => fl.item.id === id);
@@ -309,10 +309,10 @@ export function talentMap(all, on) {
     return way;
   }
 
-  // talents: world.talente
-  function refresh(talents) {
+  // talents: world.talente; today: the day it is (for the talents that rest)
+  function refresh(talents, today = null) {
     const before = stand;
-    stand = talentStates(all, talents);
+    stand = talentStates(all, talents, today);
     tell();
     if (before && !still()) {
       for (const [id, info] of stand.byId) {
