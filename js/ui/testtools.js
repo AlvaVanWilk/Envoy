@@ -20,7 +20,6 @@ import { MATERIALS, CURRENCY } from '../config.js';
 import { IS_TEST } from '../stage.js';
 import { toast } from './sheet.js';
 import { thingName } from '../world/clothes.js';
-import { openDayNote } from './daynote.js';
 
 const MATERIAL_AMOUNT = 25;
 const SPLITTER_AMOUNT = 50;
@@ -83,7 +82,6 @@ function actions(game) {
     button('Kleidung finden', () => findClothes(game)),
     button('Expedition beenden', run({ fertig: true }, 'Der Envoy ist zurück'), !game.state.world.expedition),
     button('Rast in den Tiefen beenden', run({ rast: true }, 'Der Envoy ist ausgeruht'), game.state.world.tiefen.rest <= Date.now()),
-    button('Hinweis: Tageswerk liegen geblieben', () => openDayNote(['kraft', 'gelassenheit'], true, () => {})),
     ...wardrobeLinks(),
   ];
 }

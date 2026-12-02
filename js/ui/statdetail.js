@@ -6,7 +6,7 @@
 import { h } from './dom.js';
 import { openSheet } from './sheet.js';
 import { statRow, statInfo } from './stats.js';
-import { floorPosition, statText } from '../formulas.js';
+import { statText } from '../formulas.js';
 import { formatDayShort } from '../days.js';
 import { maxStamina } from '../world/hero.js';
 import { gatherChance } from '../world/run.js';
@@ -52,9 +52,7 @@ export function openStatDetail(stat, game) {
       statRow(stat, s),
       h('p', { class: 'stat-wirkung' }, info.wirkung),
       effectRows(stat, game.state.stats),
-      h('dl', { class: 'facts' },
-        h('div', {}, h('dt', {}, 'Höchstes Level'), h('dd', {}, String(s.maxLevel))),
-        h('div', {}, h('dt', {}, 'Untergrenze'), h('dd', {}, String(Math.floor(floorPosition(s.maxLevel)))))),
+      s.maxLevel > s.level ? h('dl', { class: 'facts' }, h('div', {}, h('dt', {}, 'Höchstes Level'), h('dd', {}, String(s.maxLevel)))) : null,
       rows.length > 0
         ? h('div', {}, h('h3', { class: 'section-title' }, 'Letzte Tage'), h('ul', { class: 'history' }, rows))
         : null,

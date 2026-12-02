@@ -48,8 +48,7 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
   laden um 4 Uhr in einem ruhigen Moment von selbst neu (`js/ui/update.js`). Nur die Testfassung zeigt Test-Knöpfe (am Schild
   „Test“, schwebend über der Seite: Energie auffüllen oder über die Leiste hinaus, Stein,
   Pilzholz, Bannsplitter und Ruhm dazu, Plan finden, Kleidung finden, Expedition beenden, Rast in
-  den Tiefen beenden, den Hinweis
-  nach einem Tag ohne Tageswerk zeigen, die Kleiderkammer in Safari
+  den Tiefen beenden, die Kleiderkammer in Safari
   öffnen oder ihren Link kopieren,
   `js/ui/testtools.js`);
   die echte Fassung nie.
@@ -64,7 +63,7 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
 - Die vier Tagesaufgaben, ihre Auswahl und ihre Erledigung (nur in der Karte; eine Übung beginnt
   mit „Starten“, der Timer zeigt ihre Schritte, abhaken erst, wenn seine Zeit gelaufen ist, so
   gewünscht; ein Tipp auf den Haken nimmt eine Aufgabe zurück), Krankheitsmodus
-- Stats, XP, Levelkurve, Malus, Bodensatz
+- Stats, XP, Levelkurve (ein ausgelassener Tag kostet nichts, seit 5.31)
 - Lager als Startansicht (Bild nach Lagerstufe und Tageszeit, darauf das Hygge als Zahl,
   ohne Fortschrittsanzeige, und die Knöpfe „Lager einrichten“ und „Lager aufwerten“;
   Vorrat, Expedition, „Draußen“: ein paar Zeilen zu gesichteten Geistern, Aushang und Tiefen)
@@ -173,9 +172,6 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
   mit ihrer Fassung `seit`, gezeigt wird alles seit der zuletzt gesehenen, in einem Fenster); ein Envoy ohne Alter wird danach
   gefragt, das Fenster lässt sich nicht wegklicken
 - Berichte einer Expedition erscheinen nur einmal, auch über Geräte hinweg (Ereignis `gesehen`)
-- Hinweis am Tag nach einem ausgelassenen Tageswerk (so gewünscht, `js/ui/daynote.js`): einmal am
-  Tag, nur für die Werte, die es morgen etwas kosten würde, wenn die Aufgabe heute wieder liegen
-  bleibt; ruhig, ohne Zahl, „Ein Tag Pause kostet nichts.“
 
 Freischaltung: Karte und Quests von Anfang an. Lagerfeuer und Händler über Quests,
 Lagerausbau über Hygge.
@@ -251,21 +247,12 @@ xpToNext(n) = 45 * n**0.45 * (1 + (Math.max(0, n - 9) / 6)**2)
 
 Bis Level 10 wirkt nur der erste Teil. Summe bis Level 10: 802 XP.
 
-**Malus** pro Stat und pro Tag, an dem die zugehörige Aufgabe nicht erledigt wurde:
-
-| Tag | Wirkung |
-| --- | --- |
-| 1 | kein Zuwachs, kein Abzug |
-| 2 bis 7 | 0,25 × durchschnittlicher Tagesgewinn |
-| ab 8 | 1,0 × durchschnittlicher Tagesgewinn |
-
-Bezugsgröße ist der durchschnittliche XP-Gewinn dieses Stats über die letzten sieben
-aktiven Tage. Einheitlicher Faktor für alle vier Stats.
-
-**Absinken:** Läuft die XP-Leiste leer, fällt der Stat eine Stufe und die Leiste läuft
-dort rückwärts weiter.
-
-**Bodensatz:** 60 % des jemals höchsten erreichten Levels. Untergrenze Level 1, 0 XP.
+**Ein Tag ohne Aufgabe** kostet seit 5.31 nichts (so gewünscht): Ein Wert wächst nur durch
+die eigenen Übungen; bleibt eine Aufgabe liegen, wächst er an dem Tag nicht. Kein Malus, kein
+Absinken, kein Hinweis am Tag danach. Der frühere Malus (Tag 1 nichts, Tag 2 bis 7 ein Viertel,
+ab Tag 8 der ganze Tagesgewinn, nie unter 60 % des höchsten Levels) gilt nur noch für die Tage
+bis 1.12.2026 (`MALUS_LAST_DAY` in `js/config.js`; so gewünscht: nicht rückwirkend, kein Wert
+springt).
 
 **Tagesaufgaben:** Jeder Bereich ist eine Einheit: alle seine Übungen, jeden Tag, in
 derselben Reihenfolge (Kraft: Käfer, Vogelhund, Seitstütz; Ausdauer: Treppe;
@@ -292,7 +279,7 @@ zählt als gut, hoch nach drei. Nach 7 ausgelassenen Tagen in Folge jede Übung 
 eine Stufe runter. Der Timer begleitet je eine Übung; die nächste beginnt mit eigenem Tipp.
 
 **Krankheitsmodus:** jede Übung auf Stufe 1, Übungen ohne Stufen halbe Zeit, jede
-Aufgabe 14 XP, keine Fragen, zählt nicht für die Stufen. Keine Pausenregel für den Malus.
+Aufgabe 14 XP, keine Fragen, zählt nicht für die Stufen.
 
 **Energie:** Größe der Leiste = 10 × Ausdauer. Alles, was der Envoy tut, kostet Energie,
 eine Energie dauert zehn Sekunden; Wege kosten keine Energie, nur Zeit (zehn Sekunden je

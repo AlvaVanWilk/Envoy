@@ -163,9 +163,8 @@ viel“: Das erledigt die Aufgabe und zählt für jede Übung der Einheit als zu
 
 ### Krankheitsmodus
 
-Es gibt keine Pausenregel für den Malus: Die Grundaufgaben sind absichtlich so
-niedrigschwellig, dass sie auch bei kleiner Krankheit machbar sind. Der
-Krankheitsmodus (Schalter auf der Tageswerk-Seite) setzt jede Übung auf Stufe 1; eine
+Die Grundaufgaben sind absichtlich so niedrigschwellig, dass sie auch bei kleiner
+Krankheit machbar sind. Der Krankheitsmodus (Schalter auf der Tageswerk-Seite) setzt jede Übung auf Stufe 1; eine
 Übung mit nur einer Stufe (Beweglichkeit) bekommt die halbe Zeit. Jede Aufgabe bringt
 dann 14 XP. Es wird nichts gefragt, und Durchgänge im Krankheitsmodus zählen nicht für
 die Stufen. Der Modus bleibt an, bis er ausgeschaltet wird.
@@ -206,8 +205,7 @@ Summe bis Level 10: 802 XP.
 Die Kurve erzeugt das Plateau von selbst: Mit den Grundübungen (höchstens 28 XP am
 Tag) ist Level 10 nach 4 bis 6 Wochen erreicht, Level 15 nach gut 2 Monaten, Level 20
 nach 5 Monaten; danach dauert jedes Level rund 2 Monate. Wer weiter will, braucht die
-höherwertigen Übungen des Talentbaums. Gelegentliche Fehltage mit Malus halten den
-Wert zusätzlich in einem Gleichgewicht.
+höherwertigen Übungen des Talentbaums.
 
 ### Anzeige
 
@@ -226,49 +224,26 @@ eingestellt hat),
 der Verlauf eines Werts zeigt je Tag „Erledigt“ oder „Pause“ und den Wert danach. Es gibt
 kein Helden-XP und kein Heldenlevel, nur XP und Level je Stat.
 
-## Malus bei Nichterledigung
+## Ein Tag ohne Aufgabe
 
-Die Regel gilt pro Stat und pro Tag, an dem die zugehörige Tagesaufgabe weder
-erledigt noch (ab Phase 2) durch eine Talentübung desselben Bereichs ersetzt wurde.
+**Seit 5.31 kostet ein ausgelassener Tag nichts** (so gewünscht, 2.12.2026): Ein Wert wächst
+nur durch die eigenen Übungen; bleibt eine Aufgabe liegen, wächst er an diesem Tag nicht.
+Es gibt keinen Abzug, kein Absinken und keinen Hinweis am Tag danach mehr. Gezählt werden
+ausgelassene Tage weiter, aber nur für die Stufen der Übungen (nach je 7 Fehltagen in Folge
+eine Stufe leichter, siehe oben), denn der Körper vergisst, was er nicht übt.
 
-| Tag | Wirkung |
-| --- | --- |
-| 1 | kein Zuwachs, kein Abzug |
-| 2 bis 7 | Malus = 0,25 × durchschnittlicher Tagesgewinn |
-| ab Tag 8 | Malus = 1,0 × durchschnittlicher Tagesgewinn |
-
-**Bezugsgröße.** Der durchschnittliche XP-Gewinn dieses Stats über die letzten
-sieben aktiven Tage (Tage, an denen die Aufgabe erledigt wurde). Gibt es noch keine
-sieben, zählen die vorhandenen; gibt es keinen, ist der Malus 0. Auf ganze XP gerundet.
-
-**Einheitlicher Faktor für alle vier Stats.**
-
-**Der Stat kann sinken.** Läuft die XP-Leiste leer, fällt der Stat eine Stufe und die
-Leiste läuft dort weiter rückwärts.
-
-**Bodensatz: 60 % des jemals höchsten erreichten Levels**, als Level mit
-Nachkommastelle: 60 % von 3 = 1,8, also Level 1 mit zu 80 % gefüllter Leiste. Wer 30
-erreicht hat, fällt nie unter 18. **Untergrenze:** Level 1, 0 XP.
-
-Die Anzeige nennt ausgelassene Tage „Pause“, mit dem Abzug (z. B. „−5 Kraft“).
-
-**Hinweis am Tag danach** (so gewünscht, `js/ui/daynote.js`). Ist eine Aufgabe gestern
-liegen geblieben und würde es den Wert etwas kosten, wenn sie auch heute liegen bleibt
-(also nicht am ersten Tag in Folge, nicht am Bodensatz, nicht ohne bisherigen Gewinn;
-`atStake` aus `js/replay.js`), erscheint beim ersten Öffnen des Tages einmal ein Fenster,
-nach den Neuigkeiten und dem Alter: die Zeichen der betroffenen Werte, „Gestern blieb die
-Aufgabe für Kraft liegen“ (mehrere: „Gestern blieben die Aufgaben für Kraft und
-Gelassenheit liegen“, alle vier: „Gestern blieb das Tageswerk liegen“), darunter „Ein Tag
-Pause kostet nichts. Bleibt sie heute auch liegen, verliert dein Envoy ab morgen etwas von
-dem, was er sich bei Kraft erarbeitet hat.“ Den ersten Satz nur, wenn gestern der erste
-Tag ohne die Aufgabe war. Knöpfe „Später“ und „Zum Tageswerk“; Esc oder ein Tipp daneben
-schließt es. Einmal am Tag je Gerät (`dayNote` in den Einstellungen des Geräts). Sachlich,
-ohne Ausrufezeichen und ohne Zahl.
+**Vorher** galt ein Malus je Stat und ausgelassenem Tag (Tag 1 nichts, Tag 2 bis 7 ein
+Viertel, ab Tag 8 der ganze durchschnittliche Tagesgewinn der letzten sieben aktiven Tage),
+ein Wert konnte dabei eine Stufe fallen, nie unter 60 % des höchsten Levels (Bodensatz).
+Diese Abzüge bleiben für die Tage bis einschließlich 1.12.2026 stehen (`MALUS_LAST_DAY` in
+`js/config.js`; so gewünscht: ab heute, nicht rückwirkend, damit kein Wert springt). Der
+Verlauf eines Werts nennt ausgelassene Tage „Pause“; das Fenster eines Werts zeigt das
+höchste Level nur noch, wenn es über dem jetzigen liegt.
 
 ### Tagesgrenze
 
 Ein Tag beginnt um 3:00 Uhr Ortszeit. Ein Tag gilt als abgeschlossen, sobald der
-nächste beginnt; erst dann greift der Malus.
+nächste beginnt.
 
 ## Talentbaum (Phase 2)
 
@@ -1517,8 +1492,7 @@ zu dem sie erledigt wurde, für eine Sammel-Expedition der des Aufbruchs. Die Ta
 nennt ihn mit Uhrzeit, solange er läuft.
 
 Der Bonus aufs Tageswerk wird auf die Punkte der Übung gerechnet und gerundet (14 → 15,
-20 → 22, 28 → 31); als Zahl angezeigt wird der Gewinn nicht (siehe Anzeige). Da der Malus am
-durchschnittlichen Tagesgewinn hängt, wirkt der kurze Bonus dort kaum nach.
+20 → 22, 28 → 31); als Zahl angezeigt wird der Gewinn nicht (siehe Anzeige). 
 
 Weitere Erfolge (etwa „100 Steine gesammelt“, „an jedem Slot ein Teil“, später auch für
 echte Summen wie „100 km spaziert“) und Freischaltungen über Erfolge folgen nach dem
@@ -1589,8 +1563,8 @@ Liste der Profile teilt sich das Gerät.
 ## Speicherung, Abgleich, Veröffentlichung
 
 Gespeichert wird eine Liste von Ereignissen, nie ein fertiger Spielstand. Der Stand
-wird bei jedem Start aus dieser Liste neu berechnet, Tag für Tag, inklusive Malus,
-Bodensatz, Energie und Welt. Auch Name und Aussehen des Envoy sind ein Ereignis
+wird bei jedem Start aus dieser Liste neu berechnet, Tag für Tag, mit Energie und
+Welt (und für die Tage bis 1.12.2026 mit dem damaligen Malus). Auch Name und Aussehen des Envoy sind ein Ereignis
 (`envoy`), damit sie auf allen Geräten gleich sind.
 
 `sync.php` hält für jedes Konto eine eigene Liste und gleicht sie zwischen den Geräten
@@ -1610,9 +1584,7 @@ auf den IONOS-Webspace, in zwei Ordner:
   Leiste hinaus, damit sich das Aufwerten ohne hohe Ausdauer ausprobieren lässt), „+25
   Stein“, „+25 Pilzholz“, „+50 Bannsplitter“, „Plan finden“ (der nächste noch nicht
   gefundene der erreichten Lagerstufen), „Expedition beenden“ (Ereignis `test`;
-  Material nur so viel, wie passt) und „Hinweis: Tageswerk liegen geblieben“ (zeigt den
-  Hinweis am Tag danach, als wären Kraft und Gelassenheit gestern liegen geblieben),
-  damit sich alles ohne Warten ausprobieren lässt, dazu
+  Material nur so viel, wie passt), damit sich alles ohne Warten ausprobieren lässt, dazu
   „Kleiderkammer“: öffnet die Seite der Kleiderkammer auf claude.ai, auf iPad und Telefon
   in Safari statt in der Claude-App (Adresse mit `x-safari-https`, ab iOS 17), und „Link
   kopieren“ für die Adressleiste von Safari (beides auch schon vor dem ersten Envoy). In
@@ -1659,10 +1631,10 @@ erscheint so beim nächsten Öffnen, statt dass ein Gerät eine alte Kopie weite
 | Arena | Forderungsrangliste mit Abbildern, Kämpfe vom Server entschieden, ohne Energie (seit 5.13); Stärke = Tage mit erledigter Aufgabe in den letzten 28 Tagen je Bereich (Fleiß, nicht Begabung); Ruhm als eigene Währung (Farben, Titel) |
 | Berichte | jeder nur einmal, auch über Geräte hinweg |
 | Lange Pause | nach je 7 Fehltagen jede Übung des Bereichs eine Stufe runter |
-| Krankheitsmodus | Stufe 1, Übungen ohne Stufen halbe Zeit, 14 XP, zählt nicht für die Stufen, kein Malus-Erlass |
+| Krankheitsmodus | Stufe 1, Übungen ohne Stufen halbe Zeit, 14 XP, zählt nicht für die Stufen |
+| Ausgelassener Tag | kostet seit 5.31 nichts, bringt nichts (Malus nur bis 1.12.2026) |
 | Plateau | ergibt sich aus der Levelkurve, Formel unverändert |
 | Tabellenwerte der Levelkurve | so, wie die Formel rechnet (304, 756, 2755) |
-| Bodensatz | Level mit Nachkommastelle |
 | Tagesgrenze | 3:00 Uhr |
 | Slots | 6, kein Gürtel, keine Schulterstücke, kein Waffen-Slot; Accessoire statt Umhang |
 | Ebene je Teil | wählbar (Spalte `ebene`), sonst die Stelle des Slots; seit 5.22 je Stück nach vorn oder hinten (Ereignis `lage`) |
@@ -1692,7 +1664,7 @@ erscheint so beim nächsten Öffnen, statt dass ein Gerät eine alte Kopie weite
 | Mehr sammeln als tragbar | geht nicht: + stoppt an der Grenze und sagt warum (statt hinterher etwas liegen lassen zu müssen) |
 | Lagerfeuer | die erste Quest: 8 Stein, 2 Pilzholz, 2 Energie; macht Lagerstufe 1 |
 | Hygge | Summe der Einrichtungen und der Deko; ab Stufe 2 reichen die Einrichtungen allein nicht; als Zahl auf dem Bild, ohne Fortschrittsanzeige |
-| Test-Knöpfe | am Schild „Test“ oben links, schwebend über der Seite (verschiebt nichts): Energie auffüllen, +50 Energie (über die Leiste hinaus, zum Aufwerten), +25 Stein, +25 Pilzholz, +50 Bannsplitter, Plan finden (ab Lagerstufe 2), Expedition beenden, Hinweis: Tageswerk liegen geblieben, Kleiderkammer öffnen (in Safari) und ihren Link kopieren; nur in der Testfassung |
+| Test-Knöpfe | am Schild „Test“ oben links, schwebend über der Seite (verschiebt nichts): Energie auffüllen, +50 Energie (über die Leiste hinaus, zum Aufwerten), +25 Stein, +25 Pilzholz, +50 Bannsplitter, Plan finden (ab Lagerstufe 2), Expedition beenden, Kleiderkammer öffnen (in Safari) und ihren Link kopieren; nur in der Testfassung |
 | Bilder beim Neuzeichnen | schon geladene Bilder werden übernommen statt neu geladen, damit nichts aufblitzt (Kleidung des Envoy, Karte) |
 | Formen | Knöpfe und Anzeigen kreisrund oder rechteckig, nicht oval |
 | Lagerbild | nach Stufe und Tageszeit (Sonnenstand) |

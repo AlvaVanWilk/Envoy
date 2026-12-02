@@ -23,7 +23,7 @@ function helpPanel() {
   return h('div', { class: 'panel help-panel', id: 'tageswerk-hilfe' },
     h('p', {}, 'Das Tageswerk sind vier Aufgaben, eine für jeden Wert des Envoy. Die App gibt sie vor, auch wie schwer sie sind.'),
     h('p', {}, 'Nur das Tageswerk stärkt den Envoy. Jede erledigte Aufgabe bringt ihrem Wert Fortschritt; ist der Ring am Portrait voll, steigt der Wert um ein Level.'),
-    h('p', {}, 'Bleibt eine Aufgabe länger als einen Tag liegen, sinkt ihr Wert langsam. Ganz verloren geht er nie.'),
+    h('p', {}, 'Bleibt eine Aufgabe liegen, wächst ihr Wert an dem Tag nicht. Verloren geht nichts.'),
     h('a', { class: 'btn text small', href: '#handbuch/anleitung/tageswerk' }, icon(UI_ICONS.book), 'Mehr im Handbuch'));
 }
 

@@ -1,7 +1,7 @@
 // Fixed values of the game. Everything the rules depend on lives here,
 // so it can be checked in one place against docs/spezifikation.md.
 
-export const APP_VERSION = '5.30.0';
+export const APP_VERSION = '5.31.0';
 
 // Pictures are asked for with the version of the app, so after an update a
 // device fetches a new drawing instead of showing an old copy it kept.
@@ -25,7 +25,11 @@ export const STAT_IDS = STATS.map((s) => s.id);
 export const STAT_MIN_LEVEL = 1;
 export const STAT_MAX_LEVEL = 100;
 
-// Malus per stat and missed day (day 1 = first missed day in a row).
+// Malus per stat and missed day (day 1 = first missed day in a row). Only for
+// the days up to MALUS_LAST_DAY: since then a day without the task costs
+// nothing, it only brings nothing (so wished). The days before keep what
+// they cost, so no value jumps (so wished).
+export const MALUS_LAST_DAY = '2026-12-01';
 export const MALUS_GRACE_DAYS = 1;         // day 1: nothing
 export const MALUS_SMALL_UNTIL_DAY = 7;    // days 2..7: small factor
 export const MALUS_SMALL_FACTOR = 0.25;

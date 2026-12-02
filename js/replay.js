@@ -2,17 +2,18 @@
 // It walks through every calendar day from the first event until today:
 //   1. apply the day's events in the order they happened: XP for finished
 //      tasks, the stages of their exercises, and everything done in the world
-//   2. when the day is over: malus for every stat whose task was not done,
-//      then take off equipment whose requirements are no longer met.
+//   2. when the day is over: for every stat whose task was not done, the
+//      malus of the days up to MALUS_LAST_DAY (since then such a day costs
+//      nothing), then take off equipment whose requirements are no longer met.
 // Achievements are checked along the way; a bonus they give counts from
 // the moment they were reached.
 // Same events + same catalog = same result on every device.
 
 import {
   STAT_IDS, MALUS_AVERAGE_WINDOW, INTENSITY_UP_AFTER, INTENSITY_DOWN_AFTER, CHILD_UP_AFTER,
-  INTENSITY_DOWN_AFTER_MISSED_DAYS, TOO_MUCH, rulesOf,
+  INTENSITY_DOWN_AFTER_MISSED_DAYS, TOO_MUCH, rulesOf, MALUS_LAST_DAY,
 } from './config.js';
-import { addXp, removeXp, malusFactor, average, toPosition } from './formulas.js';
+import { addXp, removeXp, malusFactor, average } from './formulas.js';
 import { dayRange, addDays, morningMs } from './days.js';
 import { compareEvents } from './events.js';
 import { initialWorld, applyWorldEvent, restFromTask, checkEquipment, advance, wakeUp } from './world/worldstate.js';
@@ -40,11 +41,12 @@ function initialIntensity(catalog) {
   return intensity;
 }
 
-// A day without the task of a stat: the Malus (nothing on the first day in a
-// row), never below the floor (see removeXp).
-function missedDay(before, gains) {
+// A day without the task of a stat: up to MALUS_LAST_DAY the Malus (nothing
+// on the first day in a row), never below the floor (see removeXp); since
+// then nothing. The days in a row are counted all the same (see below).
+function missedDay(before, gains, day) {
   const missed = before.missed + 1;
-  const malus = Math.round(malusFactor(missed) * average(gains));
+  const malus = day > MALUS_LAST_DAY ? 0 : Math.round(malusFactor(missed) * average(gains));
   return { missed, malus, after: malus > 0 ? removeXp(before, malus) : before };
 }
 
@@ -102,7 +104,6 @@ export function replay(events, catalog, today, now = Date.now()) {
   let sick = false;
   let todayDone = {};
   let todayParts = {};              // stat -> { row id: { id, antwort } }: exercises done of a task not done yet
-  let atStake = {};                 // stat -> what it would lose by tomorrow if today's task stays undone
 
   const firstEvent = sorted.find((e) => e.d <= today);
   const firstDay = firstEvent ? firstEvent.d : today;
@@ -188,14 +189,6 @@ export function replay(events, catalog, today, now = Date.now()) {
     if (day === today) {
       todayDone = done;
       todayParts = Object.fromEntries(Object.entries(parts).filter(([stat]) => !done[stat]));
-      // Left undone today as well (a day after one without it), a task would
-      // cost its stat something: so much of a level.
-      for (const stat of STAT_IDS) {
-        if (done[stat]) continue;
-        const { after } = missedDay(stats[stat], recentGains[stat]);
-        const loss = toPosition(stats[stat].level, stats[stat].xp) - toPosition(after.level, after.xp);
-        if (loss > 0) atStake[stat] = loss;
-      }
       for (const stat of STAT_IDS) {
         if (done[stat]) history[stat].push({ day, kind: 'gain', xp: done[stat].gain, level: stats[stat].level, levelXp: stats[stat].xp });
       }
@@ -211,7 +204,7 @@ export function replay(events, catalog, today, now = Date.now()) {
         stats[stat] = { ...before, missed: 0 };
         if (day >= historyFrom) history[stat].push({ day, kind: 'gain', xp: done[stat].gain, level: before.level, levelXp: before.xp });
       } else {
-        const { missed, malus, after } = missedDay(before, recentGains[stat]);
+        const { missed, malus, after } = missedDay(before, recentGains[stat], day);
         stats[stat] = { ...after, missed };
         if (day >= historyFrom) history[stat].push({ day, kind: 'missed', missed, xp: -malus, level: after.level, levelXp: after.xp });
         // A long break lowers the stage of every exercise of the area, so
@@ -242,7 +235,6 @@ export function replay(events, catalog, today, now = Date.now()) {
     age: ageOn(world.envoy, today),
     todayDone,
     todayParts,
-    atStake,
     history,
     log,
     totals,
