@@ -347,7 +347,7 @@ export const game = {
   },
 
   // A talent of the Talentbaum (see talents/progress.js).
-  // was: 'versuch' with { etappe, wert, ok, warm?, auf? } (a warm-up and where it leaves the talent), 'rang' with { rang } (the Etappe it has from now on), 'ziel' with { an }, or 'titel' with { an } (the title of a Prüfung worn).
+  // was: 'versuch' with { etappe, wert, ok, warm?, auf? } (a warm-up and where it leaves the talent), 'rang' with { rang } (the Etappe it has from now on), 'ziel' with { an }, 'titel' with { an } (the title of a Prüfung worn), or 'kniff' with { an } (its Kniff carried).
   talent(id, was, more = {}) {
     this.add([this.event('talent', { talent: id, was, ...more })]);
   },

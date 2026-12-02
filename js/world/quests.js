@@ -27,6 +27,8 @@ export function conditionMet(c, ctx) {
     const row = ctx.catalog.dekoById.get(c.id);
     return Boolean(row) && planKnown(ctx.world, row);
   }
+  // a Prüfung of the Talentbaum passed, one of several (see wege.js)
+  if (c.type === 'talent') return c.ids.some((id) => (ctx.world.talente?.[id]?.rang || 0) >= 1);
   return false;
 }
 
@@ -46,6 +48,7 @@ export function describeCondition(c, ctx) {
   }
   if (c.type === 'hygge') return `${c.min} Hygge`;
   if (c.type === 'plan') return `Plan: ${ctx.catalog.dekoById.get(c.id)?.name || c.id}`;
+  if (c.type === 'talent') return c.text;
   return '';
 }
 

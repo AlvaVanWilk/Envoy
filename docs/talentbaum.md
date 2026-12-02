@@ -143,7 +143,33 @@ daran hängt:
 - die Ruhetage und wie die Tage gezählt werden
 - welche Talente es gibt, wie sie heißen, wo sie stehen und was ihre Etappen verlangen
 
+## Kniffe und Wege
+
+Was der Envoy von den Talenten hat (seit 5.32, so gewünscht: beides, drei Kniffe; bisher nur
+der Ast Bouldern, dazu der Klimmzug, den mehrere Äste teilen):
+
+- **Kniffe:** Jedes große Talent und jedes Meisterstück bringt, gemeistert, einen Kniff: eine
+  Bewegung aus der Sportart, die in der Welt wirkt, nie auf einen Wert. Entweder Zahlen wie die
+  Fähigkeiten der Kleidung (Schaden, Treffer, Ausweichen, Beruhigen, Wege, Erholung, Glück)
+  oder eine eigene Bewegung im Kampf: „Toter Punkt“ (der erste Schlag trifft sicher und
+  doppelt), „Fester Griff“ (nach einem Treffer schlägt der Geist manchmal nicht zurück), „An
+  einer Hand“ (einmal im Kampf bleibt er stehen, wo er fallen würde), „Am Problem bleiben“
+  (jeder Fehlschlag macht den nächsten Treffer wahrscheinlicher). Drei trägt der Envoy, nicht
+  während er unterwegs ist. Getragen und abgelegt wird auf der Karte des Talents oder neben der
+  Krone; die Envoy-Seite zeigt, was er trägt, im Kampf steht der Kniff, der gerade wirkt. In der
+  Arena zählen sie nicht (dort rechnet der Server nur mit Fleiß und Kleidung).
+- **Wege:** Eine Prüfung öffnet einen Ort auf der Karte, den nur erreicht, wer das wirklich
+  kann, und jeder über mehr als eine Sportart: die Steilwand (erste Prüfung im Bouldern oder in
+  Calisthenics) und der Adlerhorst (die zweite, dazu die Brücke über die Schlucht). Sie liegen
+  an Bergen, die die Karte schon zeigt, mit eigenen Quests und Geistern. Die Karte einer
+  Prüfung nennt ihren Weg. In der echten Fassung gibt es sie nicht (`withWege` nur im Test).
+
+Welche Kniffe es gibt, was sie tun, und welche Orte: Claudes Vorschlag, frei zu ändern.
+
 ## Was als Nächstes kommt
+
+Kniffe und Wege für die übrigen zwölf Äste, einer nach dem anderen.
+
 
 **Kleidung an den Prüfungen:** je Ast ein Stück, das mit der ersten Prüfung kommt und mit der
 zweiten besser wird (höhere Güte, stärkere Boni; eine zweite, reichere Zeichnung, wenn die
@@ -153,7 +179,7 @@ ihren Titel.
 
 ## Offen
 
-- **Was ein Talent im Spiel bewirkt** (außer Titel und Kleidung an den Prüfungen). Die Spezifikation sah von Anfang an vor, dass eine
+- **Was ein Talent im Spiel sonst noch bewirkt** (außer Titeln, Kleidung, Kniffen und Wegen). Die Spezifikation sah von Anfang an vor, dass eine
   Talentübung die Tagesaufgabe ihres Bereichs ersetzen kann und mehr zählt als die
   Grundübungen. Das ist nicht gebaut und wäre ein Eingriff in das Tageswerk.
 - **Wann der Talentbaum in die echte Fassung kommt**, und ob er dort erst aufgeht, wenn alle
@@ -205,10 +231,14 @@ Schild läuft, die Namen passen und jede Grundstufe ganz ins Fenster passt.
 | `js/ui/talentcard.js` | die Karte eines Talents, einer Sportart, der Krone |
 | `js/ui/talentglyphs.js` | die Zeichen der Talente |
 | `js/ui/sporticons.js` | die Zeichen der Sportarten |
+| `js/world/kniffe.js` | die Kniffe: welches Talent welchen bringt, was er tut |
+| `js/world/wege.js` | die Orte, die eine Prüfung öffnet, mit ihren Quests |
 | `tools/talentliste.mjs` | erzeugt `docs/talentbaum-liste.md` |
 | `tests/talents.test.mjs` | prüft Bäume, Etappen, Stufen und Zustand |
+| `tests/kniffe.test.mjs` | prüft Kniffe und Wege |
 
 Gespeichert wird das Ereignis `talent`: `{ talent, was: 'versuch', etappe, wert, ok }` hält
 einen Versuch fest (bei `ok` ist die Etappe genommen), `{ talent, was: 'rang', rang }` setzt die Etappe,
-`{ talent, was: 'ziel', an }` merkt ein Ziel. Ereignisse früherer Entwürfe mit anderem `was`
+`{ talent, was: 'ziel', an }` merkt ein Ziel, `{ talent, was: 'titel', an }` trägt einen Titel,
+`{ talent, was: 'kniff', an }` trägt einen Kniff (höchstens drei). Ereignisse früherer Entwürfe mit anderem `was`
 werden übergangen.

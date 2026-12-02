@@ -1799,6 +1799,7 @@ button.task-check:hover { color: var(--stat); }
 .fight-pop.is-hit { color: #ffb08f; font-size: 20px; }
 .fight-pop.is-miss { color: var(--text-2); font-size: 13px; }
 .fight-pop.is-calm { color: var(--gelassenheit); }
+.fight-pop.is-kniff { color: #f2c14e; font-family: "Cinzel", serif; }
 @keyframes pop-rise {
   0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
   18% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); }
@@ -3006,6 +3007,19 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
 .tm-name { font-family: 'Cinzel', serif; font-size: 18px; color: #f2c14e; }
 .tm-titles { display: flex; flex-wrap: wrap; gap: 8px; }
 .tm-titles .chip { display: inline-flex; align-items: center; gap: 6px; }
+.tm-kniff { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid rgba(242, 193, 78, 0.35); border-radius: 6px; background: rgba(242, 193, 78, 0.05); }
+.tm-kniff.is-on { border-color: rgba(242, 193, 78, 0.8); background: rgba(242, 193, 78, 0.1); }
+.tm-kniff-name { font-family: "Cinzel", serif; font-size: 17px; color: #f2c14e; }
+.tm-kniff-text { font-size: 14px; line-height: 1.45; color: var(--ivory-bright); }
+.tm-kniff-does { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.tm-kniff-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
+.tm-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.tm-slot { display: grid; align-content: start; gap: 3px; min-height: 64px; padding: 8px 10px; border: 1px dashed rgba(243, 233, 216, 0.25); border-radius: 6px; background: transparent; color: inherit; text-align: left; font: inherit; }
+.tm-slot.is-on { border: 1px solid rgba(242, 193, 78, 0.8); background: rgba(242, 193, 78, 0.1); cursor: pointer; }
+.tm-slot-name { font-family: "Cinzel", serif; font-size: 14px; color: #f2c14e; }
+.tm-slot-name.is-empty { color: var(--muted); font-family: inherit; }
+.tm-slot-does { font-size: 12px; line-height: 1.35; color: var(--muted); }
+@media (max-width: 560px) { .tm-slots { grid-template-columns: minmax(0, 1fr); } .tm-slot { min-height: 0; } }
 .tm-rows { display: grid; gap: 6px; }
 .tm-row {
   display: grid;

@@ -41,7 +41,7 @@
 //   talent   { talent, was, rang?, an?, etappe?, wert?, ok? }
 //                                             a talent of the Talentbaum (see talents/progress.js):
 //                                             was 'versuch' (a try at Etappe `etappe`: what was done, and
-//                                             whether it reached the goal; warm, auf: a warm-up of a cold talent), 'titel' (the title of a Prüfung worn), 'rang' (the Etappe it has from now
+//                                             whether it reached the goal; warm, auf: a warm-up of a cold talent), 'titel' (the title of a Prüfung worn), 'kniff' (its Kniff carried), 'rang' (the Etappe it has from now
 //                                             on), 'ziel' (marked as a goal; an: false takes the mark away).
 //                                             Earlier drafts wrote other kinds of `was`; those are passed over.
 //   place, unplace, build                     from earlier versions (furniture, extending the home); ignored now

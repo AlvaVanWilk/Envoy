@@ -42,7 +42,7 @@ export function talentMap(all, on) {
   let running = false;
   const draw = { ctx, scene, view, hits: [], redraw: () => start() };
 
-  const infoOf = (id) => stand?.byId.get(id) || { state: 'zu', rang: 0, max: 1, kann: false, ziel: false, tage: {}, versuche: [], ruhtBis: null, kalt: false, bestes: 0, getragen: false };
+  const infoOf = (id) => stand?.byId.get(id) || { state: 'zu', rang: 0, max: 1, kann: false, ziel: false, tage: {}, versuche: [], ruhtBis: null, kalt: false, bestes: 0, getragen: false, kniff: false };
   // (while its light is on the way, a talent still shows the rank it had)
   const rankShown = (id) => {
     const flight = flights.find((fl) => fl.item.id === id);

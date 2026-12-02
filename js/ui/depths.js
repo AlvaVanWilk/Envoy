@@ -184,8 +184,10 @@ const RESULT = {
 function roundText(r) {
   if (r.calm) return 'der Wächter kommt zur Ruhe';
   const blow = r.hit > 0 ? `Treffer −${r.hit}` : 'daneben';
-  if (r.taken > 0) return `${blow}, Gegentreffer −${r.taken}`;
-  return r.dodged ? `${blow}, ausgewichen` : blow;
+  const kniff = r.kniff ? ` (${r.kniff})` : '';
+  if (r.taken > 0) return `${blow}, Gegentreffer −${r.taken}${kniff}`;
+  if (r.held) return `${blow}, festgehalten${kniff}`;
+  return `${r.dodged ? `${blow}, ausgewichen` : blow}${kniff}`;
 }
 
 function fightPlay(outcome, game) {
@@ -207,6 +209,7 @@ function fightPlay(outcome, game) {
     line.textContent = `Runde ${r.n}: ${roundText(r)}`;
     if (r.calm) { spirit.classList.add('is-calmed'); pop(spirit, 'beruhigt', 'is-calm'); show(r); return; }
     if (r.hit > 0) { pop(spirit, `−${r.hit}`, 'is-hit'); shake(spirit); } else pop(spirit, 'daneben', 'is-miss');
+    if (r.kniff) pop(hero, r.kniff, 'is-kniff');
     life(spirit, r.monsterLife, outcome.monsterMax);
     timers.push(setTimeout(() => {
       if (r.taken > 0) { pop(hero, `−${r.taken}`, 'is-hit'); shake(hero); } else if (r.dodged) pop(hero, 'ausgewichen', 'is-miss');

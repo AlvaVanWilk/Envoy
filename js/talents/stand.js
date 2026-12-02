@@ -38,10 +38,11 @@ function isCold(node, rang, max, entry, today) {
 }
 
 // all: from talentTrees(). talents: world.talente. today: the day it is.
-// → { byId: Map id → { state, rang, max, kann, ziel, tage, versuche, ruhtBis, kalt, bestes, getragen }, shown: Map sportId → { tiers, near }, missing(id, sportId) }
+// → { byId: Map id → { state, rang, max, kann, ziel, tage, versuche, ruhtBis, kalt, bestes, getragen, kniff }, shown: Map sportId → { tiers, near }, missing(id, sportId) }
 //   kann: the next Etappe can be worked at; ruhtBis: the day it can be tried again, if it rests now
 //   kalt: begun, not mastered, and left alone too long: its last Etappe is asked for once more
-//   bestes: the most Etappen it ever had; getragen: its title (a Prüfung passed) is worn
+//   bestes: the most Etappen it ever had; getragen: its title (a Prüfung passed) is worn;
+//   kniff: its Kniff (see world/kniffe.js) is carried
 export function talentStates(all, talents, today = null) {
   const rankOf = (id) => Math.min(talents[id]?.rang || 0, all.places.get(id)[0].node.raenge.length);
   const unmet = (node) => node.needs.filter((need) => rankOf(need.id) < need.rang);
@@ -62,6 +63,7 @@ export function talentStates(all, talents, today = null) {
       kalt: isCold(places[0].node, rang, max, talents[id], today),
       bestes: Math.max(talents[id]?.bestes || 0, rang),
       getragen: Boolean(talents[id]?.titel) && rang >= max,
+      kniff: Boolean(talents[id]?.kniff) && rang >= max,
     });
   }
   const shown = new Map();

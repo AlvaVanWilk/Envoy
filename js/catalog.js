@@ -2,6 +2,7 @@
 // in data/ by tools/convert_data.py.
 
 import { DATA_FILES, STAT_IDS, versioned } from './config.js';
+import { withWege } from './world/wege.js';
 
 const EMPTY_WORLD = { places: [], monsters: [], quests: [], camp: { stages: [], facilities: [], pictures: {}, layers: [] }, deko: [] };
 
@@ -84,11 +85,12 @@ async function fetchJson(url) {
   return response.json();
 }
 
-export async function loadCatalog() {
+// wege: with the places of the Talentbaum (the test copy, see world/wege.js)
+export async function loadCatalog({ wege = false } = {}) {
   const [exerciseData, equipmentData, worldData] = await Promise.all([
     fetchJson(DATA_FILES.exercises),
     fetchJson(DATA_FILES.equipment),
     fetchJson(DATA_FILES.world),
   ]);
-  return buildCatalog(exerciseData, equipmentData, worldData);
+  return buildCatalog(exerciseData, equipmentData, wege ? withWege(worldData) : worldData);
 }

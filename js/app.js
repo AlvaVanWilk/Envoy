@@ -203,7 +203,7 @@ async function start() {
 
   let catalog;
   try {
-    catalog = await loadCatalog();
+    catalog = await loadCatalog({ wege: IS_TEST });
   } catch {
     showError('Die Spieldaten konnten nicht geladen werden.');
     return;

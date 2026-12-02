@@ -225,8 +225,10 @@ function updateFight(el, ft, t) {
 function roundText(r) {
   if (r.calm) return 'der Geist kommt zur Ruhe';
   const blow = r.hit > 0 ? `Treffer −${r.hit}` : 'daneben';
-  if (r.taken > 0) return `${blow}, Gegentreffer −${r.taken}`;
-  return r.dodged ? `${blow}, ausgewichen` : blow;
+  const kniff = r.kniff ? ` (${r.kniff})` : '';
+  if (r.taken > 0) return `${blow}, Gegentreffer −${r.taken}${kniff}`;
+  if (r.held) return `${blow}, festgehalten${kniff}`;
+  return `${r.dodged ? `${blow}, ausgewichen` : blow}${kniff}`;
 }
 
 export function pop(el, text, cls) {
@@ -248,6 +250,7 @@ function blows(scene, r, animate) {
   if (!animate) return;
   if (r.calm) { spirit.classList.add('is-calmed'); pop(spirit, 'beruhigt', 'is-calm'); return; }
   if (r.hit > 0) { pop(spirit, `−${r.hit}`, 'is-hit'); shake(spirit); } else pop(spirit, 'daneben', 'is-miss');
+  if (r.kniff) pop(hero, r.kniff, 'is-kniff');
   if (r.taken > 0) { setTimeout(() => { pop(hero, `−${r.taken}`, 'is-hit'); shake(hero); }, 450); }
   else if (r.dodged) setTimeout(() => pop(hero, 'ausgewichen', 'is-miss'), 450);
 }

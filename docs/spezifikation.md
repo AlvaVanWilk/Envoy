@@ -294,7 +294,13 @@ der Spieler nicht wirklich geschafft hat.
 - **Geteilte Talente** sind in jeder ihrer Sportarten dasselbe Talent.
 - **Zwei Ansichten:** die Krone (alle Äste um den Stamm, das Tageswerk, in drei Ringen) und
   ein Ast, Stufe über Stufe; was höher ist als das Fenster, lässt sich hochschieben.
-- Ein Talent bewirkt im Spiel noch nichts. Das Tageswerk bleibt, wie es ist.
+- **Kniffe und Wege** (5.32, so gewünscht: beides, drei Kniffe; bisher der Ast Bouldern): Ein
+  gemeistertes großes Talent oder Meisterstück bringt einen Kniff, der in der Welt wirkt, nie auf
+  einen Wert (Zahlen wie bei der Kleidung oder eine eigene Bewegung im Kampf); drei trägt der
+  Envoy, gewechselt wird nicht unterwegs; in der Arena zählen sie nicht. Eine Prüfung öffnet
+  einen Ort auf der Karte (Steilwand, Adlerhorst), jeder über mehr als eine Sportart; nur in der
+  Testfassung. Einzelheiten in `docs/talentbaum.md`.
+- Das Tageswerk bleibt, wie es ist.
 
 - **Titel** (5.30): Jede Prüfung bringt einen Titel hinter dem Namen („Mira im
   Gleichgewicht“); einer wird getragen, nur im Talentbaum, nie in der Arena.

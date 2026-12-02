@@ -2,17 +2,33 @@
 // Each round: with Gelassenheit the hero may calm a spirit (it dissolves),
 // otherwise the hero strikes (Beweglichkeit to hit, Kraft for damage),
 // then the spirit strikes back (Beweglichkeit to dodge). Ausdauer gives life.
+//
+// The Kniffe the hero carries can bring moves of their own (hero.arts, see
+// kniffe.js); a round in which one acted names it (round.kniff):
+//   ersterSchlag  the first blow hits for sure, twice as hard
+//   festhalten    after a hit, one time in four the spirit cannot strike back
+//   standhalten   once a fight, a blow that would fell him leaves him with 1
+//   lernen        every miss makes the next blow likelier to hit (+10 points)
 
 import { randomInt } from './rng.js';
 
 const MAX_ROUNDS = 12;
 const MONSTER_HIT = 0.75;
+const HOLD_CHANCE = 0.25;
+const LEARN_STEP = 0.1;
 
 // hero: result of fighter() plus the life left from an earlier fight.
 export function fight(hero, monster, rng) {
   const rounds = [];
+  const art = (kunst) => (hero.arts || []).find((a) => a.kunst === kunst) || null;
+  const first = art('ersterSchlag');
+  const hold = art('festhalten');
+  const stand = art('standhalten');
+  const learn = art('lernen');
   let heroLife = hero.life;
   let monsterLife = monster.leben;
+  let hitChance = hero.hit;
+  let stood = false;
 
   for (let n = 1; n <= MAX_ROUNDS; n += 1) {
     const round = { n };
@@ -24,13 +40,33 @@ export function fight(hero, monster, rng) {
       return { result: 'calmed', rounds, heroLife };
     }
 
-    round.hit = rng() < hero.hit ? hero.damage + randomInt(rng, 0, 2) : 0;
+    if (first && n === 1) {
+      round.hit = 2 * (hero.damage + randomInt(rng, 0, 2));
+      round.kniff = first.name;
+    } else {
+      round.hit = rng() < hitChance ? hero.damage + randomInt(rng, 0, 2) : 0;
+    }
+    if (learn && round.hit === 0) {
+      hitChance = Math.min(0.95, hitChance + LEARN_STEP);
+      round.kniff = learn.name;
+    }
     monsterLife = Math.max(0, monsterLife - round.hit);
     if (monsterLife > 0) {
-      const strikes = rng() < MONSTER_HIT;
-      const dodged = strikes && rng() < hero.dodge;
-      round.dodged = dodged;
-      round.taken = strikes && !dodged ? monster.kraft + randomInt(rng, 0, 1) : 0;
+      if (hold && round.hit > 0 && rng() < HOLD_CHANCE) {
+        round.held = true;
+        round.kniff = hold.name;
+        round.taken = 0;
+      } else {
+        const strikes = rng() < MONSTER_HIT;
+        const dodged = strikes && rng() < hero.dodge;
+        round.dodged = dodged;
+        round.taken = strikes && !dodged ? monster.kraft + randomInt(rng, 0, 1) : 0;
+      }
+      if (stand && !stood && round.taken >= heroLife && heroLife > 1) {
+        round.taken = heroLife - 1;
+        round.kniff = stand.name;
+        stood = true;
+      }
       heroLife = Math.max(0, heroLife - round.taken);
     }
     round.heroLife = heroLife;

@@ -12,6 +12,11 @@ import { sectionTitle } from './parts.js';
 import { plainName, STUFEN } from '../talents/tree.js';
 import { conditionText } from '../talents/bedingung.js';
 import { workPanel, lastSaid } from './talentwork.js';
+import { KNIFFE, KNIFF_SLOTS, wornKniffe } from '../world/kniffe.js';
+import { WEGE } from '../world/wege.js';
+
+// The places a Prüfung opens on the map (see world/wege.js).
+const wegeOf = (id) => WEGE.places.filter((p) => p.unlock.some((c) => c.type === 'talent' && c.ids.includes(id)));
 
 const KIND = { meister: 'Meisterstück', pruefung: 'Prüfung' };
 const statName = (id) => STATS.find((s) => s.id === id).name;
@@ -32,6 +37,33 @@ function titleLine(item, info, game) {
   return h('div', { class: 'tm-title-row' },
     h('p', { class: 'tm-title' }, h('span', { class: 'label' }, 'Titel'), h('b', {}, `${name} ${titel}`.trim())),
     h('button', { class: 'btn small', onclick: () => game.talent(item.id, 'titel', { an: !info.getragen }) }, info.getragen ? 'Ablegen' : 'Tragen'));
+}
+
+// Why a Kniff cannot be taken up now, or null.
+function kniffBlocked(game) {
+  const { world } = game.state;
+  if (world.expedition) return 'Unterwegs. Kniffe wechselt der Envoy am Lagerfeuer.';
+  if (wornKniffe(world).length >= KNIFF_SLOTS) return `Er trägt schon ${KNIFF_SLOTS} Kniffe. Lege erst einen ab.`;
+  return null;
+}
+const kniffToggle = (id, on, game) => game.talent(id, 'kniff', { an: on });
+
+// The Kniff a big talent brings: before, what it will be; mastered, carried or not.
+function kniffLine(item, info, game) {
+  const kniff = KNIFFE[item.id];
+  const mastered = info.state === 'gemeistert';
+  const blocked = mastered && !info.kniff ? kniffBlocked(game) : null;
+  const out = Boolean(game.state.world.expedition);
+  return h('div', { class: `tm-kniff${info.kniff ? ' is-on' : ''}` },
+    h('p', { class: 'label' }, mastered ? 'Kniff' : 'Bringt den Kniff'),
+    h('p', { class: 'tm-kniff-name' }, kniff.name),
+    h('p', { class: 'tm-kniff-text' }, kniff.text),
+    h('p', { class: 'tm-kniff-does' }, kniff.wirkt),
+    mastered ? h('div', { class: 'tm-kniff-actions' },
+      info.kniff
+        ? h('button', { class: 'btn small', disabled: out, onclick: () => kniffToggle(item.id, false, game) }, 'Ablegen')
+        : h('button', { class: 'btn primary small', disabled: Boolean(blocked), onclick: () => kniffToggle(item.id, true, game) }, 'Tragen'),
+      blocked || (info.kniff && out) ? h('p', { class: 'tm-how' }, blocked || 'Unterwegs. Kniffe wechselt der Envoy am Lagerfeuer.') : null) : null);
 }
 
 // item: a talent of the map's scene. map: from talentMap().
@@ -79,6 +111,9 @@ export function talentCard(item, map, game, { onClose, redraw }) {
     node.art === 'pruefung' && !done ? h('p', { class: 'tm-how' }, `Alles darunter kommt hier zusammen. Geschafft öffnet sich die ${STUFEN[node.stufe + 1]}.`) : null,
     node.text ? h('p', { class: 'tt-card-text' }, node.text) : null,
     node.titel ? titleLine(item, info, game) : null,
+    KNIFFE[item.id] ? kniffLine(item, info, game) : null,
+    wegeOf(item.id).length > 0 ? h('p', { class: 'tm-title' }, info.state === 'gemeistert' ? 'Hat einen Weg geöffnet: ' : 'Öffnet einen Weg: ',
+      h('b', {}, wegeOf(item.id).map((p) => p.name).join(', ')), '.') : null,
     step,
     ranks,
     h('div', { class: 'tm-actions' },
@@ -136,11 +171,35 @@ function titlesPanel(map, game) {
     })));
 }
 
-// Beside the map while the crown is whole: one's titles and goals, and the sports to step into.
+// The Kniffe learned: the ones carried in KNIFF_SLOTS places, the others to take up.
+function kniffePanel(map, game) {
+  const learned = [...map.scene.places.entries()]
+    .filter(([id]) => KNIFFE[id] && map.infoOf(id).state === 'gemeistert')
+    .map(([id, places]) => places[0]);
+  if (learned.length === 0) return null;
+  const carried = learned.filter((item) => map.infoOf(item.id).kniff);
+  const blocked = kniffBlocked(game);
+  const out = Boolean(game.state.world.expedition);
+  const slot = (item) => (item
+    ? h('button', { class: 'tm-slot is-on', type: 'button', disabled: out, onclick: () => kniffToggle(item.id, false, game), 'aria-label': `${KNIFFE[item.id].name} ablegen` },
+      h('span', { class: 'tm-slot-name' }, KNIFFE[item.id].name), h('span', { class: 'tm-slot-does' }, KNIFFE[item.id].wirkt))
+    : h('span', { class: 'tm-slot' }, h('span', { class: 'tm-slot-name is-empty' }, 'frei')));
+  const others = learned.filter((item) => !carried.includes(item));
+  return h('div', { class: 'panel tm-panel' },
+    sectionTitle('Kniffe'),
+    h('div', { class: 'tm-slots' }, Array.from({ length: KNIFF_SLOTS }, (_, i) => slot(carried[i]))),
+    others.length > 0 ? h('div', { class: 'tm-titles' }, others.map((item) => h('button', {
+      class: 'chip', type: 'button', disabled: Boolean(blocked), onclick: () => kniffToggle(item.id, true, game),
+    }, icon(sportIcon(item.sport)), KNIFFE[item.id].name))) : null,
+    blocked && (out || others.length > 0) ? h('p', { class: 'tm-how' }, out ? 'Unterwegs. Kniffe wechselt der Envoy am Lagerfeuer.' : 'Ein Tipp auf einen getragenen Kniff legt ihn ab.') : null);
+}
+
+// Beside the map while the crown is whole: one's titles, Kniffe and goals, and the sports to step into.
 export function crownPanel(map, game) {
   const goals = goalsOf(map, map.scene.sports);
   return [
     titlesPanel(map, game),
+    kniffePanel(map, game),
     goals.length > 0 ? h('div', { class: 'panel tm-panel' }, sectionTitle('Ziele'), h('div', { class: 'tm-rows' }, goals.map((item) => goalRow(item, map)))) : null,
     h('div', { class: 'tc-list' }, map.scene.sports.map((sport) => h('button', {
       class: 'tc-sport-card',

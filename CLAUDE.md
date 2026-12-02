@@ -197,8 +197,12 @@ Talentbaum bei allen vier Stats auf 10 (Inhalt folgt).
   sonst Claudes Vorschlag und dürfen sich frei ändern. Fest ist daran der Satz aus Punkt 2
   (der Envoy hat nichts geschafft, was der Spieler nicht wirklich geschafft hat) und dass er
   zum Stil von Envoy passt. Besprochen und noch nicht gebaut: je Ast ein Kleidungsstück an den Prüfungen (Wünsche
-  in der Kleiderkammer, Kennung `<slot>_talent_<ast>`; gebaut wird mit den Zeichnungen). Talente bewirken im Spiel
-  noch nichts; der Weg in die echte Fassung ist offen. Beschreibung in `docs/talentbaum.md`
+  in der Kleiderkammer, Kennung `<slot>_talent_<ast>`; gebaut wird mit den Zeichnungen). Kniffe und Wege (so gewünscht:
+  beides, drei Kniffe; 5.32, bisher Ast Bouldern): ein gemeistertes großes Talent oder
+  Meisterstück bringt einen Kniff, der in der Welt wirkt, nie auf einen Wert, drei getragen,
+  nicht unterwegs gewechselt, nicht in der Arena (`js/world/kniffe.js`); eine Prüfung öffnet
+  einen Ort auf der Karte, über mehr als eine Sportart (`js/world/wege.js`, nur im Test). Der
+  Weg in die echte Fassung ist offen. Beschreibung in `docs/talentbaum.md`
   (dort auch, was von der Nutzerin stammt und was nicht), alle Talente in
   `docs/talentbaum-liste.md` (erzeugt mit `node tools/talentliste.mjs`)
 - Rundgänge für die anderen Seiten (folgen später)

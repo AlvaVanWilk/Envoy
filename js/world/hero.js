@@ -1,12 +1,14 @@
-// What the hero can do in the world, derived from the four stats and the
-// abilities of worn equipment. Equipment never raises a stat; it only adds
-// abilities such as extra damage or dodging.
+// What the hero can do in the world, derived from the four stats, the
+// abilities of worn equipment and the Kniffe he carries (see kniffe.js).
+// Neither ever raises a stat; they only add abilities such as extra damage
+// or dodging.
 
 import {
   STAT_IDS, STAMINA_BASE, STAMINA_PER_AUSDAUER, STAMINA_REFILL_HOURS,
   STAMINA_BONUS_PER_GELASSENHEIT,
 } from '../config.js';
 import { facilityNow } from './camp.js';
+import { wornKniffe } from './kniffe.js';
 
 const EMPTY = { schaden: 0, treffer: 0, ausweichen: 0, beruhigen: 0, reise: 0, erholung: 0, glueck: 0 };
 
@@ -15,9 +17,19 @@ function addEffects(total, effects) {
   return total;
 }
 
-// All abilities from worn items: those of the piece (the table) and the
-// bonuses of this one piece (its Güte, see bonuses.js).
+// All abilities: those of the clothes, and those of the Kniffe carried
+// (kunst: the moves of their own in a fight, [{ kunst, name }]).
 export function effects(world, catalog) {
+  const total = clothingEffects(world, catalog);
+  const kniffe = wornKniffe(world);
+  for (const kniff of kniffe) addEffects(total, kniff.wirkung);
+  total.kunst = kniffe.filter((k) => k.kunst).map((k) => ({ kunst: k.kunst, name: k.name }));
+  return total;
+}
+
+// The abilities of worn items alone: those of the piece (the table) and the
+// bonuses of this one piece (its Güte, see bonuses.js).
+export function clothingEffects(world, catalog) {
   const total = { ...EMPTY };
   for (const inst of Object.values(world.equipped)) {
     const entry = world.items[inst];
@@ -79,6 +91,7 @@ export function fighter(stats, fx, monster) {
       ? clamp(0.04 + 0.04 * (stats.gelassenheit.level - monster.stufe) + fx.beruhigen / 100, 0, 0.5)
       : 0,
     luck: fx.glueck,
+    arts: fx.kunst || [],
   };
 }
 

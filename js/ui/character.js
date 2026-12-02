@@ -13,7 +13,8 @@ import { addDays, formatDayShort } from '../days.js';
 import { viewHead, sectionTitle, itemIcon, staminaBar, effectText, qualityClass, FIGHT_TIPS } from './parts.js';
 import { openSlot, openEntry, slotName } from './itemsheet.js';
 import { packBox } from './pack.js';
-import { fighter } from '../world/hero.js';
+import { fighter, clothingEffects } from '../world/hero.js';
+import { wornKniffe } from '../world/kniffe.js';
 import { effortOf } from '../world/arena.js';
 import { arena } from '../arena.js';
 
@@ -38,6 +39,7 @@ export function renderCharacter(game) {
           STATS.map((st) => statRow(st.id, s.stats[st.id], { onclick: () => openStatDetail(st.id, game) }))),
         worldPanel(game),
         fightPanel(game),
+        kniffePanel(game),
         arenaPanel(game))));
 }
 
@@ -59,7 +61,7 @@ function slotTile(slotId, game) {
 // The Energie, and what the clothes give besides the fight.
 const WORLD_BONUSES = ['erholung', 'glueck', 'reise'];
 function worldPanel(game) {
-  const fx = game.ctx().fx;
+  const fx = clothingEffects(game.state.world, game.catalog);
   const bonuses = WORLD_BONUSES.filter((k) => fx[k]);
   return h('section', { class: 'panel' },
     sectionTitle('In der Welt'),
@@ -89,7 +91,17 @@ function fightPanel(game) {
       row('Treffer', percent(now.hit), extra(now.hit, bare.hit, percent), FIGHT_TIPS.treffer),
       row('Ausweichen', percent(now.dodge), extra(now.dodge, bare.dodge, percent), FIGHT_TIPS.ausweichen),
       row('Beruhigen', percent(now.calm), extra(now.calm, bare.calm, percent), FIGHT_TIPS.beruhigen)),
-    h('p', { class: 'muted gear-note' }, 'Gegen einen Geist der Stufe 1. ', h('span', { class: 'gear-part' }, '+'), ' kommt von der Kleidung.'));
+    h('p', { class: 'muted gear-note' }, 'Gegen einen Geist der Stufe 1. ', h('span', { class: 'gear-part' }, '+'),
+      wornKniffe(game.state.world).length > 0 ? ' kommt von Kleidung und Kniffen.' : ' kommt von der Kleidung.'));
+}
+
+// The Kniffe he carries (from the Talentbaum, see world/kniffe.js); only when there are any.
+function kniffePanel(game) {
+  const kniffe = wornKniffe(game.state.world);
+  if (kniffe.length === 0) return null;
+  return h('section', { class: 'panel' },
+    sectionTitle('Kniffe'),
+    h('dl', { class: 'facts' }, kniffe.map((k) => h('div', {}, h('dt', {}, k.name), h('dd', {}, k.wirkt)))));
 }
 
 // For the arena: the Fleiß (it decides every fight) and the bonuses of the
@@ -97,7 +109,7 @@ function fightPanel(game) {
 function arenaPanel(game) {
   if (!arena.open()) return null;
   const effort = effortOf(game.state);
-  const fx = game.ctx().fx;
+  const fx = clothingEffects(game.state.world, game.catalog);
   const bonuses = ARENA_FIGHT_BONUSES.filter((k) => fx[k]);
   return h('section', { class: 'panel arena-values' },
     sectionTitle('Arena'),
