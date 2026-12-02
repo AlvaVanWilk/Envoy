@@ -68,7 +68,7 @@ function buildPage(game, parts) {
     replaceChildren(map.card, card && !wide.matches ? card : null);
     replaceChildren(sideCard, card && wide.matches ? card : null);
     panel.hidden = Boolean(card) && wide.matches;
-    replaceChildren(panel, sport ? cards.sportPanel(sport, map) : cards.crownPanel(map));
+    replaceChildren(panel, sport ? cards.sportPanel(sport, map) : cards.crownPanel(map, game));
     map.redraw();
   };
   // On a phone the card is low: what is to be done next has to stand in it without scrolling.

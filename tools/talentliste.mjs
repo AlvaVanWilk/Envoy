@@ -32,7 +32,7 @@ for (const tree of trees) {
       const also = places.get(node.id).filter((place) => place.tree !== tree).map((place) => plainName(place.tree.sport.name)).join(', ');
       const kind = [KINDS[node.art], STAT_NAMES[node.wert]].filter(Boolean).join('; ');
       out += `- **${plainName(node.name)}** (${kind}): ${node.text}`
-        + `${builds ? ` Baut auf: ${builds}.` : ''}${also ? ` Auch in: ${also}.` : ''}\n`;
+        + `${builds ? ` Baut auf: ${builds}.` : ''}${also ? ` Auch in: ${also}.` : ''}${node.titel ? ` Titel: „${node.titel}“.` : ''}\n`;
       node.raenge.forEach((rank, i) => {
         out += `  ${i + 1}. ${rank.name ? `${rank.name}: ` : ''}${conditionText(rank.bedingung, rank.zusatz)}\n`;
       });

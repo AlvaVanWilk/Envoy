@@ -3004,6 +3004,13 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
 .tm-panel .tm-lehre { margin-top: 0; }
 .tm-count { font-size: 13.5px; color: var(--text-2); }
 .tm-how { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tm-title { font-size: 14px; line-height: 1.45; color: var(--ivory-bright); }
+.tm-title b { color: #f2c14e; font-weight: 600; }
+.tm-title .label { display: block; }
+.tm-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.tm-name { font-family: 'Cinzel', serif; font-size: 18px; color: #f2c14e; }
+.tm-titles { display: flex; flex-wrap: wrap; gap: 8px; }
+.tm-titles .chip { display: inline-flex; align-items: center; gap: 6px; }
 .tm-rows { display: grid; gap: 6px; }
 .tm-row {
   display: grid;

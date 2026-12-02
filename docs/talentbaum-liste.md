@@ -60,7 +60,7 @@ Atem, Form, Stille.
   1. Abheben: 5 s halten
   2. Halten: 15 s halten
   3. Halten: 30 s halten
-- **Erste Folge** (Prüfung; Beweglichkeit): Eine Folge aus allem, was diese Stufe lehrt, ohne Pause und ohne nachzusehen. Baut auf: alles dieser Stufe.
+- **Erste Folge** (Prüfung; Beweglichkeit): Eine Folge aus allem, was diese Stufe lehrt, ohne Pause und ohne nachzusehen. Baut auf: alles dieser Stufe. Titel: „im Gleichgewicht“.
   1. 20 min fließend, ohne Pause
 
 ### Aufbaustufe
@@ -92,7 +92,7 @@ Atem, Form, Stille.
   2. An der Wand: 60 s halten
   3. Aufschwingen: 8 von 10
   4. Frei: 10 s halten
-- **Lange Folge** (Prüfung; Gelassenheit): Eine ganze Stunde in Bewegung, mit allem, was diese Stufe lehrt. Baut auf: alles dieser Stufe.
+- **Lange Folge** (Prüfung; Gelassenheit): Eine ganze Stunde in Bewegung, mit allem, was diese Stufe lehrt. Baut auf: alles dieser Stufe. Titel: „aus der Mitte“.
   1. 60 min fließend, ohne Pause
 
 ### Leistungsstufe
@@ -167,7 +167,7 @@ Nichts als der eigene Körper.
   1. An der Wand: 30 s halten
   2. Frei: 30 s halten
   3. Lang: 2 min frei
-- **Erster Zirkel** (Prüfung; Kraft): Kniebeuge, Liegestütz, Rudern und Brett im Wechsel, ohne Pause zwischen den Übungen. Baut auf: alles dieser Stufe.
+- **Erster Zirkel** (Prüfung; Kraft): Kniebeuge, Liegestütz, Rudern und Brett im Wechsel, ohne Pause zwischen den Übungen. Baut auf: alles dieser Stufe. Titel: „mit eigenem Gewicht“.
   1. 3 Runden: 15 Kniebeugen, 10 Liegestütze, 10 Rudern, 45 s Brett
 
 ### Aufbaustufe
@@ -204,7 +204,7 @@ Nichts als der eigene Körper.
 - **Bogenschütze** (Kraft): Ein Liegestütz, bei dem ein Arm arbeitet und der andere lang zur Seite liegt. Baut auf: Dips (Etappe 2).
   1. Eng: 3 × 10
   2. Bogenschütze: 3 × 6 je Seite
-- **Großer Zirkel** (Prüfung; Kraft): Klimmzug, Dips, einbeinige Kniebeuge und L-Sitz im Wechsel, ohne Pause zwischen den Übungen. Baut auf: alles dieser Stufe.
+- **Großer Zirkel** (Prüfung; Kraft): Klimmzug, Dips, einbeinige Kniebeuge und L-Sitz im Wechsel, ohne Pause zwischen den Übungen. Baut auf: alles dieser Stufe. Titel: „über der Stange“.
   1. 3 Runden: 5 Klimmzüge, 8 Dips, 3 einbeinige Kniebeugen je Seite, 15 s L-Sitz
 
 ### Leistungsstufe
@@ -270,7 +270,7 @@ Der kürzeste Weg nach oben.
 - **Abklettern** (Gelassenheit): Oben angekommen wieder hinunterklettern, statt zu springen. Baut auf: Abspringen (Etappe 1).
   1. 5 Boulder abgeklettert
   2. 10 Boulder abgeklettert, in einer Einheit
-- **Fünfter Grad** (Prüfung; Kraft): Ein Boulder im fünften Grad nach dem anderen, sauber gestiegen und abgeklettert. Baut auf: alles dieser Stufe.
+- **Fünfter Grad** (Prüfung; Kraft): Ein Boulder im fünften Grad nach dem anderen, sauber gestiegen und abgeklettert. Baut auf: alles dieser Stufe. Titel: „mit Kreide an den Händen“.
   1. 5 × 5C in einer Einheit, jeder abgeklettert
 
 ### Aufbaustufe
@@ -300,7 +300,7 @@ Der kürzeste Weg nach oben.
 - **Dynamik** (Kraft): Der Zug kommt aus den Beinen, die Hand fängt im toten Punkt. Baut auf: Hooks (Etappe 1).
   1. Schnapper: 7 von 10 Zügen aus dem Schwung gefangen
   2. Sprung: 5 von 10, beide Füße lösen sich
-- **Sechs B** (Prüfung; Kraft): Drei Boulder im Grad 6B an einem Tag, einer davon draußen. Baut auf: alles dieser Stufe.
+- **Sechs B** (Prüfung; Kraft): Drei Boulder im Grad 6B an einem Tag, einer davon draußen. Baut auf: alles dieser Stufe. Titel: „aus dem Überhang“.
   1. 3 × 6B an einem Tag, einer am Fels
 
 ### Leistungsstufe
@@ -365,7 +365,7 @@ Gewicht, das mitwächst.
   1. 3 × 10 mit 20 kg
   2. 3 × 10 mit 30 kg
   3. 3 × 10 mit 40 kg
-- **Ganzer Plan** (Prüfung; Kraft): Ein ganzer Trainingsplan an den Geräten, jede Übung mit dem Gewicht ihrer letzten Etappe. Baut auf: alles dieser Stufe.
+- **Ganzer Plan** (Prüfung; Kraft): Ein ganzer Trainingsplan an den Geräten, jede Übung mit dem Gewicht ihrer letzten Etappe. Baut auf: alles dieser Stufe. Titel: „von der Hantelbank“.
   1. 60 min mit allen Übungen dieser Stufe, 3 Sätze je Übung
 
 ### Aufbaustufe
@@ -400,7 +400,7 @@ Gewicht, das mitwächst.
 - **Einarmiges Rudern** (Kraft): Ein Knie und eine Hand auf der Bank, die Hantel zieht zur Hüfte. Baut auf: Klimmzug (Etappe 2).
   1. 3 × 10 mit 10 kg je Seite
   2. 3 × 10 mit 14 kg je Seite
-- **Die Stange** (Prüfung; Kraft): Kniebeuge, Kreuzheben und Drücken mit der leeren Langhantel, jede Wiederholung wie im Lehrbuch. Baut auf: alles dieser Stufe.
+- **Die Stange** (Prüfung; Kraft): Kniebeuge, Kreuzheben und Drücken mit der leeren Langhantel, jede Wiederholung wie im Lehrbuch. Baut auf: alles dieser Stufe. Titel: „mit der Langhantel“.
   1. 3 × 8 mit 20 kg in Kniebeuge, Kreuzheben und Bankdrücken
 
 ### Leistungsstufe
@@ -466,7 +466,7 @@ Eine Kugel, viele Wege.
 - **Aufstehen** (groß; Kraft): Vom Liegen in den Stand und zurück, die Kugel bleibt die ganze Zeit über dem Kopf. Baut auf: Kreisen.
   1. Mit Schuh: 5 je Seite, ein Schuh auf der Faust
   2. 5 × 8 kg je Seite
-- **Hundert Schwünge** (Prüfung; Ausdauer): Hundert Schwünge gegen die Uhr, jeder so sauber wie der erste. Baut auf: alles dieser Stufe.
+- **Hundert Schwünge** (Prüfung; Ausdauer): Hundert Schwünge gegen die Uhr, jeder so sauber wie der erste. Baut auf: alles dieser Stufe. Titel: „mit der Kugel“.
   1. 100 × 12 kg in 5:00
 
 ### Aufbaustufe
@@ -492,7 +492,7 @@ Eine Kugel, viele Wege.
 - **Drücken** (groß; Kraft): Von der Brust gerade nach oben, die Knie bleiben gestreckt. Baut auf: Windmühle (Etappe 1).
   1. 3 × 5 mit 8 kg je Seite
   2. 3 × 5 mit 12 kg je Seite
-- **Reißtest** (Prüfung; Ausdauer): Hundertmal reißen in fünf Minuten, die Hand darf wechseln. Baut auf: alles dieser Stufe.
+- **Reißtest** (Prüfung; Ausdauer): Hundertmal reißen in fünf Minuten, die Hand darf wechseln. Baut auf: alles dieser Stufe. Titel: „aus Gusseisen“.
   1. 100 × 12 kg in 5:00
 
 ### Leistungsstufe
@@ -545,7 +545,7 @@ Schritt für Schritt, weiter.
   3. Fünf Minuten: 4 × 5 min laufen, dazwischen 2 min gehen
   4. Zehn Minuten: 2 × 10 min laufen, dazwischen 2 min gehen
   5. Am Stück: 30 min am Stück
-- **Fünf Kilometer** (Prüfung; Ausdauer): Fünf Kilometer ohne Gehpause, so langsam wie nötig. Baut auf: alles dieser Stufe.
+- **Fünf Kilometer** (Prüfung; Ausdauer): Fünf Kilometer ohne Gehpause, so langsam wie nötig. Baut auf: alles dieser Stufe. Titel: „auf leichten Sohlen“.
   1. 5 km am Stück
 
 ### Aufbaustufe
@@ -577,7 +577,7 @@ Schritt für Schritt, weiter.
 - **Hügelsprints** (Kraft): Bergauf mit voller Kraft, hinunter gehen. Baut auf: Gelände (Etappe 1).
   1. 6 × 10 s bergauf
   2. 8 × 15 s bergauf
-- **Halbmarathon** (Prüfung; Ausdauer): 21,1 Kilometer ohne Gehpause. Baut auf: alles dieser Stufe.
+- **Halbmarathon** (Prüfung; Ausdauer): 21,1 Kilometer ohne Gehpause. Baut auf: alles dieser Stufe. Titel: „der langen Strecke“.
   1. 21,1 km am Stück
 
 ### Leistungsstufe
@@ -633,7 +633,7 @@ Weit gehen, hoch gehen, ankommen.
   1. Beidbeinig: 3 × 20
   2. Einbeinig: 3 × 10 je Seite
   3. Einbeinig: 3 × 20 je Seite
-- **Zwanzig Kilometer** (Prüfung; Ausdauer): Ein langer Tag zu Fuß, mit eigenem Proviant und ohne Abkürzung. Baut auf: alles dieser Stufe.
+- **Zwanzig Kilometer** (Prüfung; Ausdauer): Ein langer Tag zu Fuß, mit eigenem Proviant und ohne Abkürzung. Baut auf: alles dieser Stufe. Titel: „vom langen Weg“.
   1. 20 km mit 500 Hm an einem Tag
 
 ### Aufbaustufe
@@ -657,7 +657,7 @@ Weit gehen, hoch gehen, ankommen.
 - **Weite Wege** (groß; Ausdauer): Vom ersten Licht bis in den Abend. Baut auf: Marschtempo (Etappe 1).
   1. 25 km an einem Tag
   2. 30 km an einem Tag
-- **Zwei Tage** (Prüfung; Ausdauer): Zwei Tage hintereinander unterwegs, alles Nötige auf dem Rücken. Baut auf: alles dieser Stufe.
+- **Zwei Tage** (Prüfung; Ausdauer): Zwei Tage hintereinander unterwegs, alles Nötige auf dem Rücken. Baut auf: alles dieser Stufe. Titel: „mit allem auf dem Rücken“.
   1. 2 Tage, je 20 km mit Gepäck
 
 ### Leistungsstufe
@@ -708,7 +708,7 @@ Weiter, als die Beine allein tragen.
   2. Enge Kehre: 5 von 5 auf 3 m Breite
 - **Akku einteilen** (Gelassenheit): Mit der Unterstützung haushalten, damit sie bis nach Hause reicht. Baut auf: Eigene Kraft (Etappe 1).
   1. 40 km mit einer halben Ladung
-- **Fünfzig Kilometer** (Prüfung; Ausdauer): Ein Ausflug, der den Tag füllt: hin, Pause, zurück. Baut auf: alles dieser Stufe.
+- **Fünfzig Kilometer** (Prüfung; Ausdauer): Ein Ausflug, der den Tag füllt: hin, Pause, zurück. Baut auf: alles dieser Stufe. Titel: „auf zwei Rädern“.
   1. 50 km an einem Tag
 
 ### Aufbaustufe
@@ -729,7 +729,7 @@ Weiter, als die Beine allein tragen.
 - **Trittfrequenz** (Ausdauer): Ein leichter Gang und schnelle Beine statt schwerer Tritte. Baut auf: Hausrunde (Etappe 1).
   1. 15 min mit 80 Umdrehungen in der Minute
   2. 30 min mit 85 Umdrehungen in der Minute
-- **Hundert Kilometer** (Prüfung; Ausdauer): Hundert Kilometer an einem Tag, mit einer Ladung oder einer Pause zum Laden. Baut auf: alles dieser Stufe.
+- **Hundert Kilometer** (Prüfung; Ausdauer): Hundert Kilometer an einem Tag, mit einer Ladung oder einer Pause zum Laden. Baut auf: alles dieser Stufe. Titel: „der hundert Kilometer“.
   1. 100 km an einem Tag
 
 ### Leistungsstufe
@@ -774,7 +774,7 @@ Im Wasser zu Hause.
 - **Rücken** (Ausdauer): Die Hüfte oben, der Blick zur Decke, die Arme wechseln sich ab. Baut auf: Wassergefühl (Etappe 2).
   1. 25 m
   2. 50 m
-- **Fünfhundert Meter** (Prüfung; Ausdauer): Fünfhundert Meter am Stück, die Lagen dürfen wechseln, der Rand bleibt unberührt. Baut auf: alles dieser Stufe.
+- **Fünfhundert Meter** (Prüfung; Ausdauer): Fünfhundert Meter am Stück, die Lagen dürfen wechseln, der Rand bleibt unberührt. Baut auf: alles dieser Stufe. Titel: „mit nassem Haar“.
   1. 500 m am Stück
 
 ### Aufbaustufe
@@ -802,7 +802,7 @@ Im Wasser zu Hause.
   2. 9 von 10
 - **Vier Lagen** (Ausdauer): Delfin, Rücken, Brust, Kraul: je eine Bahn. Baut auf: Delfin.
   1. 100 m Lagen
-- **Zwei Kilometer** (Prüfung; Ausdauer): Zweitausend Meter am Stück, mit Wenden. Baut auf: alles dieser Stufe.
+- **Zwei Kilometer** (Prüfung; Ausdauer): Zweitausend Meter am Stück, mit Wenden. Baut auf: alles dieser Stufe. Titel: „der vielen Bahnen“.
   1. 2000 m am Stück
 
 ### Leistungsstufe
@@ -857,7 +857,7 @@ Ein Ball, ein Feld, ein Gegenüber.
 - **Volley** (Beweglichkeit): Vor dem Aufspringen, mit kurzer Bewegung nach vorn. Baut auf: Ballgefühl.
   1. Am Stück: 10 Volleys zu zweit
   2. Ins Ziel: 7 von 10 in eine Hälfte
-- **Ballwechsel** (Prüfung; Ausdauer): Zu zweit, von Grundlinie zu Grundlinie, Vorhand und Rückhand, ohne Fehler. Baut auf: alles dieser Stufe.
+- **Ballwechsel** (Prüfung; Ausdauer): Zu zweit, von Grundlinie zu Grundlinie, Vorhand und Rückhand, ohne Fehler. Baut auf: alles dieser Stufe. Titel: „vom Sandplatz“.
   1. 20 Schläge am Stück
 
 ### Aufbaustufe
@@ -893,7 +893,7 @@ Ein Ball, ein Feld, ein Gegenüber.
 - **Netzangriff** (Gelassenheit): Nach einem langen Ball ans Netz und den Punkt dort beenden. Baut auf: Schmetterball (Etappe 1).
   1. 5 von 10 Angriffen mit Punktgewinn
   2. 7 von 10 Angriffen mit Punktgewinn
-- **Ein Match** (Prüfung; Gelassenheit): Ein ganzes Match über zwei Gewinnsätze, bis zum letzten Punkt. Baut auf: alles dieser Stufe.
+- **Ein Match** (Prüfung; Gelassenheit): Ein ganzes Match über zwei Gewinnsätze, bis zum letzten Punkt. Baut auf: alles dieser Stufe. Titel: „bis zum letzten Punkt“.
   1. 1 Match über zwei Gewinnsätze zu Ende gespielt
 
 ### Leistungsstufe
@@ -944,7 +944,7 @@ Ein Seil, ein Takt.
   2. Schwung und Sprung: 10 im Wechsel
 - **Rückwärts** (Beweglichkeit): Das Seil kommt von vorn unter den Füßen durch. Baut auf: Grundsprung (Etappe 3).
   1. 30 Sprünge rückwärts
-- **Erste Folge** (Prüfung; Beweglichkeit): Grundsprung, Laufschritt, Hampelmann und Seitschwung nacheinander, ohne dass das Seil anhält. Baut auf: alles dieser Stufe.
+- **Erste Folge** (Prüfung; Beweglichkeit): Grundsprung, Laufschritt, Hampelmann und Seitschwung nacheinander, ohne dass das Seil anhält. Baut auf: alles dieser Stufe. Titel: „mit schnellem Seil“.
   1. 60 s ohne Hänger
 
 ### Aufbaustufe
@@ -966,7 +966,7 @@ Ein Seil, ein Takt.
   1. Der erste: 1 Mal
   2. 5 in Folge
   3. 20 in Folge
-- **Kleine Kür** (Prüfung; Beweglichkeit): Eine eigene Folge zur Musik, mit Kreuzsprung und Doppeldurchschlag. Baut auf: alles dieser Stufe.
+- **Kleine Kür** (Prüfung; Beweglichkeit): Eine eigene Folge zur Musik, mit Kreuzsprung und Doppeldurchschlag. Baut auf: alles dieser Stufe. Titel: „im Takt der Musik“.
   1. 60 s Kür mit 8 Elementen, ohne Hänger
 
 ### Leistungsstufe
@@ -1015,7 +1015,7 @@ Vier Rollen, ein Brett.
 - **Manual** (Beweglichkeit): Nur auf den hinteren Rollen, das Gleichgewicht kommt aus der Hüfte. Baut auf: Rollen (Etappe 2).
   1. 2 m
   2. 5 m
-- **Erste Runde** (Prüfung; Gelassenheit): Eine Runde durch den Park: anschieben, Kurven, Rampe hinunter, bremsen, ohne abzusteigen. Baut auf: alles dieser Stufe.
+- **Erste Runde** (Prüfung; Gelassenheit): Eine Runde durch den Park: anschieben, Kurven, Rampe hinunter, bremsen, ohne abzusteigen. Baut auf: alles dieser Stufe. Titel: „auf vier Rollen“.
   1. 3 von 3 Runden ohne Absteigen
 
 ### Aufbaustufe
@@ -1036,7 +1036,7 @@ Vier Rollen, ein Brett.
 - **Drop-in** (groß; Gelassenheit): Von der Kante hinein. Das Gewicht muss nach vorn, auch wenn alles dagegen spricht. Baut auf: Erste Runde.
   1. 1 m: 5 von 5
   2. 1,5 m: 5 von 5
-- **Bordstein** (Prüfung; Gelassenheit): Mit einem Ollie auf den Bordstein und wieder hinunter, ohne anzuhalten. Baut auf: alles dieser Stufe.
+- **Bordstein** (Prüfung; Gelassenheit): Mit einem Ollie auf den Bordstein und wieder hinunter, ohne anzuhalten. Baut auf: alles dieser Stufe. Titel: „vom Bordstein“.
   1. 5 von 10 Mal hinauf und weiter
 
 ### Leistungsstufe
@@ -1078,7 +1078,7 @@ Sitzen, atmen, da sein.
 - **Der Sitz** (Beweglichkeit): Aufrecht und still, auf dem Kissen, dem Bänkchen oder einem Stuhl. Baut auf: Den Atem zählen (Etappe 1), Körperreise (Etappe 1).
   1. 15 min ohne sich zu regen
   2. 25 min ohne sich zu regen
-- **Dreißig Tage** (Prüfung; Gelassenheit): Einen Monat lang jeden Tag gesessen, so wie es eben ging. Baut auf: alles dieser Stufe.
+- **Dreißig Tage** (Prüfung; Gelassenheit): Einen Monat lang jeden Tag gesessen, so wie es eben ging. Baut auf: alles dieser Stufe. Titel: „auf dem Kissen“.
   1. 30 Tage, je 10 min, in Folge, ein Tag darf fehlen
 
 ### Aufbaustufe
@@ -1092,7 +1092,7 @@ Sitzen, atmen, da sein.
 - **Offenes Gewahrsein** (Gelassenheit): Nichts festhalten: Geräusche, Gedanken, Gefühle kommen und gehen, der Blick bleibt weit. Baut auf: Gehen (Etappe 1), Güte (Etappe 1).
   1. 10 Tage, je 20 min
   2. 20 Tage, je 30 min
-- **Ein stiller Tag** (Prüfung; Gelassenheit): Einen Tag lang Sitzen und Gehen im Wechsel, ohne Telefon und ohne zu reden. Baut auf: alles dieser Stufe.
+- **Ein stiller Tag** (Prüfung; Gelassenheit): Einen Tag lang Sitzen und Gehen im Wechsel, ohne Telefon und ohne zu reden. Baut auf: alles dieser Stufe. Titel: „vom stillen Tag“.
   1. 240 min Meditation an einem Tag, im Wechsel
 
 ### Leistungsstufe

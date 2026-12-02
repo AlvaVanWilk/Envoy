@@ -196,10 +196,12 @@ Talentbaum bei allen vier Stats auf 10 (Inhalt folgt).
   und „Eintragen“, sagt nach einem Versuch, wie nah er war, und ruht danach nach Art der
   Belastung (so gewünscht, 5.28; `js/talents/training.js`, `js/ui/talentwork.js`); ein
   begonnenes Talent, lange liegen gelassen, wird kalt und will seine letzte Etappe noch einmal
-  sehen, Gemeistertes nie (5.29). Der Entwurf ist kein Beschluss: Aufbau, Regeln und Inhalte sind
+  sehen, Gemeistertes nie (5.29); jede Prüfung bringt einen Titel, der nur im Talentbaum
+  steht, nie in der Arena (5.30). Der Entwurf ist kein Beschluss: Aufbau, Regeln und Inhalte sind
   sonst Claudes Vorschlag und dürfen sich frei ändern. Fest ist daran der Satz aus Punkt 2
   (der Envoy hat nichts geschafft, was der Spieler nicht wirklich geschafft hat) und dass er
-  zum Stil von Envoy passt. Besprochen und noch nicht gebaut: Titel und je Ast ein Kleidungsstück an den Prüfungen. Talente bewirken im Spiel
+  zum Stil von Envoy passt. Besprochen und noch nicht gebaut: je Ast ein Kleidungsstück an den Prüfungen (Wünsche
+  in der Kleiderkammer, Kennung `<slot>_talent_<ast>`; gebaut wird mit den Zeichnungen). Talente bewirken im Spiel
   noch nichts; der Weg in die echte Fassung ist offen. Beschreibung in `docs/talentbaum.md`
   (dort auch, was von der Nutzerin stammt und was nicht), alle Talente in
   `docs/talentbaum-liste.md` (erzeugt mit `node tools/talentliste.mjs`)

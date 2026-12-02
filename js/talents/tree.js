@@ -20,7 +20,7 @@
 // each sport with { teil: id, platz, nach }.
 //
 //   { id, name, lehre, werte, stufen: [
-//       { talente: [...], pruefung: { id, name, zeichen, wert, text, raenge } },
+//       { talente: [...], pruefung: { id, name, titel, zeichen, wert, text, raenge } },
 //       { talente: [...], pruefung: { ... } },
 //       { talente: [...] } ] }
 
@@ -77,7 +77,8 @@ export function nameLines(name, most = 13) {
 
 // sport: one of sportarten/*.js. shared: the talents of gemeinsam.js by id.
 // → { sport, nodes, byId, edges, rows, tiers }
-//   node: { id, name, zeichen, wert, art, text, raenge, x, y, stufe, ly, shared, needs, next }
+//   node: { id, name, zeichen, wert, art, text, raenge, titel, x, y, stufe, ly, shared, needs, next }
+//     titel: what a Prüfung gives to wear after the name („Mira im Gleichgewicht“), else ''
 //     y: the row in the whole tree, ly: the row in its Stufe, stufe: 0, 1 or 2
 //     art: talent, gross, meister or pruefung
 //   needs: [{ id, rang, node, drawn }]   edges: [{ from, to, rang }]
@@ -95,6 +96,7 @@ export function buildTree(sport, shared = {}) {
       wert: base.wert,
       art: entry.pruefung ? 'pruefung' : base.meister ? 'meister' : base.gross ? 'gross' : 'talent',
       text: base.text || '',
+      titel: entry.pruefung ? base.titel || '' : '',
       raenge: (base.raenge || []).map(([name, bedingung, zusatz = '']) => ({ name, bedingung, zusatz })),
       x,
       y: 0,

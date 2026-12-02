@@ -403,6 +403,25 @@ test('a talent left alone grows cold, is warmed up with its last Etappe, and nev
   assert.match(feedback({ warm: { ok: false, rang: 1 } }), /Etappe 1/);
 });
 
+test('every Prüfung brings a title of its own, and one can wear one title at a time', () => {
+  const titles = all.trees.flatMap((tree) => tree.tiers.filter((tier) => tier.exam).map((tier) => tier.exam.titel));
+  assert.equal(titles.length, all.trees.length * 2);
+  assert.ok(titles.every((t) => /^(mit|aus|auf|im|vom|von|der|über|bis) /.test(t) && t.length <= 26), titles.join(', '));
+  assert.equal(new Set(titles).size, titles.length, 'jeder Titel nur einmal');
+  assert.ok(all.trees.every((tree) => tree.nodes.filter((n) => n.titel).every((n) => n.art === 'pruefung')));
+  const talents = emptyTalents();
+  applyTalentEvent(talents, { talent: 'yoga-p1', was: 'titel', an: true, d: DAY });
+  applyTalentEvent(talents, { talent: 'cali-p1', was: 'titel', an: true, d: DAY });
+  assert.equal(talents['yoga-p1'].titel, false);
+  assert.equal(talents['cali-p1'].titel, true);
+  // worn only once the Prüfung is passed
+  assert.equal(talentStates(all, talents, DAY).byId.get('cali-p1').getragen, false);
+  applyTalentEvent(talents, { talent: 'cali-p1', was: 'versuch', etappe: 1, wert: { wdh: 3 }, ok: true, d: DAY });
+  assert.equal(talentStates(all, talents, DAY).byId.get('cali-p1').getragen, true);
+  applyTalentEvent(talents, { talent: 'cali-p1', was: 'titel', an: false, d: DAY });
+  assert.equal(talentStates(all, talents, DAY).byId.get('cali-p1').getragen, false);
+});
+
 test('a timer leads through a try where time counts', () => {
   // holding, on each side
   assert.deepEqual(timerPlan({ sek: 30 }, 'je Seite').map((p) => [p.label, p.seconds]), [['Gleich geht es los', 10], ['Eine Seite', 30], ['Seite wechseln', 8], ['Andere Seite', 30]]);

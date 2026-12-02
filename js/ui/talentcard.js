@@ -24,6 +24,16 @@ export function pips(done, of) {
     Array.from({ length: of }, (_, i) => h('span', { class: i < done ? 'on' : '' })));
 }
 
+// The title a Prüfung brings: before, what it will be; after, worn or not.
+function titleLine(item, info, game) {
+  const { titel } = item.node;
+  if (info.state !== 'gemeistert') return h('p', { class: 'tm-title' }, 'Bringt den Titel ', h('b', {}, titel), '.');
+  const name = game.state.world.envoy?.name || '';
+  return h('div', { class: 'tm-title-row' },
+    h('p', { class: 'tm-title' }, h('span', { class: 'label' }, 'Titel'), h('b', {}, `${name} ${titel}`.trim())),
+    h('button', { class: 'btn small', onclick: () => game.talent(item.id, 'titel', { an: !info.getragen }) }, info.getragen ? 'Ablegen' : 'Tragen'));
+}
+
 // item: a talent of the map's scene. map: from talentMap().
 // redraw: draws the card again (while one types into it).
 export function talentCard(item, map, game, { onClose, redraw }) {
@@ -57,7 +67,9 @@ export function talentCard(item, map, game, { onClose, redraw }) {
       h('i', {}),
       h('span', { class: 'tm-rank-name' }, rank.name || `Etappe ${i + 1}`),
       h('span', { class: 'tm-rank-what' }, conditionText(rank.bedingung, rank.zusatz))))) : null,
-    ahead > 0 ? h('p', { class: 'tm-ahead' }, ahead === 1 ? 'Danach noch eine Etappe.' : `Danach noch ${ahead} Etappen.`) : null) : null;
+    ahead > 0 ? h('p', { class: 'tm-ahead' }, info.kann || info.rang > 0
+      ? (ahead === 1 ? 'Danach noch eine Etappe.' : `Danach noch ${ahead} Etappen.`)
+      : (ahead === 1 ? 'Eine Etappe.' : `${ahead} Etappen.`)) : null) : null;
 
   return h('div', { class: 'tt-card-inner', 'data-state': info.state },
     closeButton(onClose),
@@ -66,6 +78,7 @@ export function talentCard(item, map, game, { onClose, redraw }) {
     h('div', { class: 'tt-card-stats' }, statChip(node.wert), KIND[node.art] ? h('span', { class: 'tm-kind' }, KIND[node.art]) : null),
     node.art === 'pruefung' && !done ? h('p', { class: 'tm-how' }, `Alles darunter kommt hier zusammen. Geschafft öffnet sich die ${STUFEN[node.stufe + 1]}.`) : null,
     node.text ? h('p', { class: 'tt-card-text' }, node.text) : null,
+    node.titel ? titleLine(item, info, game) : null,
     step,
     ranks,
     h('div', { class: 'tm-actions' },
@@ -105,10 +118,29 @@ export function sportPanel(sport, map) {
     h('p', { class: 'tm-how' }, 'Ein Talent hat Etappen, jede mit einem Ziel. Was hell umrandet ist, lässt sich angehen. Am Ende jeder Stufe steht eine Prüfung, auf der alles darunter zusammenkommt; geschafft wächst der Ast weiter.'));
 }
 
-// Beside the map while the crown is whole: one's goals, and the sports to step into.
-export function crownPanel(map) {
+// The titles of the Prüfungen passed; a tap wears one, or takes it off.
+function titlesPanel(map, game) {
+  const won = map.scene.sports.flatMap((sport) => sport.nodes.filter((item) => item.node.titel && map.infoOf(item.id).state === 'gemeistert'));
+  if (won.length === 0) return null;
+  const worn = won.find((item) => map.infoOf(item.id).getragen);
+  const name = game.state.world.envoy?.name || '';
+  return h('div', { class: 'panel tm-panel' },
+    sectionTitle('Titel'),
+    h('p', { class: 'tm-name' }, worn ? `${name} ${worn.node.titel}`.trim() : name),
+    h('div', { class: 'tm-titles' }, won.map((item) => {
+      const on = map.infoOf(item.id).getragen;
+      return h('button', {
+        class: `chip${on ? ' active' : ''}`, type: 'button', 'aria-pressed': String(on),
+        onclick: () => game.talent(item.id, 'titel', { an: !on }),
+      }, icon(sportIcon(item.sport)), item.node.titel);
+    })));
+}
+
+// Beside the map while the crown is whole: one's titles and goals, and the sports to step into.
+export function crownPanel(map, game) {
   const goals = goalsOf(map, map.scene.sports);
   return [
+    titlesPanel(map, game),
     goals.length > 0 ? h('div', { class: 'panel tm-panel' }, sectionTitle('Ziele'), h('div', { class: 'tm-rows' }, goals.map((item) => goalRow(item, map)))) : null,
     h('div', { class: 'tc-list' }, map.scene.sports.map((sport) => h('button', {
       class: 'tc-sport-card',

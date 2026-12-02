@@ -4,7 +4,8 @@
 // A talent has Etappen (`rang`: how many are taken). After training one
 // enters what one did (a `versuch`); when it reaches the goal of the next
 // Etappe, that one is taken. The app measures nothing, it asks and believes.
-// An Etappe can be given back, and a talent can be marked as a goal.
+// An Etappe can be given back, and a talent can be marked as a goal. The title
+// a Prüfung brings can be worn (one at a time).
 // A talent left alone grows cold (see training.js): a warm-up try at its last
 // Etappe that falls short sets it to what was really done (`auf`). The days
 // an Etappe was first taken stay, and so does the best it ever had.
@@ -12,10 +13,11 @@
 // One event of the type `talent`: { talent, was, rang?, an?, etappe?, wert?, ok?, warm?, auf? }
 //   rang     the Etappe the talent has from now on (0: none)
 //   ziel     marked as a goal (`an`: false takes the mark away)
+//   titel    the title of this Prüfung is worn (`an`: false takes it off)
 //   versuch  a try at Etappe `etappe`: what was done (`wert`, in the numbers
 //            of its goal), and whether it reached it (`ok`); `warm`: a
 //            warm-up, `auf`: the Etappe it stands at after one that fell short
-// → talents: { [id]: { rang, bestes, ziel, tage: { [Etappe]: the day it was first taken },
+// → talents: { [id]: { rang, bestes, ziel, titel?, tage: { [Etappe]: the day it was first taken },
 //              versuche: [{ d, etappe, wert, ok }] (the last ones) } }
 
 export const emptyTalents = () => ({});
@@ -34,6 +36,9 @@ export function applyTalentEvent(talents, e) {
     for (let r = entry.rang + 1; r <= rank; r += 1) entry.tage[r] = e.d;
     entry.rang = rank;
     entry.bestes = rank;
+  } else if (e.was === 'titel') {
+    for (const entry of Object.values(talents)) entry.titel = false;
+    entryOf(talents, e.talent).titel = e.an !== false;
   } else if (e.was === 'ziel') {
     entryOf(talents, e.talent).ziel = e.an !== false;
   } else if (e.was === 'versuch') {

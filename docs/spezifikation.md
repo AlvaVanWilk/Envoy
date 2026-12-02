@@ -321,7 +321,12 @@ der Spieler nicht wirklich geschafft hat.
   ein Ast, Stufe über Stufe; was höher ist als das Fenster, lässt sich hochschieben.
 - Ein Talent bewirkt im Spiel noch nichts. Das Tageswerk bleibt, wie es ist.
 
-Besprochen und noch nicht gebaut: Titel und je Ast ein Kleidungsstück an den Prüfungen, das beim nächsten Übergang besser wird.
+- **Titel** (5.30): Jede Prüfung bringt einen Titel hinter dem Namen („Mira im
+  Gleichgewicht“); einer wird getragen, nur im Talentbaum, nie in der Arena.
+
+Besprochen und noch nicht gebaut: je Ast ein Kleidungsstück an den Prüfungen, das beim
+nächsten Übergang besser wird (die Wünsche stehen in der Kleiderkammer; gebaut wird, sobald
+die Zeichnungen da sind).
 
 Was davon von der Nutzerin stammt und was ein Vorschlag von Claude ist, steht in
 `docs/talentbaum.md`. Der Aufbau oben (Stufen in einem Knoten, weiter ab 3/5, Meisterung)

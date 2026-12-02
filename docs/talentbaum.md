@@ -42,6 +42,10 @@ Ein Skillbaum wie in einem Rollenspiel, nur dass seine Fähigkeiten echte sind.
   schon einmal geschafft war, heißt so. Gemeistertes wird nie kalt; da eine Prüfung alles
   ihrer Stufe gemeistert braucht, bleibt eine bestandene Stufe ganz. Auch ein Versuch, der
   nicht reicht, ist Training und hält warm. Eine Frist zeigt die App nicht an.
+- **Titel:** Jede Prüfung bringt einen Titel, der hinter dem Namen steht („Mira im
+  Gleichgewicht“), 26 im Ganzen. Die Karte der Prüfung nennt ihn vorher; bestanden lässt er
+  sich dort oder neben der Krone tragen, einer zur Zeit. Er bleibt im Talentbaum und kommt
+  nicht in die Arena: Dort soll niemand sehen, was jemand wirklich trainiert.
 - **Geteilte Talente** stehen in mehreren Sportarten (die Kniebeuge, das Seilspringen). Es
   ist überall dasselbe Talent: offen, sobald eine Sportart es erreicht, und seine Etappen
   gelten in allen.
@@ -130,6 +134,8 @@ daran hängt:
 - die Namen Grundstufe, Aufbaustufe, Leistungsstufe und Prüfung
 - dass sich der nächste Ring zeigt, sobald die Hälfte der Stufe gemeistert ist
 - Etappen statt eingetragener Trainingseinheiten
+- die Titel, ihr Wortlaut und dass sie nicht in die Arena gehen; welches Kleidungsstück zu
+  welchem Ast gehört
 - wann ein Talent kalt wird (drei, vier, sechs Wochen), dass ein Versuch warm hält und dass
   man beim Aufwärmen bei der Etappe landet, die das Eingetragene noch erreicht
 - dass eine Etappe genommen ist, sobald das Eingetragene ihr Ziel erreicht, und „fast“
@@ -139,10 +145,11 @@ daran hängt:
 
 ## Was als Nächstes kommt
 
-Besprochen und noch nicht gebaut:
-
-1. **Titel und Kleidung** an den Prüfungen: je Ast ein Stück, das beim nächsten Übergang
-   besser wird (Zeichnungen der Nutzerin).
+**Kleidung an den Prüfungen:** je Ast ein Stück, das mit der ersten Prüfung kommt und mit der
+zweiten besser wird (höhere Güte, stärkere Boni; eine zweite, reichere Zeichnung, wenn die
+Nutzerin mag). Die 13 Wünsche stehen in der Kleiderkammer (Kennung `<slot>_talent_<ast>`).
+Gebaut wird die Übergabe, sobald die erste Zeichnung da ist; bis dahin nennt die Prüfung nur
+ihren Titel.
 
 ## Offen
 
