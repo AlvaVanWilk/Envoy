@@ -180,3 +180,15 @@ test('Konter and Zweiter Atem in a fight', () => {
   }
   assert.ok(counters > 0 && breaths > 0, `${counters} ${breaths}`);
 });
+
+test('every place of the Wege has a spirit of its own, with a picture', async () => {
+  const { existsSync } = await import('node:fs');
+  const own = new Set(WEGE.monsters.map((m) => m.id));
+  assert.equal(own.size, WEGE.places.length);
+  for (const m of WEGE.monsters) {
+    assert.ok(!welt.monsters.some((x) => x.id === m.id), m.id);
+    assert.ok(existsSync(new URL(`../${m.bild}`, import.meta.url)), `${m.id}: Bild`);
+    assert.ok(WEGE.places.filter((p) => p.monsters.includes(m.id)).length === 1, `${m.id}: genau ein Ort`);
+  }
+  for (const p of WEGE.places) assert.ok(own.has(p.monsters[0]), `${p.id}: eigener Geist zuerst`);
+});

@@ -76,6 +76,8 @@ export const KNIFFE = {
   'cali-einarm-klimmzug': K('Eine Hand genügt', 'Was andere mit zwei Händen nicht schaffen.', { schaden: 4 }),
   'cali-hs-liegestuetz': K('Kopfüber drücken', 'Das ganze Gewicht auf den Händen, und doch drückt er es hinauf.', { schaden: 3, treffer: 8 }),
   // Gerätetraining
+  'ge-ausdauer': K('Warmgelaufen', 'Nach den ersten Minuten geht alles leichter.', { erholung: 10 }),
+  'ge-hueftstoss': K('Aus der Hüfte', 'Die stärkste Bewegung kommt aus der Mitte.', { schaden: 2 }),
   'ge-lh-kniebeuge': K('Schwere Last', 'Was auf seinen Schultern liegt, trägt er.', { schaden: 3 }),
   'ge-kreuzheben': A('Vom Boden auf', 'Er steht auf, auch unter der schwersten Last.', 'standhalten'),
   'ge-bank': K('Drücken', 'Eine gerade Linie, nach oben.', { schaden: 3 }),
@@ -138,10 +140,18 @@ export const KNIFFE = {
   'sk-tre': K('360 Flip', 'Alles dreht sich, nur er nicht.', { ausweichen: 12 }),
   'sk-grind': A('An der Kante', 'Er bleibt dran, wo andere abrutschen.', 'festhalten'),
   // Meditation
+  'med-sitz': K('Still sitzen', 'Er sitzt, und die Unruhe der Geister erreicht ihn nicht.', { beruhigen: 6 }),
+  'med-offen': K('Weiter Blick', 'Nichts festhalten, alles sehen.', { beruhigen: 6, glueck: 6 }),
   'med-stunde': K('Eine Stunde', 'Sitzen, ohne sich zu regen.', { beruhigen: 14 }),
   'med-jahr': K('Ein Jahr', 'Tag für Tag, so wie es eben ging.', { erholung: 25, beruhigen: 6 }),
   'med-retreat': K('Schweigen', 'In der Stille hört er, was die Geister nicht sagen.', { beruhigen: 12, glueck: 8 }),
 };
+
+// A carried Kniff with the same move as this one (two of them do not add up), or null.
+export function sameMoveCarried(world, id) {
+  const kunst = KNIFFE[id]?.kunst;
+  return (kunst && wornKniffe(world).find((k) => k.kunst === kunst && k.id !== id)) || null;
+}
 
 // The Kniffe the Envoy carries now: [{ id, name, text, wirkung, kunst }]
 export function wornKniffe(world) {

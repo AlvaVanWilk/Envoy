@@ -13,7 +13,7 @@ import { toast } from './sheet.js';
 import { plainName, STUFEN } from '../talents/tree.js';
 import { conditionText } from '../talents/bedingung.js';
 import { workPanel, lastSaid } from './talentwork.js';
-import { KNIFFE, KNIFF_SLOTS, wornKniffe } from '../world/kniffe.js';
+import { KNIFFE, KNIFF_SLOTS, wornKniffe, sameMoveCarried } from '../world/kniffe.js';
 import { WEGE } from '../world/wege.js';
 
 // The places a Prüfung opens on the map (see world/wege.js).
@@ -55,11 +55,13 @@ function kniffLine(item, info, game) {
   const mastered = info.state === 'gemeistert';
   const blocked = mastered && !info.kniff ? kniffBlocked(game) : null;
   const out = Boolean(game.state.world.expedition);
+  const same = mastered ? sameMoveCarried(game.state.world, item.id) : null;
   return h('div', { class: `tm-kniff${info.kniff ? ' is-on' : ''}` },
     h('p', { class: 'label' }, mastered ? 'Kniff' : 'Bringt den Kniff'),
     h('p', { class: 'tm-kniff-name' }, kniff.name),
     h('p', { class: 'tm-kniff-text' }, kniff.text),
     h('p', { class: 'tm-kniff-does' }, kniff.wirkt),
+    same ? h('p', { class: 'tm-how' }, `Wirkt wie „${same.name}“, ${info.kniff ? 'den er auch trägt' : 'den er schon trägt'}. Zusammen wirken sie nur einmal.`) : null,
     mastered ? h('div', { class: 'tm-kniff-actions' },
       info.kniff
         ? h('button', { class: 'btn small', disabled: out, onclick: () => kniffToggle(item.id, false, game) }, 'Ablegen')
@@ -190,7 +192,8 @@ function kniffePanel(map, game) {
     sectionTitle('Kniffe'),
     h('div', { class: 'tm-slots' }, Array.from({ length: KNIFF_SLOTS }, (_, i) => slot(carried[i]))),
     others.length > 0 ? h('div', { class: 'tm-titles' }, others.map((item) => h('button', {
-      class: `chip${blocked ? ' is-waiting' : ''}`, type: 'button', 'data-tip': KNIFFE[item.id].wirkt,
+      class: `chip${blocked ? ' is-waiting' : ''}`, type: 'button',
+      'data-tip': sameMoveCarried(game.state.world, item.id) ? `${KNIFFE[item.id].wirkt} Wirkt wie „${sameMoveCarried(game.state.world, item.id).name}“, den er schon trägt.` : KNIFFE[item.id].wirkt,
       onclick: () => (blocked ? toast(blocked) : kniffToggle(item.id, true, game)),
     }, icon(sportIcon(item.sport)), KNIFFE[item.id].name))) : null,
     blocked && (out || others.length > 0) ? h('p', { class: 'tm-how' }, out ? 'Unterwegs. Kniffe wechselt der Envoy am Lagerfeuer.' : 'Ein Tipp auf einen getragenen Kniff legt ihn ab.') : null);

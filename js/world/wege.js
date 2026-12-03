@@ -36,64 +36,90 @@ const GEWANDT_1 = { type: 'talent', ids: ['yoga-p1', 'sk-p1', 'rs-p1', 'te-p1'],
 const GEWANDT_2 = { type: 'talent', ids: ['yoga-p2', 'sk-p2', 'rs-p2', 'te-p2'], text: 'Gewandtheit: die zweite Prüfung im Yoga, Skateboard, Rope Skipping oder Tennis' };
 const STILLE_1 = { type: 'talent', ids: ['med-p1', 'yoga-p1'], text: 'Stille: die erste Prüfung in der Meditation oder im Yoga' };
 const BRUECKE = { type: 'quest', id: 'q-bruecke' };
-const LOW = ['schwerer-schatten', 'glutfresser', 'nachtmahr'];
-const HIGH = ['nachtmahr', 'aschenkoenigin', 'die-leere'];
+// A spirit of its own for every place, drawn by tools/geister.mjs until the
+// user's pictures come. As strong as the Envoy is when he gets there (the
+// Talentbaum opens with every value at 10): about Stufe 9 to 10 after the
+// first Prüfung, 13 to 14 after the second.
+const spirit = (id, name, stufe, calmable, text) => {
+  const [leben, kraft, gewandtheit, splitter, itemChance] = {
+    9: [44, 7, 7, [14, 22], 15], 10: [50, 8, 7, [18, 28], 20], 13: [58, 9, 8, [26, 38], 25], 14: [64, 10, 9, [30, 45], 30],
+  }[stufe];
+  return {
+    id, name, stufe, leben, kraft, gewandtheit, calmable, text, bild: `assets/monster/${id}.png`,
+    loot: { splitter, pilzholz: [0, 0], stein: [0, 0], itemChance },
+  };
+};
+const LOW = ['glutfresser', 'nachtmahr'];
+const HIGH = ['aschenkoenigin', 'die-leere'];
 
 export const WEGE = {
+  monsters: [
+    spirit('schwindel', 'Der Schwindel', 9, false, 'Flüstert bei jedem Griff, wie tief es hinuntergeht.'),
+    spirit('vergleicher', 'Der Vergleicher', 13, true, 'Sitzt immer eine Stufe höher und sieht auf alle hinab, am meisten auf sich selbst.'),
+    spirit('gestern', 'Das Gestern', 9, true, 'Liegt auf allem, was man heute ändern könnte, und wird nicht leichter.'),
+    spirit('tuerhueter', 'Der Türhüter', 13, false, 'Wartet darauf, dass man glaubt, es nicht zu können. Dann muss er nichts tun.'),
+    spirit('umkehrer', 'Der Umkehrer', 10, true, 'Sagt bei jedem Schritt, dass der Weg zurück kürzer wäre.'),
+    spirit('bleifuss', 'Der Bleifuß', 14, false, 'Macht jeden Schritt schwerer als den letzten, bis man stehen bleibt.'),
+    spirit('stroemung', 'Die Strömung', 10, true, 'Zieht leise dorthin, wo man gar nicht hinwollte.'),
+    spirit('verdraengte', 'Das Verdrängte', 14, true, 'Liegt auf dem Grund und wartet, dass man einmal hinsieht.'),
+    spirit('wankelmut', 'Der Wankelmut', 10, true, 'Schiebt einmal nach links, einmal nach rechts. Nie stark, immer genug.'),
+    spirit('unrast', 'Die Unrast', 13, false, 'Zerrt an allem, was gerade ruhig hängt.'),
+    spirit('laerm', 'Der Lärm', 9, true, 'Redet, sobald es still wird, damit es nicht still bleibt.'),
+  ],
   places: [
     {
       id: 'steilwand', name: 'Die Steilwand', region: 'Nebelmark', x: 57, y: 9, typ: 'wild', encounters: true,
-      monsters: ['gruebelkraehe', 'schwerer-schatten', 'glutfresser'], unlock: [KLETTERN_1],
+      monsters: ['schwindel', 'schwerer-schatten', 'glutfresser'], unlock: [KLETTERN_1],
       text: 'Grauer Fels, senkrecht, oben Nester. Hinauf kommt nur, wer klettern kann.',
     },
     {
       id: 'adlerhorst', name: 'Der Adlerhorst', region: 'Aschenland', x: 81, y: 20, typ: 'wild', encounters: true,
-      monsters: ['echo', 'nachtmahr', 'aschenkoenigin'], unlock: [KLETTERN_2, { type: 'quest', id: 'q-bruecke' }],
+      monsters: ['vergleicher', 'nachtmahr', 'aschenkoenigin'], unlock: [KLETTERN_2, BRUECKE],
       text: 'Ein Felsvorsprung über dem Aschenland, nur über einen Überhang zu erreichen. Von hier sieht man alles.',
     },
     {
-      id: 'verschuettet', name: 'Die verschüttete Treppe', region: 'Trümmerebene', x: 7, y: 64, typ: 'ort', encounters: false,
-      monsters: [], unlock: [KRAFT_1],
+      id: 'verschuettet', name: 'Die verschüttete Treppe', region: 'Trümmerebene', x: 7, y: 64, typ: 'wild', encounters: true,
+      monsters: ['gestern', ...LOW], unlock: [KRAFT_1],
       text: 'Zwischen den Säulen führt eine Treppe in die Tiefe, unter Blöcken, die keiner bewegen kann. Fast keiner.',
     },
     {
       id: 'steintuer', name: 'Die Steintür', region: 'Nebelmark', x: 35, y: 57, typ: 'wild', encounters: true,
-      monsters: HIGH, unlock: [KRAFT_2],
+      monsters: ['tuerhueter', ...HIGH], unlock: [KRAFT_2],
       text: 'Ein Hügel mit einer Tür aus einem einzigen Stein. Sie öffnet sich nur, wenn man sie hebt.',
     },
     {
       id: 'hoherpfad', name: 'Der Hohe Pfad', region: 'Nordland', x: 86, y: 14, typ: 'wild', encounters: true,
-      monsters: LOW, unlock: [FERNE_1, BRUECKE],
+      monsters: ['umkehrer', ...LOW], unlock: [FERNE_1, BRUECKE],
       text: 'Ein schmaler Weg durch die Berge des Nordens, so lang, dass niemand ihn an einem Tag schafft. Fast niemand.',
     },
     {
       id: 'ferngipfel', name: 'Die fernen Gipfel', region: 'Aschenland', x: 80, y: 80, typ: 'wild', encounters: true,
-      monsters: HIGH, unlock: [FERNE_2, BRUECKE],
+      monsters: ['bleifuss', ...HIGH], unlock: [FERNE_2, BRUECKE],
       text: 'Ganz im Süden, hinter allem. Wer hier ankommt, ist weiter gegangen als je zuvor.',
     },
     {
       id: 'nebelinsel', name: 'Die Nebelinsel', region: 'Nebelmeer', x: 6, y: 91, typ: 'wild', encounters: true,
-      monsters: LOW, unlock: [WASSER_1],
+      monsters: ['stroemung', ...LOW], unlock: [WASSER_1],
       text: 'Ein Fels im Nebelmeer. Hinüber kommt, wer schwimmen kann, oder wer bei Ebbe den langen Weg über die Sandbank geht.',
     },
     {
-      id: 'versunken', name: 'Die versunkene Halle', region: 'Nebelmark', x: 53.5, y: 86, typ: 'ort', encounters: false,
-      monsters: [], unlock: [WASSER_2],
+      id: 'versunken', name: 'Die versunkene Halle', region: 'Nebelmark', x: 53.5, y: 86, typ: 'wild', encounters: true,
+      monsters: ['verdraengte', ...HIGH], unlock: [WASSER_2],
       text: 'Auf dem Grund des Mondsees steht eine Halle. Hinunter kommt nur, wer lange und ruhig den Atem hält.',
     },
     {
       id: 'grat', name: 'Der schmale Grat', region: 'Nebelmark', x: 46, y: 7, typ: 'wild', encounters: true,
-      monsters: LOW, unlock: [GEWANDT_1],
+      monsters: ['wankelmut', ...LOW], unlock: [GEWANDT_1],
       text: 'Ein Kamm zwischen zwei Gipfeln, kaum breiter als ein Fuß. Links und rechts nur Nebel.',
     },
     {
       id: 'windsteg', name: 'Der Windsteg', region: 'Grenzland', x: 66, y: 22, typ: 'wild', encounters: true,
-      monsters: HIGH, unlock: [GEWANDT_2],
+      monsters: ['unrast', ...HIGH], unlock: [GEWANDT_2],
       text: 'Ein Seil über die Schlucht, ganz oben im Norden. Der Wind zerrt daran. Wer hinüber will, braucht leichte Füße.',
     },
     {
-      id: 'klause', name: 'Die Klause', region: 'Trümmerebene', x: 21, y: 18, typ: 'ort', encounters: false,
-      monsters: [], unlock: [STILLE_1],
+      id: 'klause', name: 'Die Klause', region: 'Trümmerebene', x: 21, y: 18, typ: 'wild', encounters: true,
+      monsters: ['laerm', ...LOW], unlock: [STILLE_1],
       text: 'Eine Hütte aus Stein zwischen den Gipfeln. Drinnen ist es so still, dass man das eigene Herz hört.',
     },
   ],
@@ -121,7 +147,7 @@ export const WEGE = {
     quest({
       id: 'q-horst', name: 'Im Adlerhorst', place: 'adlerhorst', kind: 'hoehle', cost: 25, cooldown: 2,
       text: 'In den Nischen unter dem Vorsprung hausen drei Geister. Wie weit der Envoy kommt, hängt an den Werten.',
-      monsters: ['echo', 'glutfresser', 'nachtmahr'], reward: { splitter: [150, 150] },
+      monsters: ['glutfresser', 'nachtmahr', 'vergleicher'], reward: { splitter: [150, 150] },
     }),
     quest({
       id: 'q-treppe-bloecke', name: 'Die Blöcke heben', place: 'verschuettet', kind: 'erkunden', cost: 20, repeatable: false,
@@ -136,7 +162,7 @@ export const WEGE = {
     quest({
       id: 'q-tuer', name: 'Hinter der Steintür', place: 'steintuer', kind: 'hoehle', cost: 25, cooldown: 2,
       text: 'Die Tür ist gehoben. Dahinter warten drei Geister, die lange niemand gestört hat.',
-      monsters: ['glutfresser', 'nachtmahr', 'aschenkoenigin'], reward: { splitter: [160, 160] },
+      monsters: ['nachtmahr', 'aschenkoenigin', 'tuerhueter'], reward: { splitter: [160, 160] },
     }),
     quest({
       id: 'q-tuer-schwelle', name: 'Splitter an der Schwelle', place: 'steintuer', kind: 'erkunden', cost: 15, cooldown: 1,
@@ -176,7 +202,7 @@ export const WEGE = {
     quest({
       id: 'q-halle', name: 'In die versunkene Halle', place: 'versunken', kind: 'hoehle', cost: 25, cooldown: 2,
       text: 'Unter Wasser bewegen sich die Geister langsam. Der Envoy auch. Wer ruhig bleibt, kommt weit.',
-      monsters: ['echo', 'nachtmahr', 'die-leere'], reward: { splitter: [170, 170] },
+      monsters: ['nachtmahr', 'die-leere', 'verdraengte'], reward: { splitter: [170, 170] },
     }),
     quest({
       id: 'q-halle-grund', name: 'Was auf dem Grund liegt', place: 'versunken', kind: 'erkunden', cost: 20, cooldown: 1,
@@ -218,5 +244,10 @@ export const WEGE = {
 
 // The world of the tables with the Wege added.
 export function withWege(world) {
-  return { ...world, places: [...world.places, ...WEGE.places], quests: [...world.quests, ...WEGE.quests] };
+  return {
+    ...world,
+    monsters: [...world.monsters, ...WEGE.monsters],
+    places: [...world.places, ...WEGE.places],
+    quests: [...world.quests, ...WEGE.quests],
+  };
 }

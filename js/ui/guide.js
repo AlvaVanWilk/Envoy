@@ -9,6 +9,12 @@ import { talentsOpen } from './talents.js';
 import { BACKPACK_SIZE } from '../config.js';
 import { depthsOpen } from '../world/depths.js';
 import { jobsOpen } from '../world/jobs.js';
+import { KNIFFE } from '../world/kniffe.js';
+import { placeUnlocked } from '../world/quests.js';
+
+// A big talent with a Kniff is begun; a place that a Prüfung opens is open (see kniffe.js, wege.js).
+const kniffeMet = (game) => Object.entries(game.state.world.talente || {}).some(([id, e]) => KNIFFE[id] && e.rang > 0);
+const wegeMet = (game) => game.catalog.places.some((p) => p.unlock.some((c) => c.type === 'talent') && placeUnlocked(p, game.ctx()));
 
 // The kind of a quest the Envoy has done; gathering and building at the camp are not in the table.
 const kindOf = (game, id) => (id.startsWith('gather:') ? 'sammeln' : id.startsWith('bau:') ? 'bauen' : game.catalog.questById.get(id)?.kind);
@@ -216,6 +222,24 @@ const CHAPTERS = [
     when: (game) => talentsOpen(game),
     text: [
       'Alle vier Werte haben Level 10 erreicht. Der Talentbaum ist offen.',
+    ],
+  },
+  {
+    id: 'kniffe',
+    title: 'Kniffe',
+    when: kniffeMet,
+    text: [
+      'Ein großes Talent oder ein Meisterstück bringt, wenn es gemeistert ist, einen Kniff: eine Bewegung aus der Sportart, die der Envoy in der Welt nutzt. Manche helfen im Kampf, manche auf dem Weg.',
+      'Drei trägt er zugleich. Gewechselt wird im Talentbaum, nicht während er unterwegs ist. Ein Kniff hebt nie einen Wert, und in der Arena zählt er nicht.',
+    ],
+  },
+  {
+    id: 'wege',
+    title: 'Neue Wege',
+    when: wegeMet,
+    text: [
+      'Jede Prüfung im Talentbaum öffnet einen Ort auf der Karte, den nur erreicht, wer das wirklich kann: eine Wand, eine Insel, einen Grat. Jeder dieser Orte öffnet sich über mehr als eine Sportart.',
+      'Die Karte einer Prüfung sagt, welchen Weg sie öffnet.',
     ],
   },
 ];

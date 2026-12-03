@@ -11,7 +11,7 @@ export default {
     // Grundstufe
     {
       talente: [
-        { id: 'ge-ausdauer', name: 'Ausdauer­gerät', zeichen: 'herz', wert: 'ausdauer', platz: [0, 0],
+        { id: 'ge-ausdauer', name: 'Ausdauer­gerät', zeichen: 'herz', wert: 'ausdauer', gross: true, platz: [0, 0],
           text: 'Laufband, Crosstrainer oder Rad, so zügig, dass Reden noch geht.',
           raenge: [['', { min: 10 }], ['', { min: 20 }], ['', { min: 30 }]] },
         { id: 'ge-stepper', name: 'Stepper', zeichen: 'stufe', wert: 'ausdauer', platz: [0, 1], nach: ['ge-ausdauer@2'],
@@ -48,7 +48,7 @@ export default {
         { id: 'ge-intervalle', name: 'Intervalle', zeichen: 'tempo', wert: 'ausdauer', platz: [0, 1], nach: ['ge-rudergeraet@1'],
           text: 'Schnelle Abschnitte, dazwischen ebenso lang locker.',
           raenge: [['', { saetze: 8, min: 2 }, 'schnell'], ['', { saetze: 4, min: 4 }, 'schnell']] },
-        { id: 'ge-hueftstoss', name: 'Hüftstoß', zeichen: 'bogen', wert: 'kraft', platz: [1, 0],
+        { id: 'ge-hueftstoss', name: 'Hüftstoß', zeichen: 'bogen', wert: 'kraft', gross: true, platz: [1, 0],
           text: 'Die Schultern auf der Bank, die Stange in der Leiste: hinauf, bis Knie, Hüfte und Schultern eine Linie sind.',
           raenge: [kg(40), kg(60), kg(80)] },
         { id: 'ge-kreuzheben-kh', name: 'Rumänisches Kreuzheben', zeichen: 'heben', wert: 'kraft', platz: [2, 0],

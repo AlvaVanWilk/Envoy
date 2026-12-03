@@ -157,14 +157,20 @@ seit 5.33 alle dreizehn):
   einer Hand“, „Vom Boden auf“), jeder Fehlschlag macht den nächsten Treffer wahrscheinlicher
   („Am Problem bleiben“, „Den Gegner lesen“), nach dem Ausweichen trifft der nächste Schlag
   härter („Rückwärts biegen“, „Kickflip“), einmal im Kampf holt er Luft und ein Viertel seines
-  Lebens zurück („Hundertacht Atemzüge“, „Wieder aufstehen“, „Zweiter Atem“). 82 Kniffe, je
-  Stufe stärker; ein Meisterstück tut oft zwei Dinge. Drei trägt der Envoy, nicht
+  Lebens zurück („Hundertacht Atemzüge“, „Wieder aufstehen“, „Zweiter Atem“). 86 Kniffe, je
+  Stufe stärker; ein Meisterstück tut oft zwei Dinge; jeder Ast hat schon in der Grundstufe
+  einen (seit 5.34 auch Gerätetraining und Meditation). Zwei Kniffe mit derselben Bewegung
+  wirken zusammen nur einmal; die Karte sagt es, wenn einer schon getragen wird. Das Handbuch
+  erklärt Kniffe, sobald das erste große Talent begonnen ist. Drei trägt der Envoy, nicht
   während er unterwegs ist. Getragen und abgelegt wird auf der Karte des Talents oder neben der
   Krone; die Envoy-Seite zeigt, was er trägt, im Kampf steht der Kniff, der gerade wirkt. In der
   Arena zählen sie nicht (dort rechnet der Server nur mit Fleiß und Kleidung).
 - **Wege:** Jede Prüfung öffnet einen Ort auf der Karte, den nur erreicht, wer das wirklich
   kann, und jeder Ort öffnet sich über mehr als eine Sportart. Elf Orte, je mit eigenen Quests
-  und oft Geistern, an Stellen, die die Karte schon zeigt:
+  und einem eigenen Geist (seit 5.34: der Schwindel, der Vergleicher, das Gestern, der
+  Türhüter, der Umkehrer, der Bleifuß, die Strömung, das Verdrängte, der Wankelmut, die Unrast,
+  der Lärm; ihre Bilder vorläufig von `tools/geister.mjs`, bis die der Nutzerin kommen), an
+  Stellen, die die Karte schon zeigt:
 
   | Können | Sportarten | erste Prüfung | zweite Prüfung |
   | --- | --- | --- | --- |
