@@ -82,8 +82,10 @@ export function hoursUntilFull(world, t, stats, fx) {
 export function fighter(stats, fx, monster) {
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const agilityGap = stats.beweglichkeit.level - monster.gewandtheit;
+  const life = 8 + 3 * stats.ausdauer.level;
   return {
-    life: 8 + 3 * stats.ausdauer.level,
+    life,
+    full: life,
     damage: 1 + Math.round(0.6 * stats.kraft.level) + fx.schaden,
     hit: clamp(0.65 + 0.04 * agilityGap + fx.treffer / 100, 0.15, 0.95),
     dodge: clamp(0.08 + 0.03 * agilityGap + fx.ausweichen / 100, 0, 0.6),

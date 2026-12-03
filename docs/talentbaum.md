@@ -145,30 +145,41 @@ daran hängt:
 
 ## Kniffe und Wege
 
-Was der Envoy von den Talenten hat (seit 5.32, so gewünscht: beides, drei Kniffe; bisher nur
-der Ast Bouldern, dazu der Klimmzug, den mehrere Äste teilen):
+Was der Envoy von den Talenten hat (so gewünscht: beides, drei Kniffe; 5.32 der Ast Bouldern,
+seit 5.33 alle dreizehn):
 
 - **Kniffe:** Jedes große Talent und jedes Meisterstück bringt, gemeistert, einen Kniff: eine
   Bewegung aus der Sportart, die in der Welt wirkt, nie auf einen Wert. Entweder Zahlen wie die
   Fähigkeiten der Kleidung (Schaden, Treffer, Ausweichen, Beruhigen, Wege, Erholung, Glück)
-  oder eine eigene Bewegung im Kampf: „Toter Punkt“ (der erste Schlag trifft sicher und
-  doppelt), „Fester Griff“ (nach einem Treffer schlägt der Geist manchmal nicht zurück), „An
-  einer Hand“ (einmal im Kampf bleibt er stehen, wo er fallen würde), „Am Problem bleiben“
-  (jeder Fehlschlag macht den nächsten Treffer wahrscheinlicher). Drei trägt der Envoy, nicht
+  oder eine von sechs eigenen Bewegungen im Kampf: der erste Schlag trifft sicher und doppelt
+  („Toter Punkt“, „Startsprung“), nach einem Treffer schlägt der Geist manchmal nicht zurück
+  („Fester Griff“, „An der Kante“), einmal im Kampf bleibt er stehen, wo er fallen würde („An
+  einer Hand“, „Vom Boden auf“), jeder Fehlschlag macht den nächsten Treffer wahrscheinlicher
+  („Am Problem bleiben“, „Den Gegner lesen“), nach dem Ausweichen trifft der nächste Schlag
+  härter („Rückwärts biegen“, „Kickflip“), einmal im Kampf holt er Luft und ein Viertel seines
+  Lebens zurück („Hundertacht Atemzüge“, „Wieder aufstehen“, „Zweiter Atem“). 82 Kniffe, je
+  Stufe stärker; ein Meisterstück tut oft zwei Dinge. Drei trägt der Envoy, nicht
   während er unterwegs ist. Getragen und abgelegt wird auf der Karte des Talents oder neben der
   Krone; die Envoy-Seite zeigt, was er trägt, im Kampf steht der Kniff, der gerade wirkt. In der
   Arena zählen sie nicht (dort rechnet der Server nur mit Fleiß und Kleidung).
-- **Wege:** Eine Prüfung öffnet einen Ort auf der Karte, den nur erreicht, wer das wirklich
-  kann, und jeder über mehr als eine Sportart: die Steilwand (erste Prüfung im Bouldern oder in
-  Calisthenics) und der Adlerhorst (die zweite, dazu die Brücke über die Schlucht). Sie liegen
-  an Bergen, die die Karte schon zeigt, mit eigenen Quests und Geistern. Die Karte einer
+- **Wege:** Jede Prüfung öffnet einen Ort auf der Karte, den nur erreicht, wer das wirklich
+  kann, und jeder Ort öffnet sich über mehr als eine Sportart. Elf Orte, je mit eigenen Quests
+  und oft Geistern, an Stellen, die die Karte schon zeigt:
+
+  | Können | Sportarten | erste Prüfung | zweite Prüfung |
+  | --- | --- | --- | --- |
+  | Klettern | Bouldern, Calisthenics | Die Steilwand | Der Adlerhorst (mit der Brücke) |
+  | Kraft | Gerätetraining, Kettlebell | Die verschüttete Treppe | Die Steintür |
+  | Ferne | Joggen, Wandern, E-Bike | Der Hohe Pfad (mit der Brücke) | Die fernen Gipfel (mit der Brücke) |
+  | Wasser | Schwimmen, dazu Wandern bzw. Meditation | Die Nebelinsel | Die versunkene Halle |
+  | Gewandtheit | Yoga, Skateboard, Rope Skipping, Tennis | Der schmale Grat | Der Windsteg |
+  | Stille | Meditation, Yoga | Die Klause | (die versunkene Halle) |
+ Die Karte einer
   Prüfung nennt ihren Weg. In der echten Fassung gibt es sie nicht (`withWege` nur im Test).
 
 Welche Kniffe es gibt, was sie tun, und welche Orte: Claudes Vorschlag, frei zu ändern.
 
 ## Was als Nächstes kommt
-
-Kniffe und Wege für die übrigen zwölf Äste, einer nach dem anderen.
 
 
 **Kleidung an den Prüfungen:** je Ast ein Stück, das mit der ersten Prüfung kommt und mit der

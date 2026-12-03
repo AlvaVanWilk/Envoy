@@ -294,11 +294,11 @@ der Spieler nicht wirklich geschafft hat.
 - **Geteilte Talente** sind in jeder ihrer Sportarten dasselbe Talent.
 - **Zwei Ansichten:** die Krone (alle Äste um den Stamm, das Tageswerk, in drei Ringen) und
   ein Ast, Stufe über Stufe; was höher ist als das Fenster, lässt sich hochschieben.
-- **Kniffe und Wege** (5.32, so gewünscht: beides, drei Kniffe; bisher der Ast Bouldern): Ein
+- **Kniffe und Wege** (so gewünscht: beides, drei Kniffe; 5.32 Bouldern, seit 5.33 alle Äste): Ein
   gemeistertes großes Talent oder Meisterstück bringt einen Kniff, der in der Welt wirkt, nie auf
   einen Wert (Zahlen wie bei der Kleidung oder eine eigene Bewegung im Kampf); drei trägt der
-  Envoy, gewechselt wird nicht unterwegs; in der Arena zählen sie nicht. Eine Prüfung öffnet
-  einen Ort auf der Karte (Steilwand, Adlerhorst), jeder über mehr als eine Sportart; nur in der
+  Envoy, gewechselt wird nicht unterwegs; in der Arena zählen sie nicht. Jede Prüfung öffnet
+  einen Ort auf der Karte (elf Orte), jeder über mehr als eine Sportart; nur in der
   Testfassung. Einzelheiten in `docs/talentbaum.md`.
 - Das Tageswerk bleibt, wie es ist.
 

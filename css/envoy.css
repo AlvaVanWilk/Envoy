@@ -3007,6 +3007,7 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
 .tm-name { font-family: 'Cinzel', serif; font-size: 18px; color: #f2c14e; }
 .tm-titles { display: flex; flex-wrap: wrap; gap: 8px; }
 .tm-titles .chip { display: inline-flex; align-items: center; gap: 6px; }
+.tm-titles .chip.is-waiting { opacity: 0.6; }
 .tm-kniff { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid rgba(242, 193, 78, 0.35); border-radius: 6px; background: rgba(242, 193, 78, 0.05); }
 .tm-kniff.is-on { border-color: rgba(242, 193, 78, 0.8); background: rgba(242, 193, 78, 0.1); }
 .tm-kniff-name { font-family: "Cinzel", serif; font-size: 17px; color: #f2c14e; }

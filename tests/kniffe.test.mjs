@@ -43,9 +43,13 @@ test('every Kniff belongs to a big talent or a masterpiece and says what it does
       assert.ok(['schaden', 'treffer', 'ausweichen', 'beruhigen', 'reise', 'erholung', 'glueck'].includes(key), `${id}: ${key}`);
     }
   }
-  // the whole branch Bouldern: every big talent and masterpiece has one
-  const bouldern = all.trees.find((t) => t.sport.id === 'bouldern');
-  for (const node of bouldern.nodes.filter((n) => n.art === 'gross' || n.art === 'meister')) assert.ok(KNIFFE[node.id], node.id);
+  // every branch: every big talent and masterpiece has one, and the moves are not all the same
+  for (const tree of all.trees) {
+    for (const node of tree.nodes.filter((n) => n.art === 'gross' || n.art === 'meister')) assert.ok(KNIFFE[node.id], `${tree.sport.id}: ${node.id}`);
+  }
+  const moves = new Set(Object.values(KNIFFE).map((k) => k.kunst).filter(Boolean));
+  assert.equal(moves.size, 6);
+  assert.equal(new Set(Object.values(KNIFFE).map((k) => k.name)).size, Object.keys(KNIFFE).length, 'jeder Name nur einmal');
 });
 
 test('three Kniffe are carried at most; giving back an Etappe puts one down', () => {
@@ -120,6 +124,17 @@ test('the Wege: places that open with a Prüfung, through more than one sport', 
     assert.ok(WEGE.places.some((p) => p.id === q.place), q.id);
     for (const m of q.monsters) assert.ok(catalog.monsterById.get(m), `${q.id}: ${m}`);
   }
+  // every Prüfung opens at least one place
+  for (const tree of all.trees) {
+    for (const tier of tree.tiers.filter((t) => t.exam)) {
+      assert.ok(WEGE.places.some((p) => p.unlock.some((c) => c.type === 'talent' && c.ids.includes(tier.exam.id))), tier.exam.id);
+    }
+  }
+  // no two places on top of each other
+  const every = [...welt.places, ...WEGE.places];
+  for (const a of WEGE.places) {
+    for (const b of every.filter((x) => x !== a)) assert.ok(Math.hypot((a.x - b.x) * 1.5, a.y - b.y) > 5, `${a.id} und ${b.id}`);
+  }
   // closed until one of the Prüfungen is passed, whichever sport
   const ctx = (world) => ({ catalog, world, stats: statsAt(10), totals: {} });
   const wand = catalog.placeById.get('steilwand');
@@ -145,4 +160,23 @@ test('the quests of the Wege run like any other, the Kniffe acting in their figh
     assert.ok(out.reward.splitter + out.reward.stein > 0, quest.id);
     for (const f of out.fights || []) if (!f.rounds[0].calm) assert.equal(f.rounds[0].kniff, 'Toter Punkt', quest.id);
   }
+});
+
+test('Konter and Zweiter Atem in a fight', () => {
+  const spirit = { leben: 80, kraft: 6, gewandtheit: 10, stufe: 10, calmable: false };
+  const base = fighter(statsAt(10), effects(initialWorld(catalog, 0, statsAt(10)), catalog), spirit);
+  const withArt = (kunst, more = {}) => ({ ...base, ...more, arts: [{ kunst, name: kunst }] });
+  let counters = 0;
+  let breaths = 0;
+  for (let i = 0; i < 40; i += 1) {
+    const plain = fight({ ...base, dodge: 0.5 }, spirit, seededRandom(`e${i}`)).rounds;
+    const countered = fight(withArt('konter', { dodge: 0.5 }), spirit, seededRandom(`e${i}`)).rounds;
+    countered.forEach((r, j) => {
+      if (r.kniff === 'konter') { counters += 1; assert.ok(countered[j - 1].dodged && r.hit > plain[j].hit); }
+    });
+    const breathed = fight(withArt('durchatmen'), { ...spirit, kraft: 9 }, seededRandom(`f${i}`)).rounds.filter((r) => r.kniff === 'durchatmen');
+    assert.ok(breathed.length <= 1);
+    breaths += breathed.length;
+  }
+  assert.ok(counters > 0 && breaths > 0, `${counters} ${breaths}`);
 });

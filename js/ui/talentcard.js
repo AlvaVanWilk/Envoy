@@ -9,6 +9,7 @@ import { STAT_ICONS, UI_ICONS } from './icons.js';
 import { shield } from './shield.js';
 import { sportIcon } from './sporticons.js';
 import { sectionTitle } from './parts.js';
+import { toast } from './sheet.js';
 import { plainName, STUFEN } from '../talents/tree.js';
 import { conditionText } from '../talents/bedingung.js';
 import { workPanel, lastSaid } from './talentwork.js';
@@ -189,7 +190,8 @@ function kniffePanel(map, game) {
     sectionTitle('Kniffe'),
     h('div', { class: 'tm-slots' }, Array.from({ length: KNIFF_SLOTS }, (_, i) => slot(carried[i]))),
     others.length > 0 ? h('div', { class: 'tm-titles' }, others.map((item) => h('button', {
-      class: 'chip', type: 'button', disabled: Boolean(blocked), onclick: () => kniffToggle(item.id, true, game),
+      class: `chip${blocked ? ' is-waiting' : ''}`, type: 'button', 'data-tip': KNIFFE[item.id].wirkt,
+      onclick: () => (blocked ? toast(blocked) : kniffToggle(item.id, true, game)),
     }, icon(sportIcon(item.sport)), KNIFFE[item.id].name))) : null,
     blocked && (out || others.length > 0) ? h('p', { class: 'tm-how' }, out ? 'Unterwegs. Kniffe wechselt der Envoy am Lagerfeuer.' : 'Ein Tipp auf einen getragenen Kniff legt ihn ab.') : null);
 }
