@@ -353,7 +353,7 @@ die eigene Farbe eines gefundenen Stücks (Ebene und Icon).
 
 Dateinamen: `slot_name_stufe.png`, Icons mit Präfix `icon_`.
 
-Weitere Bilder: Monster `assets/monster/<id>.png` (512 × 512; die Geister der Wege vorläufig von `node tools/geister.mjs`, das ein Bild der Nutzerin nie überschreibt; Prompts für ihre Midjourney-Bilder in `docs/geister-prompts.md`), Lager
+Weitere Bilder: Monster `assets/monster/<id>.png` (512 × 512; die Geister der Wege vorläufig von `node tools/geister.mjs`, das ein Bild der Nutzerin nie überschreibt; Prompts für ihre Midjourney-Bilder in `docs/geister-prompts.md`, für die Deko in `docs/deko-prompts.md`), Lager
 `assets/lager/stufe_<n>_<zeit>.jpg` (1792 × 672; Zeit = morgen, tag, abend, nacht; Stufe 0 =
 ohne Feuer, bisher nur tag, die anderen Zeiten tönt die App; Stufe 1 = Lagerfeuer),
 Portrait des Envoy
