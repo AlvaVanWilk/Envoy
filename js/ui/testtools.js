@@ -5,7 +5,7 @@
 // arena), find the next
 // plan for Deko or a piece of clothing (in a colour of its own), bring the Envoy back from an expedition at once,
 // end his rest after a descent into the Tiefen, and
-// show the note after a day without the Tageswerk (as if Kraft and
+// (until 5.31 also the note after a day without the Tageswerk, as if Kraft and
 // Gelassenheit had been left yesterday), so everything can be tried without waiting. The last ones open the Kleiderkammer
 // (the user's page on claude.ai for the drawings of the clothes, see
 // CLAUDE.md) or copy its address. On iPhone and iPad a link to claude.ai opens

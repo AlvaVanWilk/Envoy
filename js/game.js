@@ -21,10 +21,12 @@ import { nextFloor, blockedAt, descend } from './world/depths.js';
 import { jobsFor, jobState, jobOutcome, jobsOpen } from './world/jobs.js';
 import { canWeave } from './world/weave.js';
 import { bonusOf, withBonus, runningBonuses } from './achievements.js';
+import { trainingXp } from './talents/training.js';
 
 const REPORT_HOURS = 48;
 const listeners = new Set();
 const addListeners = new Set();
+const trainListeners = [];
 
 export const game = {
   catalog: null,
@@ -351,6 +353,18 @@ export const game = {
   talent(id, was, more = {}) {
     this.add([this.event('talent', { talent: id, was, ...more })]);
   },
+
+  // A training entered in the Talentbaum (a try at an Etappe): it counts for
+  // the value of its talent with the XP of its Stufe (see replay.js), and the
+  // ring of the value grows.
+  train(id, node, fields) {
+    const stat = node.wert;
+    const before = { ...this.state.stats[stat] };
+    this.add([this.event('talent', { talent: id, was: 'versuch', stat, xp: trainingXp(node), regel: RULES, ...fields })]);
+    const now = this.state.stats[stat];
+    if (now.level !== before.level || now.xp !== before.xp) for (const fn of trainListeners) fn(stat, before, now);
+  },
+  onTrain(fn) { trainListeners.push(fn); },
 
   // Where a piece lies among the layers of the figure (see layerMoves in
   // paperdoll.js); null: back where it is drawn.

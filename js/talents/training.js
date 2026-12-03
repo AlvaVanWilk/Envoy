@@ -24,6 +24,7 @@
 // mastered ever grows cold or falls back.
 
 import { SKALEN } from './bedingung.js';
+import { TRAINING_XP } from '../config.js';
 import { addDays, daysBetween } from '../days.js';
 
 export const NEAR = 0.85;
@@ -95,6 +96,10 @@ export function restDays(node, goal) {
   }
   return 1;
 }
+
+// What a training brings to the value of its talent (see TRAINING_XP): the
+// higher the Stufe, the more; a Prüfung counts as its Stufe.
+export const trainingXp = (node) => TRAINING_XP[Math.min(node.stufe || 0, TRAINING_XP.length - 1)];
 
 // After how many days without training a talent that is begun grows cold.
 export function coldAfter(node) {

@@ -186,6 +186,10 @@ test('server: arena strength counts the days with the task done, not the stage',
       done('c', 'kraft', day(40), 26),                                                                // too long ago
       done('d', 'ausdauer', day(2), 24), { s: 2, e: { id: 'u', type: 'undo', ref: 'd' } },            // taken back
       done('e', 'gelassenheit', day(3), 14),
+      // a training in the Talentbaum counts as well (since 5.35), once a day per area
+      { s: 3, e: { id: 't1', type: 'talent', was: 'versuch', talent: 'liegestuetz', stat: 'beweglichkeit', d: day(4), xp: 16 } },
+      { s: 3, e: { id: 't2', type: 'talent', was: 'versuch', talent: 'yoga-spagat', stat: 'beweglichkeit', d: day(4), xp: 22 } },
+      { s: 3, e: { id: 't3', type: 'talent', was: 'rang', talent: 'liegestuetz', rang: 2, d: day(5) } },   // not a training
     ];
     writeFileSync(join(dir, 'konto.events.json'), JSON.stringify({ seq: 3, events }));
     const php = `
@@ -199,7 +203,7 @@ test('server: arena strength counts the days with the task done, not the stage',
     `;
     const out = spawnSync('php', ['-r', php], { encoding: 'utf8' });
     const result = JSON.parse(out.stdout);
-    assert.deepEqual(result.strength, { kraft: 3, ausdauer: 1, beweglichkeit: 1, gelassenheit: 2 });
+    assert.deepEqual(result.strength, { kraft: 3, ausdauer: 1, beweglichkeit: 2, gelassenheit: 2 });
     assert.equal(result.abbild.stats, undefined);
     assert.equal(result.abbild.haltung, undefined);
   } finally {

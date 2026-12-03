@@ -1,7 +1,9 @@
 // Recalculates the complete game state from the list of events.
 // It walks through every calendar day from the first event until today:
-//   1. apply the day's events in the order they happened: XP for finished
-//      tasks, the stages of their exercises, and everything done in the world
+//   1. apply the day's events in the order they happened: XP for trainings
+//      of the Talentbaum (of each value the best of the day), XP for tasks of
+//      the Tageswerk (from before 5.35) and the stages of their exercises,
+//      and everything done in the world
 //   2. when the day is over: for every stat whose task was not done, the
 //      malus of the days up to MALUS_LAST_DAY (since then such a day costs
 //      nothing), then take off equipment whose requirements are no longer met.
@@ -11,18 +13,33 @@
 
 import {
   STAT_IDS, MALUS_AVERAGE_WINDOW, INTENSITY_UP_AFTER, INTENSITY_DOWN_AFTER, CHILD_UP_AFTER,
-  INTENSITY_DOWN_AFTER_MISSED_DAYS, TOO_MUCH, rulesOf, MALUS_LAST_DAY,
+  INTENSITY_DOWN_AFTER_MISSED_DAYS, TOO_MUCH, rulesOf, MALUS_LAST_DAY, TRAINING_XP,
 } from './config.js';
 import { addXp, removeXp, malusFactor, average } from './formulas.js';
 import { dayRange, addDays, morningMs } from './days.js';
 import { compareEvents } from './events.js';
 import { initialWorld, applyWorldEvent, restFromTask, checkEquipment, advance, wakeUp } from './world/worldstate.js';
 import { checkAchievements, bonusOf, withBonus } from './achievements.js';
-import { taskFor, taskOfDone, resultOf, ageOn, isChild } from './tasks.js';
+import { taskOfDone, resultOf, ageOn, isChild } from './tasks.js';
 
 export { unmetRequirements } from './world/items.js';
 
 const HISTORY_DAYS = 30;
+
+// A training entered in the Talentbaum: the try at an Etappe, with the value
+// it counts for and its XP (written by the app, see talentwork.js).
+// The minutes of endurance a training stands for (for the quests that ask for
+// minutes of Ausdauer): its minutes or time; kilometres at a quiet 6 minutes
+// each; else a short unit of 10 minutes.
+function trainingMinutes(wert) {
+  const w = wert && typeof wert === 'object' ? wert : {};
+  const sets = Number(w.saetze) > 0 ? Number(w.saetze) : 1;
+  if (Number(w.min) > 0) return Math.min(600, Number(w.min) * sets);
+  if (Number(w.zeit) > 0) return Math.min(600, Number(w.zeit) / 60);
+  if (Number(w.km) > 0) return Math.min(600, Number(w.km) * 6);
+  return 10;
+}
+const isTraining = (e) => e.type === 'talent' && e.was === 'versuch' && STAT_IDS.includes(e.stat) && Number.isFinite(e.xp);
 const TASK_TYPES = new Set(['plan', 'done', 'teil', 'undo', 'mode']);
 
 function initialStats() {
@@ -116,6 +133,8 @@ export function replay(events, catalog, today, now = Date.now()) {
     statsAtDayStart = { ...stats };
     const done = {};
     const parts = {};
+    const trained = {};             // stat -> { gain, talent }: the best training of the day
+    const trainings = [];           // every training of the day: { talent, stat, ok }
     // the morning: with a Schlafplatz the Envoy wakes up rested (not on the first day)
     let awake = day === firstDay;
     const morning = morningMs(day);
@@ -128,6 +147,18 @@ export function replay(events, catalog, today, now = Date.now()) {
     for (const e of byDay.get(day) || []) {
       wake(e.t);
       lastT = e.t;
+      if (isTraining(e)) {
+        // a training in the Talentbaum: XP for its value, of each value the best of the day
+        const gain = withBonus(Math.min(Math.max(0, Math.round(e.xp)), TRAINING_XP[TRAINING_XP.length - 1]), bonusOf(earned, 'tageswerk', e.t));
+        const before = trained[e.stat]?.gain || 0;
+        if (gain > before) {
+          stats[e.stat] = addXp(stats[e.stat], gain - before);
+          if (!trained[e.stat] && !done[e.stat]) restFromTask(world, e.t, ctx, rulesOf(e).taskShare);
+          trained[e.stat] = { gain, talent: e.talent };
+        }
+        trainings.push({ talent: e.talent, stat: e.stat, ok: Boolean(e.ok) });
+        if (e.stat === 'ausdauer') totals.treppe_min += trainingMinutes(e.wert);
+      }
       if (!TASK_TYPES.has(e.type)) {
         applyWorldEvent(world, e, ctx);
         checkAchievements(earned, { world, stats, totals }, day, e.t);
@@ -173,18 +204,21 @@ export function replay(events, catalog, today, now = Date.now()) {
     // no event after the morning: it came all the same (today only if it is past)
     wake(day === today ? now : Infinity);
 
-    // what was done; on the last day also what is still open
-    // teile: the rows of the exercises; ex: the exercise of an earlier version
+    // a value trained counts as done for the day, like a task of the Tageswerk did
+    for (const stat of STAT_IDS) {
+      if (!trained[stat]) continue;
+      done[stat] = done[stat]
+        ? { ...done[stat], gain: done[stat].gain + trained[stat].gain }
+        : { gain: trained[stat].gain, training: trained[stat].talent };
+    }
+
+    // what was done: tasks of the Tageswerk (teile: the rows of the
+    // exercises; ex: the exercise of an earlier version) or trainings
     const tasks = {};
     for (const stat of STAT_IDS) {
-      if (done[stat]) {
-        tasks[stat] = { teile: done[stat].teile || null, ex: done[stat].ex || null, done: true, gain: done[stat].gain };
-      } else if (day === today) {
-        const open = taskFor(stat, intensityAtDayStart, sick, catalog, ageOn(world.envoy, day), day);
-        if (open) tasks[stat] = { teile: open.parts.map((p) => p.row.id), ex: null, done: false, gain: 0 };
-      }
+      if (done[stat]) tasks[stat] = { teile: done[stat].teile || null, ex: done[stat].ex || null, training: done[stat].training || null, done: true, gain: done[stat].gain };
     }
-    if (Object.keys(tasks).length > 0) log.push({ day, tasks, sick });
+    if (Object.keys(tasks).length > 0 || trainings.length > 0) log.push({ day, tasks, sick, trainings });
 
     if (day === today) {
       todayDone = done;

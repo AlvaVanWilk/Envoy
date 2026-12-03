@@ -7,6 +7,31 @@ ergänzt um die Entscheidungen aus zwei Rückmelderunden vom 26.09.2026. Diese D
 die maßgebliche Fassung.
 Alle Zahlen stehen im Code an einer Stelle: `js/config.js`.
 
+## Seit 5.35: Training statt Tageswerk
+
+Beschlossen am 3.12.2026 (so gewünscht): Das tägliche Tageswerk hat sich nicht gut angefühlt
+und entfällt. Stattdessen:
+
+- **Die Werte steigen durch Training im Talentbaum.** Was trainiert wird, sucht sich der
+  Spieler selbst aus. Jedes eingetragene Training bringt dem Wert seines Talents XP nach der
+  Stufe: Grundstufe 16, Aufbaustufe 22, Leistungsstufe 28 (eine Prüfung wie ihre Stufe), auch
+  wenn das Ziel der Etappe noch nicht erreicht ist. Je Wert zählt am Tag nur das beste
+  Training. Das erste Training eines Werts am Tag gibt Energie wie früher eine Aufgabe.
+- **Der Talentbaum ist von Anfang an offen**, auch in der echten Fassung, mit Kniffen und
+  Wegen. Die Sperre bei Level 10 ist entfallen.
+- **Fleiß in der Arena** sind Tage mit Training (je Wert einmal am Tag); der Server liest dazu
+  die Trainings (`talent` mit `was: versuch` und `stat`).
+- **Quests, die Minuten Ausdauer verlangen**, zählen die Minuten der Ausdauer-Trainings (ihre
+  Minuten oder ihre Zeit, Kilometer zu 6 Minuten, sonst 10 Minuten je Training).
+- **Entfallen:** die Seite Tageswerk (alte Adressen führen zum Talentbaum), ihr Rundgang, das
+  Fenster, das nach dem Alter fragte, die Kapitel über Übungsstufen und Krankheitsmodus. Der
+  Knopf oben heißt „Training“ und führt ruhig, ohne Zähler, zum Talentbaum. Das Handbuch
+  zeigt im Reiter „Training“ die Trainings jedes Tages.
+- **Was bleibt:** Alles, was ein Envoy mit dem Tageswerk erreicht hat. Dessen Ereignisse
+  werden beim Nachrechnen weiter gelesen.
+
+Die Abschnitte über Tagesaufgaben und ihre Stufen unten beschreiben den Stand bis 5.34.
+
 ## Zweck und Grundidee
 
 Die App verbindet zwei Seiten, die sich gegenseitig tragen.
@@ -19,7 +44,7 @@ Spieler stark (so gesagt am 30.11.2026; eine frühere Fassung dieses Absatzes, d
 Leistungssteigerung ausschloss, gilt nicht).
 
 Die **RPG-Seite** ist die äußere Gaming-Schicht. Ein Held, dessen Werte (Stats)
-ausschließlich durch reale gesunde Aufgaben steigen, nie durch Kämpfe. Sie liefert
+ausschließlich durch echtes Training steigen, nie durch Kämpfe. Sie liefert
 den unmittelbaren Dopamin-Effekt, den Übungen von sich aus oft nicht haben.
 
 Der Envoy zieht in einer Parallelwelt los, erkundet, sammelt Kleidung und kämpft in
@@ -58,7 +83,10 @@ Beweglichkeit Ausweichen, Treffer und Pilzholzwürfel, Gelassenheit wie viel sch
 Energie sich füllt, Beruhigen und Rast in den Tiefen. Die Kampfwerte auf der Envoy-Seite gelten
 gegen einen Geist der Stufe 1, damit das Wachsen der Werte sichtbar bleibt.
 
-## Tagesaufgaben
+## Tagesaufgaben (bis 5.34)
+
+Entfallen mit 5.35, siehe oben. Was folgt, beschreibt das frühere Tageswerk, dessen Ereignisse
+beim Nachrechnen weiter zählen.
 
 Jeden Tag gibt die App genau vier Aufgaben vor, eine je Bereich. Sie sind **nicht
 auswählbar**. Jeder Bereich ist **eine Einheit**: alle seine Übungen, jeden Tag, in
@@ -245,15 +273,14 @@ höchste Level nur noch, wenn es über dem jetzigen liegt.
 Ein Tag beginnt um 3:00 Uhr Ortszeit. Ein Tag gilt als abgeschlossen, sobald der
 nächste beginnt.
 
-## Talentbaum (Phase 2)
+## Talentbaum
 
-Im Menü als Schild mit Schloss. Antippen zeigt nur, wie weit die vier Werte noch von
-Level 10 entfernt sind; eine Funktion steht noch nicht dahinter. **Freischaltung: alle
-vier Stats auf Level 10.** Fällt ein Stat wieder unter 10, schließt sich der Baum.
+Seit 5.35 von Anfang an offen und die Quelle der Werte (siehe oben). Bis 5.34 stand er im
+Menü als Schild mit Schloss und öffnete sich erst mit allen vier Stats auf Level 10.
 
-Der Aufbau (Netz aus Knoten, Stufen innerhalb eines Knotens, Plateau je Stufe,
-Durchlässigkeit ab 3/5, Meisterung, Ersetzen der Tagesaufgabe) bleibt wie im
-Ausgangsdokument beschrieben und wird in Phase 2 umgesetzt.
+Der ursprüngliche Plan (Netz aus Knoten, Stufen innerhalb eines Knotens, Plateau je Stufe,
+Durchlässigkeit ab 3/5, Meisterung, Ersetzen der Tagesaufgabe) ist im Baum aufgegangen; das
+Tageswerk ersetzt der Baum seit 5.35 ganz.
 
 | Stat | Form | Begründung |
 | --- | --- | --- |
@@ -311,7 +338,8 @@ die Zeichnungen da sind).
 
 Was davon von der Nutzerin stammt und was ein Vorschlag von Claude ist, steht in
 `docs/talentbaum.md`. Der Aufbau oben (Stufen in einem Knoten, weiter ab 3/5, Meisterung)
-findet sich darin wieder; das Ersetzen der Tagesaufgabe ist nicht gebaut.
+findet sich darin wieder; statt die Tagesaufgabe zu ersetzen, ist der Baum seit 5.35 selbst
+die Quelle der Werte.
 
 Ereignis `talent`: `{ talent, was: 'versuch', etappe, wert, ok }` (ein eingetragener Versuch),
 `{ talent, was: 'rang', rang }` (die Etappe, etwa zurückgenommen) und `{ talent, was: 'ziel', an }`.
@@ -1016,7 +1044,7 @@ besiegt, beruhigt, vertrieben, zuerst gesehen), kompakt, damit sie ohne Scrollen
 | Händler | Quest „Der Händler im Nebel“, ohne Voraussetzung (seit 5.13) |
 | Aschenhang, Turm der Stufen, lange Straße | Quest „Die Brücke über die Schlucht“ |
 | Weißes Tal | Quest „Die lange Straße“ (30 km reale Strecke) |
-| Talentbaum | alle vier Stats auf 10 (Inhalt Phase 2) |
+| Talentbaum | von Anfang an offen (seit 5.35; vorher alle vier Stats auf 10) |
 
 ## Arena und Ruhmeshalle
 

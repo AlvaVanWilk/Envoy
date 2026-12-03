@@ -1,7 +1,7 @@
 # Talentbaum: die Bäume der Sportarten
 
-Stand: Entwurf, nur in der Testfassung unter „Talentbaum“ (Etappen seit 5.26, Stufen seit 5.27). Die
-echte Fassung zeigt weiter die Seite mit dem Schloss und lädt keinen der Bäume.
+Stand 5.35: von Anfang an offen, in beiden Fassungen, und die Quelle der Werte (so gewünscht,
+3.12.2026; das Tageswerk ist entfallen). Etappen seit 5.26, Stufen seit 5.27.
 
 Alle Talente mit ihren Etappen zum Durchlesen: [talentbaum-liste.md](talentbaum-liste.md).
 
@@ -28,6 +28,9 @@ Ein Skillbaum wie in einem Rollenspiel, nur dass seine Fähigkeiten echte sind.
   des Ziels. Reicht es, ist die Etappe genommen; sonst sagt das Talent, wie nah es war und
   ob es mehr war als beim letzten Mal. Die App misst nichts; sie fragt und glaubt. Eine
   Etappe lässt sich zurücknehmen.
+- **Jedes Training zählt für einen Wert** (seit 5.35): das des Talents, mit XP nach seiner
+  Stufe (16, 22, 28), auch wenn das Ziel noch nicht erreicht ist; je Wert zählt am Tag das
+  beste. Der Ring des Werts am Portrait wächst dabei.
 - **Ruhe:** Nach einem Versuch ruht ein Talent, wie der Körper nach dieser Art Arbeit
   (Kraft zwei Tage, harte oder lange Ausdauer zwei, leichte Ausdauer, Beweglichkeit und
   Gelassenheit einen, eine Prüfung drei). Solange steht auf der Karte „Ruht bis Freitag“;
@@ -181,7 +184,7 @@ seit 5.33 alle dreizehn):
   | Gewandtheit | Yoga, Skateboard, Rope Skipping, Tennis | Der schmale Grat | Der Windsteg |
   | Stille | Meditation, Yoga | Die Klause | (die versunkene Halle) |
  Die Karte einer
-  Prüfung nennt ihren Weg. In der echten Fassung gibt es sie nicht (`withWege` nur im Test).
+  Prüfung nennt ihren Weg.
 
 Welche Kniffe es gibt, was sie tun, und welche Orte: Claudes Vorschlag, frei zu ändern.
 
@@ -196,12 +199,10 @@ ihren Titel.
 
 ## Offen
 
-- **Was ein Talent im Spiel sonst noch bewirkt** (außer Titeln, Kleidung, Kniffen und Wegen). Die Spezifikation sah von Anfang an vor, dass eine
-  Talentübung die Tagesaufgabe ihres Bereichs ersetzen kann und mehr zählt als die
-  Grundübungen. Das ist nicht gebaut und wäre ein Eingriff in das Tageswerk.
-- **Wann der Talentbaum in die echte Fassung kommt**, und ob er dort erst aufgeht, wenn alle
-  vier Werte Level 10 haben.
-- **Kinder:** Die Zahlen gelten für Erwachsene.
+- **Fassungen für Kinder und für einen Mann:** Die Zahlen gelten für eine erwachsene Frau.
+  Eigene Fassungen sind denkbar (so gesagt am 3.12.2026), noch nicht gebaut.
+- **Wie viel ein Training bringt** (16, 22, 28; je Wert das beste am Tag) ist Claudes
+  Vorschlag und darf sich ändern.
 
 ## Eine Sportart schreiben
 
@@ -241,7 +242,7 @@ Schild läuft, die Namen passen und jede Grundstufe ganz ins Fenster passt.
 | `js/talents/progress.js` | was erreicht ist, aus den Ereignissen (auch in der echten Fassung geladen, damit beide denselben Spielstand lesen) |
 | `js/talents/training.js` | Eintragen, Vergleich mit dem Ziel, Tage zählen, Ruhetage, kalt, Timer |
 | `js/talents/stand.js` | was jedes Talent gerade ist (zu, offen, begonnen, gemeistert) und wie viele Stufen einer Sportart offen sind |
-| `js/ui/talents.js` | die Seite (echte Fassung: nur das Schloss) |
+| `js/ui/talents.js` | die Seite |
 | `js/ui/talentmap.js` | die Karte: drehen, abrollen, blättern, am Baum entlang, antippen |
 | `js/ui/talentdraw.js` | zeichnet Krone und Baum |
 | `js/ui/talentwork.js` | die nächste Etappe auf der Karte: Starten, Eintragen, Rückmeldung, Ruhe, Aufwärmen |

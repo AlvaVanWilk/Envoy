@@ -85,12 +85,12 @@ async function fetchJson(url) {
   return response.json();
 }
 
-// wege: with the places of the Talentbaum (the test copy, see world/wege.js)
-export async function loadCatalog({ wege = false } = {}) {
+// With the places the Prüfungen of the Talentbaum open (see world/wege.js).
+export async function loadCatalog() {
   const [exerciseData, equipmentData, worldData] = await Promise.all([
     fetchJson(DATA_FILES.exercises),
     fetchJson(DATA_FILES.equipment),
     fetchJson(DATA_FILES.world),
   ]);
-  return buildCatalog(exerciseData, equipmentData, wege ? withWege(worldData) : worldData);
+  return buildCatalog(exerciseData, equipmentData, withWege(worldData));
 }

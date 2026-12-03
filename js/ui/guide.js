@@ -5,7 +5,6 @@
 
 import { h } from './dom.js';
 import { store } from '../store.js';
-import { talentsOpen } from './talents.js';
 import { BACKPACK_SIZE } from '../config.js';
 import { depthsOpen } from '../world/depths.js';
 import { jobsOpen } from '../world/jobs.js';
@@ -28,38 +27,16 @@ const CHAPTERS = [
     title: 'Die Zwischenwelt',
     text: [
       'Dein Envoy lebt in der Zwischenwelt, einer Welt aus Trümmern, Nebel und stillen Orten. Dort zieht er los, sammelt, erkundet und begegnet Geistern.',
-      'Stärker wird er nur auf eine Weise: durch dein Tageswerk. Jede echte Übung, die du machst, geht in seine Werte ein. Alles andere geschieht in der Welt.',
+      'Stärker wird er nur auf eine Weise: durch dein Training. Jede echte Übung, die du machst, geht in seine Werte ein. Alles andere geschieht in der Welt.',
     ],
   },
   {
-    id: 'tageswerk',
-    title: 'Das Tageswerk',
+    id: 'training',
+    title: 'Training',
     text: [
-      'Jeden Tag gibt die App vier Aufgaben vor, eine für jeden Wert. Auswählen musst du nichts. Ein neuer Tag beginnt um 3 Uhr.',
-      'Tippe auf eine Aufgabe: Sie dreht sich um wie eine Karte. Dort stehen die Übungen mit ihren Schritten und ein Timer, der durch jede Übung führt und ansagt, was kommt. Die nächste beginnt erst, wenn du sie antippst.',
-    ],
-  },
-  {
-    id: 'stufe',
-    title: 'Die Stufe der Übungen',
-    text: [
-      'Jede Übung hat ihre Stufe. Danach fragt die App kurz, wie es ging. Zweimal in Folge gut, und die Übung geht eine Stufe weiter; zweimal in Folge zu viel, und sie geht eine Stufe zurück.',
-      'Nach einer Woche Pause geht es eine Stufe leichter weiter.',
-    ],
-  },
-  {
-    id: 'liegenbleiben',
-    title: 'Wenn etwas liegen bleibt',
-    text: [
-      'Ein Wert wächst nur durch das Tageswerk. Bleibt eine Aufgabe liegen, wächst er an diesem Tag nicht. Verloren geht nichts.',
-    ],
-  },
-  {
-    id: 'krankheit',
-    title: 'Krankheit und Versehen',
-    text: [
-      'Im Krankheitsmodus gibt es nur die leichtesten Übungen, und sie zählen nicht für die Stufe.',
-      'Aus Versehen abgehakt? Am selben Tag lässt es sich rückgängig machen.',
+      'Im Talentbaum hat jede Sportart einen Ast. Jedes Talent hat Etappen mit einem Ziel in Zahlen. Was du trainierst, suchst du dir selbst aus.',
+      'Trag nach dem Training ein, was du geschafft hast. Das Training zählt für den Wert seines Talents, auch wenn das Ziel noch nicht erreicht ist. Je höher die Stufe, desto mehr. Von jedem Wert zählt am Tag das beste Training.',
+      'Ein Tag ohne Training kostet nichts. Der Envoy wächst einfach nicht.',
     ],
   },
   {
@@ -67,7 +44,7 @@ const CHAPTERS = [
     title: 'Werte und Level',
     text: [
       'Der Envoy hat vier Werte: Kraft, Ausdauer, Beweglichkeit und Gelassenheit. Jeder beginnt bei 1.',
-      'Ein Wert steht als Zahl wie 1.375: vorn groß das Level, hinter dem Punkt klein, wie weit es bis zum nächsten ist. Jede erledigte Aufgabe zahlt auf ihren Wert ein.',
+      'Ein Wert steht als Zahl wie 1.375: vorn groß das Level, hinter dem Punkt klein, wie weit es bis zum nächsten ist. Jedes Training zahlt auf seinen Wert ein.',
       'Die vier Ringe um das Portrait zeigen dasselbe. Ist ein Ring voll, steigt das Level. Zeigst du auf einen Ring oder berührst ihn, steht dort der Wert und was er bewirkt.',
     ],
   },
@@ -84,7 +61,7 @@ const CHAPTERS = [
     title: 'Energie',
     text: [
       'Alles, was dein Envoy tut, kostet Energie: Sammeln, Erkunden, Bauen und Kämpfe. Wege kosten keine Energie, nur ein wenig Zeit.',
-      'Je Level Ausdauer hat die Leiste zehn Energie. Sie füllt sich in etwa acht Stunden von selbst. Jede erledigte Aufgabe des Tageswerks gibt ein Viertel der Leiste dazu, auch über ihr Ende hinaus.',
+      'Je Level Ausdauer hat die Leiste zehn Energie. Sie füllt sich in etwa acht Stunden von selbst. Das erste Training eines Werts am Tag gibt ein Viertel der Leiste dazu, auch über ihr Ende hinaus.',
     ],
   },
   {
@@ -214,14 +191,6 @@ const CHAPTERS = [
     text: [
       'Der Händler bietet jeden Tag andere Ausrüstung an, passend zur Stärke des Envoy. Er zahlt in Bannsplittern und kauft auch, was der Envoy nicht mehr braucht.',
       'Dazu hat er jeden Tag zwei Pilztee und zwei Quellsud. Ein Trank füllt die Energie auf, höchstens bis ans Ende der Leiste.',
-    ],
-  },
-  {
-    id: 'talentbaum',
-    title: 'Der Talentbaum',
-    when: (game) => talentsOpen(game),
-    text: [
-      'Alle vier Werte haben Level 10 erreicht. Der Talentbaum ist offen.',
     ],
   },
   {

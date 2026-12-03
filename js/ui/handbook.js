@@ -1,7 +1,7 @@
 // The Handbuch: a book with orange tabs along its upper edge and folded
 // corners at the bottom to turn the pages (swiping works too). Turning on
 // from the last page of a tab goes to the next tab, as in a real book.
-// A link such as #handbuch/anleitung/tageswerk opens a certain page.
+// A link such as #handbuch/anleitung/training opens a certain page.
 
 import { h, replaceChildren } from './dom.js';
 import { guidePages, newChapters, hasUnannouncedChapters, announceChapters } from './guide.js';
@@ -13,7 +13,7 @@ import { isSheetOpen } from './sheet.js';
 // lists can be split to what fits.
 const TABS = [
   { id: 'anleitung', name: 'Anleitung', pages: (game) => guidePages(game) },
-  { id: 'tageswerk', name: 'Tageswerk', pages: (game, goTo, room) => daysPages(game, room) },
+  { id: 'training', name: 'Training', pages: (game, goTo, room) => daysPages(game, room) },
   { id: 'quests', name: 'Quests', pages: (game, goTo, room) => questPages(game, room) },
   { id: 'kompendium', name: 'Kompendium', pages: (game, goTo, room) => compendiumPages(game, goTo, room) },
   { id: 'erfolge', name: 'Erfolge', pages: (game, goTo, room) => achievementPages(game, room) },

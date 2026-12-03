@@ -1,5 +1,6 @@
 // The looking-back parts of the Handbuch:
-//   Tageswerk  today first, then every earlier day: which exercises, done or not
+//   Training   today first, then every earlier day: the trainings in the
+//              Talentbaum (and before 5.35 the tasks of the Tageswerk)
 //   Quests     every finished expedition, newest first, and how it went
 //   Erfolge    what the Envoy has reached, with its reward
 
@@ -11,6 +12,16 @@ import { statEmblem, statInfo } from './stats.js';
 import { RESULT_TEXT } from './journey.js';
 import { ACHIEVEMENTS, BONUS_TEXT } from '../achievements.js';
 import { chunks, perPage } from './room.js';
+import { talentTrees } from '../talents/sportarten.js';
+import { plainName } from '../talents/tree.js';
+
+let places = null;
+// The name of a talent of the Talentbaum.
+const talentName = (id) => {
+  places = places || talentTrees().places;
+  const node = places.get(id)?.[0]?.node;
+  return node ? plainName(node.name) : id;
+};
 
 // What one entry takes up (px), as in the stylesheet; room.js turns it into
 // the number of entries per page. The note above the list is reserved.
@@ -37,12 +48,24 @@ function taskLine(stat, task, game) {
     h('span', { class: 'log-task-state', 'aria-label': task.done ? 'erledigt' : 'nicht erledigt' }, task.done ? icon(UI_ICONS.check) : '–'));
 }
 
+// A training: the value it counted for, the talent, and whether its Etappe was reached.
+function trainingLine(t) {
+  return h('li', { class: `log-task ${t.ok ? 'done' : ''}`, 'data-stat': t.stat },
+    statEmblem(t.stat, 'tiny'),
+    h('span', { class: 'log-task-name' }, talentName(t.talent)),
+    h('span', { class: 'log-task-state', 'aria-label': t.ok ? 'Etappe geschafft' : 'trainiert' }, t.ok ? icon(UI_ICONS.check) : '·'));
+}
+
 function dayBlock(entry, game, { withDate = true } = {}) {
+  // the tasks of the Tageswerk (from before 5.35); a value only trained shows as its trainings
+  const tasks = STATS.filter((st) => entry.tasks[st.id] && !entry.tasks[st.id].training);
   return h('div', { class: 'log-day' },
     withDate || entry.sick
       ? h('p', { class: 'log-day-date' }, withDate ? formatDayShort(entry.day) : null, entry.sick ? h('span', { class: 'log-sick' }, `${withDate ? ' · ' : ''}Krankheitsmodus`) : null)
       : null,
-    h('ul', { class: 'log-tasks' }, STATS.filter((st) => entry.tasks[st.id]).map((st) => taskLine(st.id, entry.tasks[st.id], game))));
+    h('ul', { class: 'log-tasks' },
+      tasks.map((st) => taskLine(st.id, entry.tasks[st.id], game)),
+      (entry.trainings || []).map(trainingLine)));
 }
 
 // room: how much a page body holds, see room.js.
@@ -55,8 +78,8 @@ export function daysPages(game, room) {
     title: 'Heute',
     body: () => [
       h('p', { class: 'page-note' }, formatDayLong(today)),
-      todayEntry ? dayBlock(todayEntry, game, { withDate: false }) : h('p', {}, 'Heute ist noch nichts geplant.'),
-      h('a', { class: 'book-link', href: '#tageswerk' }, 'Zum Tageswerk'),
+      todayEntry ? dayBlock(todayEntry, game, { withDate: false }) : h('p', {}, 'Heute noch kein Training.'),
+      h('a', { class: 'book-link', href: '#talente' }, 'Zum Talentbaum'),
     ],
   };
   const pages = chunks(earlier, perPage(room, DAY, NOTE)).map((part, n) => ({

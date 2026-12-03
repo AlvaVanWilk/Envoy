@@ -14,7 +14,7 @@ import { UI_ICONS } from './icons.js';
 import { openTimer } from './timer.js';
 import { plainName } from '../talents/tree.js';
 import { conditionText, zeitText } from '../talents/bedingung.js';
-import { entryFields, share, countsDays, daysCounted, feedback, timerPlan, standsAt, dayPart } from '../talents/training.js';
+import { entryFields, share, countsDays, daysCounted, feedback, timerPlan, standsAt, dayPart, trainingXp } from '../talents/training.js';
 import { addDays, formatDayLong } from '../days.js';
 
 // What is open on a card while one types (talent id), and what was said after the last try.
@@ -90,7 +90,7 @@ export function workPanel(item, info, game, redraw) {
     said.set(item.id, { text: feedback({ warm: { ok, rang: auf } }), good: ok, at: Date.now() });
     entering = null;
     prefill = null;
-    game.talent(item.id, 'versuch', { etappe, wert, ok, warm: true, ...(ok ? {} : { auf }) });
+    game.train(item.id, node, { etappe, wert, ok, warm: true, ...(ok ? {} : { auf }) });
   };
   const save = (wert) => {
     const part = share(dayGoal, wert);
@@ -104,7 +104,7 @@ export function workPanel(item, info, game, redraw) {
     });
     entering = null;
     prefill = null;
-    game.talent(item.id, 'versuch', { etappe, wert, ok });
+    game.train(item.id, node, { etappe, wert, ok });
   };
 
   const plan = timerPlan(goal, next.zusatz);

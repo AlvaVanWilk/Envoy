@@ -7,12 +7,16 @@
 // In the user's tone: „Liebe Envoys!“, big headings, short.
 
 import { h, icon } from './dom.js';
-import { SLOT_ICONS, UI_ICONS } from './icons.js';
+import { SLOT_ICONS, UI_ICONS, NAV_ICONS } from './icons.js';
 
 const GREETING = 'Liebe Envoys!';
 
 // Newest first. Old entries can go once everyone has seen them.
 export const NEWS = [
+  { seit: '5.35.0', icon: NAV_ICONS.talente, title: 'Der Talentbaum ist offen',
+    text: 'Jeder Ast eine Sportart. Was du trainierst, suchst du dir selbst aus, und jedes Training lässt die Werte deines Envoy wachsen.' },
+  { seit: '5.35.0', icon: UI_ICONS.check, title: 'Abschied vom Tageswerk',
+    text: 'Das Tageswerk gibt es nicht mehr. Alles, was dein Envoy damit erreicht hat, bleibt.' },
   { seit: '5.31.0', icon: UI_ICONS.pause, title: 'Eine Pause kostet nichts mehr',
     text: 'Bleibt eine Aufgabe liegen, wächst ihr Wert an dem Tag nicht. Verloren geht nichts.' },
   { seit: '5.22.0', icon: SLOT_ICONS.handschuhe, title: 'Kleidung nach vorn oder hinten',

@@ -178,3 +178,29 @@ test('since MALUS_LAST_DAY a day without the task costs nothing, the days before
   assert.ok(later.stats.kraft.missed > 80);
   assert.equal(later.history.kraft.filter((e) => e.kind === 'missed' && e.xp < 0).length, 0);
 });
+
+test('a training in the Talentbaum brings XP to its value: of each value the best of a day', () => {
+  const train = (day, stat, xp, talent = 'kniebeuge', more = {}) => ev(day, 'talent', { talent, was: 'versuch', etappe: 1, wert: {}, ok: false, stat, xp, ...more });
+  const day = '2026-12-10';
+  // one training of Kraft: 16 XP (Grundstufe)
+  let s = replay([train(day, 'kraft', 16)], catalog, day);
+  assert.deepEqual([s.stats.kraft.level, s.stats.kraft.xp], [1, 16]);
+  // a second, better one the same day counts instead (22), not on top
+  s = replay([train(day, 'kraft', 16), train(day, 'kraft', 22, 'klimmzug')], catalog, day);
+  assert.equal(s.stats.kraft.xp, 22);
+  // a weaker one changes nothing; another value counts for itself
+  s = replay([train(day, 'kraft', 22), train(day, 'kraft', 16), train(day, 'ausdauer', 16, 'laufen', { wert: { min: 30 } })], catalog, day);
+  assert.equal(s.stats.kraft.xp, 22);
+  assert.equal(s.stats.ausdauer.xp, 16);
+  assert.equal(s.totals.treppe_min, 30);
+  // the next day counts anew; the log knows both days, the trainings by name
+  s = replay([train(day, 'kraft', 16), train(addDays(day, 1), 'kraft', 16)], catalog, addDays(day, 1));
+  assert.equal(s.stats.kraft.xp, 32);
+  assert.equal(s.log.length, 2);
+  assert.equal(s.log[0].tasks.kraft.training, 'kniebeuge');
+  assert.deepEqual(s.log[0].trainings, [{ talent: 'kniebeuge', stat: 'kraft', ok: false }]);
+  assert.equal(s.todayDone.kraft.gain, 16);
+  // never more than the highest Stufe gives, and nothing without a value
+  s = replay([train(day, 'kraft', 500), train(day, 'zauberei', 16)], catalog, day);
+  assert.equal(s.stats.kraft.xp, 28);
+});

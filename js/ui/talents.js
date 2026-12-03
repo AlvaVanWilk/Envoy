@@ -1,47 +1,12 @@
-// Talentbaum: a page of its own, locked in the menu. It opens once all four
-// stats reach level 10; until then it tells how far away that is.
-//
-// What grows in it is being worked out: a crown of sports seen from above
-// (talentmap.js). A tap unrolls a sport: a small tree of talents, each with
-// ranks that are taken one after the other. All of this is only shown in the
-// test copy of the app (see stage.js). The real app keeps the page with the
-// lock and loads none of the trees.
+// Talentbaum: a page of its own, open from the start (since 5.35, so wished:
+// the values grow from the exercises of the tree). A crown of sports seen
+// from above (talentmap.js); a tap unrolls a sport: a small tree of talents,
+// each with Etappen that are taken one after the other. Every training
+// entered counts for the value of its talent (see replay.js).
 
 import { h, replaceChildren } from './dom.js';
-import { STATS } from '../config.js';
-import { NAV_ICONS } from './icons.js';
-import { shield } from './shield.js';
-import { statEmblem, statNumber } from './stats.js';
-import { statText } from '../formulas.js';
-import { viewHead } from './parts.js';
-import { IS_TEST } from '../stage.js';
 
-export const TALENT_LEVEL = 10;
-
-export function talentsOpen(game) {
-  return STATS.every((st) => game.state.stats[st.id].level >= TALENT_LEVEL);
-}
-
-// How far the four values are from opening the Talentbaum.
-export function lockPanel(game) {
-  const open = talentsOpen(game);
-  return h('div', { class: 'panel talent-panel' },
-    h('div', { class: 'talent-art' }, shield(NAV_ICONS.talente, { locked: !open })),
-    h('p', { class: 'talent-text' }, open
-      ? 'Alle vier Werte haben Level 10 erreicht. Der Talentbaum folgt.'
-      : 'Öffnet sich, wenn alle vier Werte Level 10 erreichen.'),
-    h('ul', { class: 'talent-progress' }, STATS.map((st) => {
-      const stat = game.state.stats[st.id];
-      const value = Number(statText(stat));   // 1.375: the level and the way to the next one
-      return h('li', { 'data-stat': st.id, class: stat.level >= TALENT_LEVEL ? 'reached' : '' },
-        statEmblem(st.id, 'small'),
-        h('span', { class: 'talent-name' }, st.name),
-        h('span', { class: 'talent-bar' }, h('span', { style: { width: `${Math.min(100, (100 * value) / TALENT_LEVEL)}%` } })),
-        h('span', { class: 'talent-level' }, stat.level >= TALENT_LEVEL ? `${TALENT_LEVEL}` : statNumber(stat), ` / ${TALENT_LEVEL}`));
-    })));
-}
-
-// --- the preview in the test copy -------------------------------------------
+// --- the page -----------------------------------------------------------------
 // The page is built once and kept: the map keeps where one was looking while
 // the game draws its pages anew. Every drawing only brings it up to date.
 let page = null;
@@ -85,13 +50,11 @@ function buildPage(game, parts) {
   });
   wide.addEventListener('change', show);
 
-  const lock = h('div', {});
   const el = h('section', { class: 'view talent-view tm-view' },
-    h('header', { class: 'view-head' }, h('div', {}, h('p', { class: 'eyebrow' }, 'Talentbaum · Vorschau'), title, lehre)),
+    h('header', { class: 'view-head' }, h('div', {}, h('p', { class: 'eyebrow' }, 'Talentbaum'), title, lehre)),
     h('div', { class: 'tm-grid' },
       map.el,
-      h('div', { class: 'tm-side' }, sideCard, panel)),
-    lock);
+      h('div', { class: 'tm-side' }, sideCard, panel)));
 
   // An address like #talente/yoga or #talente/yoga/kraehe leads straight to
   // a sport or a talent; afterwards the address is the plain one again.
@@ -113,13 +76,12 @@ function buildPage(game, parts) {
     update(g) {
       map.refresh(g.state.world.talente || {}, g.state.today);
       show();
-      replaceChildren(lock, lockPanel(g));
       followAddress();
     },
   };
 }
 
-function preview(game) {
+export function renderTalents(game) {
   if (page?.el) {
     page.update(game);
     return page.el;
@@ -140,11 +102,4 @@ function preview(game) {
     });
   }
   return page.root;
-}
-
-export function renderTalents(game) {
-  if (IS_TEST) return preview(game);
-  return h('section', { class: 'view talent-view' },
-    viewHead('Talentbaum', 'Der Talentbaum'),
-    lockPanel(game));
 }

@@ -1,7 +1,7 @@
 // Fixed values of the game. Everything the rules depend on lives here,
 // so it can be checked in one place against docs/spezifikation.md.
 
-export const APP_VERSION = '5.34.0';
+export const APP_VERSION = '5.35.0';
 
 // Pictures are asked for with the version of the app, so after an update a
 // device fetches a new drawing instead of showing an old copy it kept.
@@ -30,6 +30,12 @@ export const STAT_MAX_LEVEL = 100;
 // nothing, it only brings nothing (so wished). The days before keep what
 // they cost, so no value jumps (so wished).
 export const MALUS_LAST_DAY = '2026-12-01';
+
+// Training in the Talentbaum (since 5.35, so wished: the values grow from the
+// exercises of the tree, the Tageswerk is gone). A training entered brings XP
+// to the value of its talent, by the Stufe of the talent (Grund-, Aufbau-,
+// Leistungsstufe); of one value only the best training of a day counts.
+export const TRAINING_XP = [16, 22, 28];
 export const MALUS_GRACE_DAYS = 1;         // day 1: nothing
 export const MALUS_SMALL_UNTIL_DAY = 7;    // days 2..7: small factor
 export const MALUS_SMALL_FACTOR = 0.25;

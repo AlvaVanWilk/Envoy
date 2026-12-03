@@ -174,8 +174,10 @@ function fightOut(array $a, array $b): array
 // --- the Abbild -----------------------------------------------------------------
 
 // The strength of an account in each area: 1 + the days of the last 28 on
-// which its task was done (taken back ones do not count). Every task counts
-// the same, whatever its stage; one a day per area.
+// which it was trained: a training in the Talentbaum (since 5.35, an event
+// `talent` with `was` = versuch and its `stat`) or, before, the task of the
+// Tageswerk (taken back ones do not count). Every one counts the same,
+// whatever its stage; one a day per area.
 function effortOf(string $accountId, ?float $now = null): array
 {
     $data = readJson(eventsFile($accountId)) ?? ['events' => []];
@@ -191,7 +193,9 @@ function effortOf(string $accountId, ?float $now = null): array
     $days = array_fill_keys(ARENA_STATS, []);
     foreach ($data['events'] as $entry) {
         $e = $entry['e'];
-        if (($e['type'] ?? '') !== 'done' || isset($undone[$e['id']])) continue;
+        $type = $e['type'] ?? '';
+        $training = $type === 'talent' && ($e['was'] ?? '') === 'versuch';
+        if (($type !== 'done' && !$training) || isset($undone[$e['id']])) continue;
         $stat = $e['stat'] ?? '';
         $day = $e['d'] ?? '';
         if (!is_string($stat) || !isset($days[$stat]) || !is_string($day) || $day < $from || $day > $until) continue;

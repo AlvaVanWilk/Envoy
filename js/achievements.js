@@ -4,7 +4,8 @@
 //
 // reached(s): s = { world, stats, totals } at that moment.
 // reward: bonuses as shares, e.g. { tageswerk: 0.1 } = 10 % more on every
-// gain of the Tageswerk; sammeln = 10 % more pieces from gathering quests.
+// training (the key from the time of the Tageswerk, whose tasks it counted
+// for before 5.35); sammeln = 10 % more pieces from gathering quests.
 // bonusMinutes: how long the bonus lasts after the moment it was reached;
 // without it the bonus lasts for good.
 
@@ -22,7 +23,7 @@ export const ACHIEVEMENTS = [
 
 // How a reward reads in the Handbuch.
 export const BONUS_TEXT = {
-  tageswerk: (share) => `+${Math.round(share * 100)} % auf jeden Gewinn im Tageswerk`,
+  tageswerk: (share) => `+${Math.round(share * 100)} % auf jedes Training`,
   sammeln: (share) => `+${Math.round(share * 100)} % Ertrag beim Sammeln`,
 };
 
@@ -60,5 +61,5 @@ export function runningBonuses(earned, at) {
     .filter((b) => b.end !== null);
 }
 
-// A gain of the Tageswerk with its bonus, in whole points.
+// A gain of a training (or a task of the Tageswerk before) with its bonus, in whole points.
 export const withBonus = (xp, share) => Math.round(xp * (1 + share));

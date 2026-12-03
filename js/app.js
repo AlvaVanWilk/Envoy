@@ -12,16 +12,15 @@ import { h, replaceChildren, keepPictures } from './ui/dom.js';
 import { NAV_ICONS } from './ui/icons.js';
 import { shield } from './ui/shield.js';
 import { renderCamp } from './ui/camp.js';
-import { renderToday } from './ui/today.js';
 import { renderCharacter, unseenDropCount } from './ui/character.js';
 import { renderInventory } from './ui/inventory.js';
 import { renderMap, markMapForScroll } from './ui/worldmap.js';
 import { renderTrader } from './ui/trader.js';
 import { renderHandbook, handbookBadge } from './ui/handbook.js';
-import { renderTopbar } from './ui/topbar.js';
+import { renderTopbar, celebrateStat } from './ui/topbar.js';
 import { renderSettings } from './ui/settings.js';
 import { renderCreate } from './ui/create.js';
-import { renderTalents, talentsOpen } from './ui/talents.js';
+import { renderTalents } from './ui/talents.js';
 import { renderArena, newFights } from './ui/arena.js';
 import { renderDepths } from './ui/depths.js';
 import { renderJobs } from './ui/jobboard.js';
@@ -40,7 +39,7 @@ import { watchForUpdates } from './ui/update.js';
 // start. `feature` = unlocked in the game.
 const DOCK = [
   { id: 'abenteuer', label: 'Abenteuer', render: renderMap },
-  // Talentbaum: shown with a lock; its page only tells how far away it is.
+  // Talentbaum: where the person trains, and the values grow
   { id: 'talente', label: 'Talentbaum', render: renderTalents },
   { id: 'lager', label: 'Lager', render: renderCamp, main: true },
   { id: 'haendler', label: 'Händler', render: renderTrader, feature: 'haendler' },
@@ -51,7 +50,6 @@ const changeLook = (g) => renderCreate(g, { onDone: () => { location.hash = '#en
 // topbar: false = the bar at the top is not shown (while changing the look).
 const VIEWS = Object.fromEntries([
   ...DOCK.filter((d) => d.render),
-  { id: 'tageswerk', label: 'Tageswerk', render: renderToday },
   { id: 'envoy', label: 'Envoy', render: renderCharacter },
   { id: 'inventar', label: 'Inventar', render: renderInventory },
   { id: 'einstellungen', label: 'Einstellungen', render: renderSettings },
@@ -61,7 +59,7 @@ const VIEWS = Object.fromEntries([
   { id: 'aussehen', label: 'Aussehen', render: changeLook, keep: true, topbar: false },
 ].map((v) => [v.id, v]));
 // Names of views from earlier versions, so old links and bookmarks still work.
-const OLD_NAMES = { heute: 'tageswerk', uebersicht: 'lager', karte: 'abenteuer', zuhause: 'lager', kompendium: 'handbuch' };
+const OLD_NAMES = { heute: 'talente', tageswerk: 'talente', uebersicht: 'lager', karte: 'abenteuer', zuhause: 'lager', kompendium: 'handbuch' };
 const DEFAULT_VIEW = 'lager';
 // Views where a finished expedition reports back by itself.
 const REPORT_VIEWS = ['lager', 'abenteuer'];
@@ -85,7 +83,7 @@ function badgeFor(id) {
 function dockItem(item) {
   // The Aushang, the Tiefen and the arena are tabs of the Abenteuer page.
   const active = currentView() === item.id || (item.id === 'abenteuer' && ['arena', 'tiefen', 'aushang'].includes(currentView()));
-  const locked = (item.feature && !game.unlocked(item.feature)) || (item.id === 'talente' && !talentsOpen(game));
+  const locked = item.feature && !game.unlocked(item.feature);
   const art = shield(NAV_ICONS[item.id], { locked });
   const attrs = {
     class: `dock-item ${item.main ? 'is-main' : ''} ${active ? 'active' : ''} ${locked ? 'locked' : ''} ${badgeFor(item.id) ? 'news' : ''}`,
@@ -167,7 +165,7 @@ function render() {
   showGates(game);
   // a tour of the page begins on the first visit; while something lies over
   // the whole screen (news, the age), it waits for the next drawing
-  const tourHere = ['envoy', 'tageswerk', 'abenteuer', 'lager'].includes(name) && (name !== 'lager' || game.state.world.camp.stage >= 1);
+  const tourHere = ['envoy', 'abenteuer', 'lager'].includes(name) && (name !== 'lager' || game.state.world.camp.stage >= 1);
   if (tourHere && (name !== lastView || tourWaiting === name)) {
     tourWaiting = gateOpen() ? name : null;
     if (!tourWaiting) startTourIfNew(name, game, () => currentView() === name);
@@ -203,7 +201,7 @@ async function start() {
 
   let catalog;
   try {
-    catalog = await loadCatalog({ wege: IS_TEST });
+    catalog = await loadCatalog();
   } catch {
     showError('Die Spieldaten konnten nicht geladen werden.');
     return;
@@ -221,6 +219,7 @@ async function start() {
   sync.load();
   game.init(catalog);
   game.subscribe(render);
+  game.onTrain((stat, before, now) => celebrateStat(stat, before, now));
   sync.subscribe(() => {
     if (currentView() === 'einstellungen') render();
     else renderNav();

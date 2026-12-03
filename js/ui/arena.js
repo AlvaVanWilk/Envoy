@@ -122,7 +122,7 @@ function listPanel(game, hall) {
   return h('section', { class: 'panel arena-ranks' },
     sectionTitle('Rangliste'),
     body,
-    standing ? h('p', { class: 'arena-hint' }, `Herausfordern lassen sich die Abbilder bis ${ARENA_REACH} Plätze über und unter deinem, jedes einmal am Tag. Stark macht im Kampf, wie oft das Tageswerk in den letzten vier Wochen erledigt wurde, nicht wie leicht es fällt. Schaden, Treffer und Ausweichen der Kleidung helfen mit.`) : null);
+    standing ? h('p', { class: 'arena-hint' }, `Herausfordern lassen sich die Abbilder bis ${ARENA_REACH} Plätze über und unter deinem, jedes einmal am Tag. Stark macht im Kampf, an wie vielen Tagen in den letzten vier Wochen trainiert wurde, nicht wie leicht es fällt. Schaden, Treffer und Ausweichen der Kleidung helfen mit.`) : null);
 }
 
 function listRow(x, game) {

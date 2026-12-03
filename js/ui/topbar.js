@@ -5,16 +5,14 @@
 //           on the way to the next level. Pointing at a ring (or touching
 //           it) tells the level and what is missing; tapping the portrait
 //           opens the Envoy (on the Envoy's own page it stays where it is).
-//           When a task of the Tageswerk is done, its ring grows from the old
-//           value to the new one and glows, and the portrait glows with it
-//           (see celebrateStat).
-//   middle  the Tageswerk. While tasks are open an orange glow pulses around
-//           it; once all four are done it rests, quiet, with the emblem of
-//           the app and its name side by side.
+//           When a training in the Talentbaum makes a value grow, its ring
+//           grows from the old value to the new one and glows, and the
+//           portrait glows with it (see celebrateStat).
+//   middle  the way to the training in the Talentbaum.
 //   right   the settings.
 
 import { h } from './dom.js';
-import { STATS, STAT_MAX_LEVEL, versioned } from '../config.js';
+import { STATS, STAT_MAX_LEVEL } from '../config.js';
 import { xpToNext, statText } from '../formulas.js';
 import { resolveLook, portraitSrc, showLayer } from './look.js';
 import { shield } from './shield.js';
@@ -198,18 +196,12 @@ function portraitRings(game, current, badge) {
   return wrap;
 }
 
+// The way to the training in the Talentbaum (where the values grow), without
+// anything to count: nothing has to be done on a day.
 function dayworkButton(game, current) {
-  const s = game.state;
-  const doneCount = STATS.filter((st) => s.todayDone[st.id]).length;
-  const active = current === 'tageswerk';
-  if (doneCount === STATS.length) {
-    return h('a', { class: `daywork done ${active ? 'active' : ''}`, href: '#tageswerk', 'aria-label': 'Tageswerk, erledigt' },
-      h('img', { class: 'daywork-emblem', src: versioned('assets/app/icon-192.png'), alt: '' }),
-      h('span', { class: 'daywork-word', 'aria-hidden': 'true' }, 'ENVOY'));
-  }
-  return h('a', { class: `daywork open ${active ? 'active' : ''}`, href: '#tageswerk', 'aria-label': `Tageswerk, ${doneCount} von 4 erledigt` },
-    h('span', { class: 'daywork-title' }, 'Tageswerk'),
-    h('span', { class: 'daywork-count' }, `${doneCount} / 4`));
+  const active = current === 'talente';
+  return h('a', { class: `daywork done ${active ? 'active' : ''}`, href: '#talente', 'aria-label': 'Training im Talentbaum' },
+    h('span', { class: 'daywork-title' }, 'Training'));
 }
 
 // syncTone: 'ok', 'pending', 'error' or null (no account).

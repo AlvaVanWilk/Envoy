@@ -192,14 +192,13 @@ test('tasks from before the units: their XP counts, the stages stay, old plans a
   assert.equal(first.tasks.kraft.done, true);
 });
 
-test('the log: what was done each day, and today also what is still open', () => {
+test('the log: what was done each day (since 5.35 nothing is open: there is no Tageswerk any more)', () => {
   const events = [done(START, 'kraft', ['a-1', 'b-1', 'c-1'], { 'a-1': 'ja' })];
   const s = replay(events, catalog, addDays(START, 1));
   const before = s.log.find((e) => e.day === START);
   assert.deepEqual(Object.keys(before.tasks), ['kraft']);
-  const today = s.log.find((e) => e.day === addDays(START, 1));
-  assert.equal(Object.keys(today.tasks).length, 4);
-  assert.deepEqual(today.tasks.gelassenheit, { teile: ['g-1'], ex: null, done: false, gain: 0 });
+  assert.equal(before.tasks.kraft.done, true);
+  assert.equal(s.log.find((e) => e.day === addDays(START, 1)), undefined);
 });
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
@@ -252,7 +251,7 @@ test('the task of today follows the age of the Envoy; a child is not asked, ever
   const envoy = { id: 'e0', type: 'envoy', d: day, t: dayStartMs(day) + 1000, name: 'Ida', figur: 'erste', haut: 'hell', haar: 'blond', geburtsjahr: born };
   let s = replay([envoy], real, day);
   assert.equal(s.age, 6);
-  assert.deepEqual(s.log.at(-1).tasks.kraft.teile, ['baerengang-1', 'flieger-1', 'froschsprung-1']);
+  assert.deepEqual(taskFor('kraft', s.intensityAtDayStart, false, real, s.age).parts.map((p) => p.row.id), ['baerengang-1', 'flieger-1', 'froschsprung-1']);
   assert.deepEqual(taskFor('gelassenheit', s.intensityAtDayStart, false, real, s.age).parts.map((p) => p.row.id), ['teddy-1']);
   assert.deepEqual(questionsOf(taskFor('kraft', s.intensityAtDayStart, false, real, s.age)), []);
   // three runs without questions: every exercise goes up a stage the day after
