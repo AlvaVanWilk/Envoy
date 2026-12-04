@@ -2,7 +2,7 @@
 // around the hero's strength: some a little below, some a little above,
 // only what fits the Envoy's figure and is drawn, clothes in a colour of their own (see
 // clothes.js). On some days he also has a plan for Deko (see plans.js), and
-// every day a few potions that give Energie (POTIONS).
+// every day a few potions that shorten the rest in the Tiefen (POTIONS).
 
 import { TRADER_OFFERS, POTIONS, POTIONS_PER_DAY, BONUS_PRICE } from '../config.js';
 import { seededRandom, shuffle } from './rng.js';

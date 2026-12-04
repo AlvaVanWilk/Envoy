@@ -7,6 +7,46 @@ ergänzt um die Entscheidungen aus zwei Rückmelderunden vom 26.09.2026. Diese D
 die maßgebliche Fassung.
 Alle Zahlen stehen im Code an einer Stelle: `js/config.js`.
 
+## Seit 5.37: Keine Energie mehr, nur Zeit
+
+Beschlossen am 3.12.2026 (so gewünscht: so viel und ausgiebig sammeln und erkunden können,
+wie man will; die Energie hat gebremst). Seitdem gilt:
+
+- **Nichts kostet Energie.** Die Leiste ist aus der App verschwunden. Der Envoy kann beliebig
+  viel tun und beliebig viel an seine Reihe anhängen; nichts fällt mehr heraus, weil etwas
+  nicht reicht. Gesperrt ist nur, was seine Voraussetzung nicht erfüllt oder kein Material hat.
+- **Alles braucht echte Zeit.** Was die Tabelle als Kosten einer Quest nennt, ist ihre Arbeit:
+  zehn Sekunden je Punkt, Wege wie bisher. Das Fenster einer Quest zeigt statt der Leiste die
+  Dauer („Dauer · etwa 2 Min. 30 Sek.“: Hinweg, Arbeit und Rückweg), beim Sammeln als Spanne,
+  die Kacheln der Einrichtungen neben dem Material die Dauer.
+- **Tempo der Arbeit** (`workTempo` in `js/world/hero.js`): Die Zeit der Arbeit wird geteilt
+  durch (1 + 3 % je Level Ausdauer über 1) × (1 + „Tempo“ der Kleidung und Kniffe in Prozent)
+  × (1 + Bonus des Schlafplatzes in Prozent). Die Dauer steht fest, wenn die Aktion beginnt
+  oder angehängt wird.
+- **Ausdauer:** Wege und Arbeit gehen schneller, dazu Leben im Kampf. **Gelassenheit:** Geister
+  beruhigen, dazu kürzere Rast in den Tiefen.
+- **Kleidungsbonus „Tempo“** (im Code weiter `erholung`): früher „Energie füllt sich
+  schneller“, jetzt: jede Arbeit geht um so viel Prozent schneller. Vorhandene Stücke behalten
+  ihre Zahl.
+- **Schlafplatz:** Der Envoy ist ausgeruht, jede Arbeit geht 20 bis 40 % schneller (je nach
+  Stufe, die Zahlen der Tabelle). Er gibt weiter keine Werte.
+- **Tränke:** Pilztee halbiert die Rast nach einem Abstieg in die Tiefen, Quellsud beendet
+  sie. Ohne Rast lassen sie sich nicht kaufen.
+- **Die stille Quelle** („erholt“): beendet die Rast in den Tiefen, statt die Leiste zu füllen.
+- **Sammeln:** Die Menge ist frei bis zu dem, was in den Vorrat passt; es dauert so lange,
+  wie die Würfel brauchen.
+- **Lager aufwerten:** braucht Hygge, Material und Zeit; die Leiste muss nicht mehr reichen.
+- **Training** gibt keine Energie mehr.
+- **Alte Ereignisse** behalten ihre Regeln (`regel` 1 und 2 in `RULE_SETS`, neu `regel: 3`
+  mit `free`); die Energie wird für sie weiter nachgerechnet, gezeigt wird sie nicht mehr.
+  Im Test-Menü sind die beiden Energie-Knöpfe entfallen.
+- Der Text der Lagerfeuer-Quest in `welt.xlsx` spricht noch von Energie; die App ersetzt ihn
+  (`QUEST_TEXTS` in `js/catalog.js`), bis die Tabelle angepasst ist.
+
+Wo die Abschnitte unten von Energie sprechen (Leiste, Kosten, „reicht die Energie“,
+Auffüllen), beschreiben sie den Stand bis 5.36. Die Zahlen „Energie“ einer Quest gelten
+weiter als Punkte Arbeit zu je zehn Sekunden.
+
 ## Seit 5.35: Training statt Tageswerk
 
 Beschlossen am 3.12.2026 (so gewünscht): Das tägliche Tageswerk hat sich nicht gut angefühlt
@@ -16,7 +56,7 @@ und entfällt. Stattdessen:
   Spieler selbst aus. Jedes eingetragene Training bringt dem Wert seines Talents XP nach der
   Stufe: Grundstufe 16, Aufbaustufe 22, Leistungsstufe 28 (eine Prüfung wie ihre Stufe), auch
   wenn das Ziel der Etappe noch nicht erreicht ist. Je Wert zählt am Tag nur das beste
-  Training. Das erste Training eines Werts am Tag gibt Energie wie früher eine Aufgabe.
+  Training. (Bis 5.36 gab das erste Training eines Werts am Tag Energie wie früher eine Aufgabe.)
 - **Der Talentbaum ist von Anfang an offen**, auch in der echten Fassung, mit Kniffen und
   Wegen. Die Sperre bei Level 10 ist entfallen.
 - **Fleiß in der Arena** sind Tage mit Training (je Wert einmal am Tag); der Server liest dazu
@@ -67,20 +107,19 @@ Erfahrung: es gibt kein Helden-XP und kein Heldenlevel. XP existiert nur pro Sta
 | Stat | Reale Entsprechung | Rolle in der Welt |
 | --- | --- | --- |
 | Kraft | Tiefenmuskulatur, Rumpf | Schaden je Treffer, Zugang, schnelleres Arbeiten und mehr Ertrag beim Sammeln |
-| Ausdauer | Treppe | Leben im Kampf (tiefer in Höhlen), Größe der Energieleiste (10 Energie je Level), kürzere Wege |
+| Ausdauer | Treppe | Wege und Arbeit gehen schneller (seit 5.37; davor die Größe der Energieleiste), Leben im Kampf (tiefer in Höhlen) |
 | Beweglichkeit | Dehnen, Mobility | Treffer- und Ausweichchance, Zugang zu schwierigem Gelände |
-| Gelassenheit | Atemübungen, Entspannung | Füllgeschwindigkeit der Energie, Geister beruhigen, kürzere Rast in den Tiefen, Zugang zu stillen Orten |
+| Gelassenheit | Atemübungen, Entspannung | Geister beruhigen, kürzere Rast in den Tiefen, Zugang zu stillen Orten (bis 5.36 auch die Füllgeschwindigkeit der Energie) |
 
 Die Hauptwirkung jedes Werts (so gewünscht, wichtig): **Kraft** macht mehr Schaden, **Ausdauer**
-eine größere Energie-Leiste, **Beweglichkeit** besseres Ausweichen (und Treffen),
-**Gelassenheit** füllt die Energie schneller (+3 % je Level). Zeigt man auf einen Wert, steht da,
+schnellere Wege und Arbeit (seit 5.37), **Beweglichkeit** besseres Ausweichen (und Treffen),
+**Gelassenheit** beruhigt Geister (seit 5.37). Zeigt man auf einen Wert, steht da,
 was er bewirkt (seit 5.18, `wirkung` in `STATS`, `js/ui/tips.js`): mit der Maus beim
 Darüberfahren, auf Telefon und iPad beim Antippen. So bei den Ringen um das Portrait, den Werten
-auf der Envoy-Seite, den Kampfwerten (welcher Wert sie wachsen lässt), der Energie-Leiste und
+auf der Envoy-Seite, den Kampfwerten (welcher Wert sie wachsen lässt), der Dauer im Fenster einer Quest und
 der Kampftabelle in den Tiefen. Das Fenster eines Werts zeigt dazu die Zahlen für das Level jetzt
-(ohne Kleidung): Kraft Schaden je Treffer und Steinwürfel, Ausdauer Energie-Leiste und Leben,
-Beweglichkeit Ausweichen, Treffer und Pilzholzwürfel, Gelassenheit wie viel schneller die
-Energie sich füllt, Beruhigen und Rast in den Tiefen. Die Kampfwerte auf der Envoy-Seite gelten
+(ohne Kleidung): Kraft Schaden je Treffer und Steinwürfel, Ausdauer Tempo der Arbeit, kürzere Wege und Leben,
+Beweglichkeit Ausweichen, Treffer und Pilzholzwürfel, Gelassenheit Beruhigen und Rast in den Tiefen. Die Kampfwerte auf der Envoy-Seite gelten
 gegen einen Geist der Stufe 1, damit das Wachsen der Werte sichtbar bleibt.
 
 ## Tagesaufgaben (bis 5.34)
@@ -364,7 +403,7 @@ optisches Extra (so gewünscht, 5.13):
 | ausweichen | Ausweichchance in Prozentpunkten |
 | beruhigen | Chance, einen Geist zu beruhigen |
 | reise | kürzere Wege (mindestens 1); bis 5.11 auch weniger Energie je Weg |
-| erholung | Energie füllt sich schneller |
+| erholung | „Tempo“: jede Arbeit geht schneller (bis 5.36: Energie füllt sich schneller) |
 | glueck | mehr Bannsplitter und öfter ein Fundstück |
 
 ### Güte und Boni (seit 5.13)
@@ -616,7 +655,9 @@ wächst. Der Knopf heißt „Aufbrechen“, beim Bauen am Lager „Errichten“,
 „Sammeln“. Während am Lager gebaut wird, steht in der Leiste „Bauen“ und „fertig um“
 (statt „zurück um“).
 
-### Energie
+### Energie (bis 5.36)
+
+Seit 5.37 gibt es keine Energie mehr, siehe oben. Was folgt, gilt für die Ereignisse davor.
 
 - Größe = 10 × Ausdauer (10 bei Level 1, 100 bei Level 10). Eine Kerbe je Punkt, auf
   einer langen Leiste je 5, 10 oder 20.
@@ -1659,7 +1700,8 @@ erscheint so beim nächsten Öffnen, statt dass ein Gerät eine alte Kopie weite
 | Zeit und Wege | eine Energie dauert zehn Sekunden (bis 5.11 eine Minute); Wege kosten keine Energie, nur Zeit; ältere Ereignisse behalten die alten Regeln (`regel`, `RULE_SETS`) |
 | Ausbau des Lagers | Aufwerten 15, 40, 85, 140 Energie am Stück (seit 5.19; die ersten leichter), Pläne 9, 18, 36 Chancen, Händler-Pläne 120 und 180 Bannsplitter |
 | Bannsplitter aus Quests | Erkunden etwa zwei je Energie (seit 5.19), Kleidung von unterwegs mit der Güte wie bei Geistern |
-| Schlafplatz | gibt seine Energie um 6 Uhr morgens; nachts gebaut zählt am selben Morgen |
+| Schlafplatz | seit 5.37: ausgeruht, jede Arbeit 20 bis 40 % schneller (davor Energie um 6 Uhr morgens) |
+| Keine Energie | seit 5.37 kostet alles nur Zeit; Tempo mit Ausdauer, Schlafplatz und „Tempo“ der Kleidung; Tränke verkürzen die Rast in den Tiefen |
 | Ausrüstung | hebt nie einen Stat, ist aber wichtig: Güte (schlicht, gut, selten, prächtig) mit gewürfelten Boni für Kampf, Energie und Glück, größer bei stärkerem Envoy; ein Stück mit Anforderung hat deutlich größere Boni und ist nie schlicht |
 | Tränke | Pilztee (+10) und Quellsud (+25) beim Händler, je zwei am Tag, nie über die Leiste |
 | Aushang | drei Aufträge am Tag, unter Abenteuer, ohne Energie, nur Zeit; der Lohn steht darauf: ein Kleidungsstück mit Güte oder Bannsplitter (seit 5.21 eins von beiden); jeder einmal |
@@ -1696,7 +1738,7 @@ erscheint so beim nächsten Öffnen, statt dass ein Gerät eine alte Kopie weite
 | Quest-Fenster | Text, Voraussetzung, Belohnung, Energie als Leiste: die Kosten als ein Block (ohne Weg, der kostet keine Energie); keine Dauer, keine Tempo- und Ertrag-Stats |
 | Einrichtungen-Kacheln | Hygge als kleine Medaille am Zeichen; was sich bauen lässt, steht vorn (nächste Stufe mit Pfeil, Kosten, „Jetzt: …“ klein) |
 | In Reihe | während der Envoy unterwegs ist, alles anhängen (Quests, Sammeln, Bauen); er geht direkt weiter; solange die Energie für die Arbeit reicht; Sammeln plant mit den besten Würfeln, brauchen sie mehr, fällt die letzte Aktion heraus; was die Würfel in der Reihe noch brauchen, bleibt beim Anhängen frei (seit 5.21) |
-| Energie | Name für die Leiste, 10 je Level Ausdauer, 1 Energie = 10 Sekunden (bis 5.11: 1 Minute) |
+| Energie | bis 5.36: Name für die Leiste, 10 je Level Ausdauer, 1 Energie = 10 Sekunden (bis 5.11: 1 Minute); seit 5.37 entfallen |
 | Sammeln | auf dem Trümmerfeld (eigener Ort gleich beim Lager) ohne Weg, 2 bis 4 Stück je Energie gewürfelt, nie weniger als 2; Menge wählen, beginnt bei 1 |
 | Mehr sammeln als tragbar | geht nicht: + stoppt an der Grenze und sagt warum (statt hinterher etwas liegen lassen zu müssen) |
 | Lagerfeuer | die erste Quest: 8 Stein, 2 Pilzholz, 2 Energie; macht Lagerstufe 1 |

@@ -7,13 +7,13 @@
 // tile shows the level that stands (lit, with a tick).
 // A tap opens its details and the button to build it (or, while the Envoy is
 // away, to add it to the row of what he does). Building works like a quest
-// at the camp: material, Energie and its time (see world/camp.js).
+// at the camp: material and its time (see world/camp.js).
 // Facilities are not on the map, only here.
 
 import { h, icon } from './dom.js';
-import { UI_ICONS, FACILITY_ICONS, ENERGY_ICON } from './icons.js';
+import { UI_ICONS, FACILITY_ICONS } from './icons.js';
 import { MATERIALS } from '../config.js';
-import { resourceIcon, energyPreview } from './parts.js';
+import { resourceIcon, timePreview, timeText } from './parts.js';
 import { openSheet } from './sheet.js';
 import { questAction, fact, requirements } from './questsheet.js';
 import { dekoTile, dekoCanBeBuilt } from './deko.js';
@@ -48,15 +48,13 @@ export function canBuildSomething(game) {
 }
 
 // The costs of a quest at the camp as small pictures; what is lacking
-// (material, also after what the row of the Envoy brings, or Energie right
-// now) in orange.
+// (material, also after what the row of the Envoy brings) in orange; and
+// how long it takes.
 export function costs(quest, plan) {
   const purse = plan.ctx.world.purse;
   const items = Object.entries(quest.consumes).map(([key, n]) =>
     h('span', { class: `ft-cost ${(purse[key] || 0) < n ? 'lacking' : ''}`, title: `${n} ${MATERIALS[key]}` }, resourceIcon(key), String(n)));
-  const energy = Math.ceil(plan.cost.most);
-  items.push(h('span', { class: `ft-cost ${plan.block === 'energy' || plan.block === 'never' ? 'lacking' : ''}`, title: `${energy} Energie` },
-    icon(ENERGY_ICON, 'icon res-icon'), String(energy)));
+  items.push(h('span', { class: 'ft-cost ft-time', title: `Dauert etwa ${timeText(plan.time)}` }, icon(UI_ICONS.timer, 'icon res-icon'), timeText(plan.time)));
   return h('span', { class: 'ft-costs' }, items);
 }
 
@@ -138,7 +136,7 @@ export function openFacility(id, game) {
         h('p', { class: 'quest-text' }, shown.text)),
       h('dl', { class: 'quest-facts' }, facts),
       note,
-      building && !queued ? energyPreview(game.stamina(), v.plan.cost) : null,
+      building && !queued ? timePreview(v.plan.time) : null,
       h('div', { class: 'quest-actions' }, back, act),
     ],
   });

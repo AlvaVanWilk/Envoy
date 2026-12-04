@@ -4,6 +4,14 @@
 import { DATA_FILES, STAT_IDS, versioned } from './config.js';
 import { withWege } from './world/wege.js';
 
+// Texts of quests that still speak of Energie in the table (welt.xlsx is the
+// user's source and is not written into): since 5.37 nothing costs Energie.
+// An entry here goes once the table says the same.
+const QUEST_TEXTS = {
+  'q-lagerfeuer': 'Dein Envoy braucht Steine und Pilzholz für das Lagerfeuer. Das kannst du immer in der Gegend sammeln.\nSammle mit deinem Envoy 8 Steine und 2 Pilzholz, damit er ein Lagerfeuer errichten kann.',
+};
+const withTexts = (quests) => quests.map((q) => (QUEST_TEXTS[q.id] && q.text.includes('Energie') ? { ...q, text: QUEST_TEXTS[q.id] } : q));
+
 const EMPTY_WORLD = { places: [], monsters: [], quests: [], camp: { stages: [], facilities: [], pictures: {}, layers: [] }, deko: [] };
 
 // The picture fields of a list, with the app version added (see versioned).
@@ -56,6 +64,7 @@ export function buildCatalog(exerciseData, equipmentData, worldData = EMPTY_WORL
   const world = {
     ...given,
     monsters: withVersions(given.monsters, ['bild']),
+    quests: withTexts(given.quests || []),
     camp: { ...camp, layers: withVersions(camp.layers, ['bild']) },
     deko: withVersions(given.deko || [], ['icon', 'bild']),
   };

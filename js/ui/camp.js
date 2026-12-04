@@ -17,7 +17,7 @@ import { h, icon } from './dom.js';
 import { PLACE_ICONS, UI_ICONS, SLOT_ICONS } from './icons.js';
 import { versioned } from '../config.js';
 import { formatDayLong } from '../days.js';
-import { sectionTitle, supplies, staminaBar, materialLimits } from './parts.js';
+import { sectionTitle, supplies, materialLimits } from './parts.js';
 import { journeyPanel, openReport, expeditionTitle, currentTitle } from './journey.js';
 import { encountersFor, questState, placeUnlocked } from '../world/quests.js';
 import { showPlace } from './worldmap.js';
@@ -243,7 +243,7 @@ function outsidePanel(game) {
   }
   if (jobsOpen(world)) {
     const open = game.jobs().filter((j) => j.state === 'open').length;
-    if (open > 0) lines.push(outsideLine('#aushang', UI_ICONS.note, open === 1 ? 'Ein Auftrag am Aushang' : `${open} Aufträge am Aushang`, 'Ohne Energie, nur Zeit'));
+    if (open > 0) lines.push(outsideLine('#aushang', UI_ICONS.note, open === 1 ? 'Ein Auftrag am Aushang' : `${open} Aufträge am Aushang`, 'Lohn steht darauf'));
   }
   if (depthsOpen(world) && !game.depthBlock()) lines.push(outsideLine('#tiefen', PLACE_ICONS.hoehle, 'Die Tiefen', 'Der Envoy kann hinabsteigen'));
   if (lines.length === 0) return null;
@@ -261,8 +261,7 @@ function suppliesPanel(game) {
   const { world } = game.state;
   return h('section', { class: 'panel dash-supplies' },
     sectionTitle('Vorrat'),
-    supplies(world.purse, materialLimits(world, game.catalog)),
-    staminaBar(game.stamina()));
+    supplies(world.purse, materialLimits(world, game.catalog)));
 }
 
 // Things worth knowing, each with a way to act on it.

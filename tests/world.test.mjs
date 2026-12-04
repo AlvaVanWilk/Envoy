@@ -80,22 +80,22 @@ test('ways: further costs more, Ausdauer makes them shorter, an over-full backpa
   assert.equal(wayStamina(home, home, statsAt(1), fx), 0);
 });
 
-test('time follows Energie: every point of work, and every point of way, is 10 seconds; only the work costs Energie', () => {
+test('everything takes only time: every point of work, and every point of way, is 10 seconds, the work less with Ausdauer', () => {
   const s = replay([], catalog, DAY, T0);
   for (const level of [1, 5, 12]) {
     const c = { ...ctxOf(s), stats: statsAt(level) };
     for (const quest of catalog.quests) {
       const plan = planExpedition(quest, c, 'x');
-      assert.equal(plan.cost, plan.outcome.stamina, `${quest.id} at ${level}`);
-      assert.equal(plan.act, plan.outcome.stamina * RULES_NOW.pace);
+      assert.equal(plan.cost, 0, `${quest.id} at ${level}`);
+      assert.equal(plan.act, (plan.outcome.stamina * RULES_NOW.pace) / (1 + 0.03 * (level - 1)));
       assert.equal(plan.out, plan.back);
     }
   }
   const c = ctxOf(s);
   const quick = planExpedition(catalog.questById.get('q-stein-klein'), c, 'x');
   const long = planExpedition(catalog.questById.get('q-horizont'), c, 'x');
-  assert.ok(quick.cost <= 2, `quick ${quick.cost}`);
-  assert.ok(long.cost >= 60, `long ${long.cost}`);
+  assert.ok(quick.outcome.stamina <= 2, `quick ${quick.outcome.stamina}`);
+  assert.ok(long.outcome.stamina >= 60, `long ${long.outcome.stamina}`);
   assert.ok(long.out + long.act + long.back < 20, `long ${long.out + long.act + long.back} minutes`);
 });
 
@@ -152,7 +152,7 @@ test('gathering never fails, yields more with Kraft and gets shorter with the te
   const weak = runQuest(quest, { ...base, stats: statsAt(1) }, 'x');
   const strong = runQuest(quest, { ...base, stats: statsAt(9) }, 'x');
   assert.ok(strong.stamina < weak.stamina);
-  assert.equal(strong.minutes, strong.stamina * RULES_NOW.pace);
+  assert.equal(strong.minutes, (strong.stamina * RULES_NOW.pace) / (1 + 0.03 * 8));
   assert.equal(speedShare(statsAt(30), ['kraft']), 0.5);
 });
 
@@ -422,7 +422,7 @@ test('the second figure wears its own layers and shows its own icons', () => {
   }
 });
 
-test('a potion from the trader fills the Energie, never beyond the end of the bar', () => {
+test('until 5.36 a potion from the trader filled the Energie, never beyond the end of the bar', () => {
   const gift = ev('expedition', { q: 'q-pilzholz', place: 'pilzhain', title: 'x', out: 0, act: 1, back: 0, cost: 8,
     outcome: { kind: 'sammeln', fights: [], defeated: 0, total: 0, cleared: true, minutes: 1, consumed: {},
       reward: { splitter: 60, pilzholz: 0, stein: 0, things: [], unlocks: ['haendler'], rest: false } } }, 0);
@@ -432,6 +432,31 @@ test('a potion from the trader fills the Energie, never beyond the end of the ba
   assert.ok(Math.abs(s.world.stamina.value - 10) < 0.05, `${s.world.stamina.value}`);   // 2 + 10, but only up to 10
   const again = ev('buy', { offer: `${DAY}:trank:pilztee:0`, kind: 'trank', thing: 'pilztee', price: 12 }, 0.07);
   assert.equal(replay([gift, tea, again], catalog, DAY, T0 + 0.08 * H).world.purse.splitter, 48);   // the same one only once
+});
+
+test('since 5.37 a potion shortens the rest in the Tiefen; a Schlafplatz and „Tempo“ make work faster', async () => {
+  const { workTempo } = await import('../js/world/hero.js');
+  const gift = ev('expedition', { q: 'q-lagerfeuer', place: 'truemmerfeld', title: 'x', out: 0, act: 1, back: 0, cost: 0,
+    outcome: { kind: 'bauen', fights: [], defeated: 0, total: 0, cleared: true, minutes: 1, consumed: {},
+      reward: { splitter: 60, pilzholz: 0, stein: 0, things: [], unlocks: ['lagerfeuer', 'haendler'], rest: false } } }, 0);
+  const won = ev('tiefe', { tiefe: 'brunnen', ebene: 1 }, 0.1);
+  won.outcome = { tiefe: 'brunnen', ebene: 1, monster: 'zauderling', result: 'won', rounds: [], heroMax: 11, monsterMax: 11,
+    reward: { splitter: 0, things: [] } };
+  const rest = replay([gift, won], catalog, DAY, T0 + 0.2 * H).world.tiefen.rest;
+  assert.equal(rest, won.t + 60 * 60000);
+  const tea = ev('buy', { offer: `${DAY}:trank:pilztee:0`, kind: 'trank', thing: 'pilztee', price: 12, regel: 3 }, 0.2);
+  const s = replay([gift, won, tea], catalog, DAY, T0 + 0.3 * H);
+  assert.equal(s.world.tiefen.rest, tea.t + (rest - tea.t) / 2);   // half of what was left
+  assert.equal(s.world.stamina.value, 10);                        // and no Energie
+  const sud = ev('buy', { offer: `${DAY}:trank:quellsud:0`, kind: 'trank', thing: 'quellsud', price: 28, regel: 3 }, 0.25);
+  assert.equal(replay([gift, won, tea, sud], catalog, DAY, T0 + 0.3 * H).world.tiefen.rest, sud.t);
+
+  const c = ctxOf(s);
+  assert.equal(workTempo(c), 1);
+  assert.equal(workTempo({ ...c, stats: statsAt(11) }), 1.3);
+  assert.equal(workTempo({ ...c, fx: { ...c.fx, erholung: 50 } }), 1.5);
+  const bed = { ...c.world, camp: { ...c.world.camp, facilities: { ...c.world.camp.facilities, schlafplatz: 1 } } };
+  assert.equal(workTempo({ ...c, world: bed }), 1.2);             // Raspelnest: 20 % faster
 });
 
 test('a piece with a requirement offers more: bigger bonuses, never plain', async () => {

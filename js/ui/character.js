@@ -1,5 +1,5 @@
 // Character window: the Envoy with its slots and the inventory box, the
-// stats, the Energie and the other bonuses of the clothes, the values in a
+// stats and the other bonuses of the clothes, the values in a
 // fight (and what the clothes add to them), and for the arena the Fleiß.
 
 import { h, icon } from './dom.js';
@@ -10,7 +10,7 @@ import { statRow, statInfo, statEmblem } from './stats.js';
 import { openStatDetail } from './statdetail.js';
 import { store } from '../store.js';
 import { addDays, formatDayShort } from '../days.js';
-import { viewHead, sectionTitle, itemIcon, staminaBar, effectText, qualityClass, FIGHT_TIPS } from './parts.js';
+import { viewHead, sectionTitle, itemIcon, effectText, qualityClass, FIGHT_TIPS } from './parts.js';
 import { openSlot, openEntry, slotName } from './itemsheet.js';
 import { packBox } from './pack.js';
 import { fighter, clothingEffects } from '../world/hero.js';
@@ -58,15 +58,15 @@ function slotTile(slotId, game) {
   h('span', { class: 'slot-label' }, SLOTS.find((x) => x.id === slotId).short));
 }
 
-// The Energie, and what the clothes give besides the fight.
+// What the clothes give besides the fight (nothing to show without any).
 const WORLD_BONUSES = ['erholung', 'glueck', 'reise'];
 function worldPanel(game) {
   const fx = clothingEffects(game.state.world, game.catalog);
   const bonuses = WORLD_BONUSES.filter((k) => fx[k]);
+  if (bonuses.length === 0) return null;
   return h('section', { class: 'panel' },
     sectionTitle('In der Welt'),
-    staminaBar(game.stamina()),
-    bonuses.length > 0 ? h('dl', { class: 'facts' }, bonuses.map((k) => h('div', {}, h('dt', {}, 'Kleidung'), h('dd', {}, effectText(k, fx[k]))))) : null);
+    h('dl', { class: 'facts' }, bonuses.map((k) => h('div', {}, h('dt', {}, 'Kleidung'), h('dd', {}, effectText(k, fx[k]))))));
 }
 
 const NO_GEAR = { schaden: 0, treffer: 0, ausweichen: 0, beruhigen: 0, reise: 0, erholung: 0, glueck: 0 };

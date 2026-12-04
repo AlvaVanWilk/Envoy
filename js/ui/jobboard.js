@@ -1,6 +1,6 @@
 // Der Aushang, a page under Abenteuer: the Aufträge of today (see world/jobs.js),
 // each a note with where it leads, how long it takes and its reward. A tap
-// shows the note; the Envoy takes it on (without Energie, only time). Done
+// shows the note; the Envoy takes it on (it takes only time). Done
 // ones stay on the board, crossed out, until the next day.
 
 import { h } from './dom.js';
@@ -75,8 +75,7 @@ function openJob(job, game) {
       h('p', { class: 'job-text' }, job.text),
       h('dl', { class: 'facts' },
         h('div', {}, h('dt', {}, 'Ort'), h('dd', {}, place?.name || '')),
-        h('div', {}, h('dt', {}, 'Dauer'), h('dd', {}, total > job.minutes ? `etwa ${total} Minuten mit dem Weg` : `etwa ${job.minutes} Minuten`)),
-        h('div', {}, h('dt', {}, 'Energie'), h('dd', {}, 'keine'))),
+        h('div', {}, h('dt', {}, 'Dauer'), h('dd', {}, total > job.minutes ? `etwa ${total} Minuten mit dem Weg` : `etwa ${job.minutes} Minuten`))),
       h('p', { class: 'eyebrow job-pay-label' }, 'Lohn'),
       h('div', { class: 'job-pay' },
         job.splitter > 0 ? resource('splitter', job.splitter) : null,

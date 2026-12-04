@@ -291,7 +291,7 @@ export function openReport(report, game) {
         ? h('p', { class: 'muted' }, `Zurückgelassen: ${Object.entries(report.leftBehind).map(([k, v]) => `${v} ${MATERIALS[k]}`).join(', ')}. Mehr passte nicht in den Vorrat.`)
         : null,
       unlocks.map((f) => h('p', { class: 'report-unlock' }, unlockText(f, game))),
-      rest ? h('p', { class: 'report-unlock' }, 'Die Energie ist wieder voll.') : null,
+      rest ? h('p', { class: 'report-unlock' }, 'Der Envoy ist ausgeruht.') : null,
       fresh.length > 0 ? h('p', { class: 'muted' }, `Neu im Kompendium: ${fresh.join(', ')}`) : null,
       h('div', { class: 'sheet-actions' }, h('button', { class: 'btn primary', onclick: closeSheet }, 'Weiter')),
     ],

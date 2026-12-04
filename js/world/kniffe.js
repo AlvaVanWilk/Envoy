@@ -28,7 +28,7 @@ export const KNIFF_SLOTS = 3;
 // What numbers do, in a few words (for `wirkt`).
 const SAYS = {
   schaden: (v) => `Schaden +${v}`, treffer: (v) => `Treffer +${v} %`, ausweichen: (v) => `Ausweichen +${v} %`,
-  beruhigen: (v) => `Beruhigen +${v} %`, erholung: (v) => `Energie füllt sich ${v} % schneller`,
+  beruhigen: (v) => `Beruhigen +${v} %`, erholung: (v) => `Tempo +${v} %`,
   glueck: (v) => `Glück +${v} %`, reise: (v) => (v === -1 ? 'Kürzere Wege' : 'Viel kürzere Wege'),
 };
 const MOVES = {

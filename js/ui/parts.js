@@ -68,19 +68,6 @@ export function formatDuration(minutes) {
   return formatMinutes(minutes);
 }
 
-function overNote(over, rested) {
-  return over <= (rested || 0) ? `Ausgeschlafen: ${over} extra` : `${over} über der Leiste`;
-}
-
-function refillText(hours) {
-  if (hours <= 0) return 'voll';
-  return `voll in ${formatMinutes(Math.ceil(hours * 60))}`;
-}
-
-// The Energie bar with a notch for every point (every 5, 10 or 20 on a long bar).
-// After a night at the Schlafplatz it holds more than its normal length: the
-// extra is shown as a copper end of the bar. Only what the Schlafplatz can
-// give is called „Ausgeschlafen“; more than that comes from the test menu.
 // Which stat makes a value in a fight grow, shown when pointing at it.
 export const FIGHT_TIPS = {
   leben: 'Steigt mit Ausdauer.',
@@ -90,47 +77,32 @@ export const FIGHT_TIPS = {
   beruhigen: 'Steigt mit Gelassenheit und mit Beruhigen auf der Kleidung. Ein beruhigter Geist löst sich auf und lässt mehr Bannsplitter da. Nicht in der Arena.',
 };
 
-// What makes the Energie bigger and quicker, shown when pointing at the bar.
-const ENERGY_TIP = 'Mit Ausdauer wird die Leiste größer, mit Gelassenheit füllt sie sich schneller.';
-
-export function staminaBar(st) {
-  const value = Math.floor(st.value);
-  const over = Math.max(0, value - st.max);
-  const total = st.max + over;
-  const step = st.max <= 30 ? 1 : st.max <= 60 ? 5 : st.max <= 120 ? 10 : 20;
-  return h('div', { class: 'stamina', 'aria-label': `Energie ${value} von ${st.max}`, 'data-tip': ENERGY_TIP },
-    h('div', { class: 'stamina-top' },
-      h('span', { class: 'stamina-label' }, 'Energie'),
-      h('span', { class: 'stamina-value' }, h('strong', {}, `${value}`), ` / ${st.max}`)),
-    h('div', { class: 'stamina-bar', style: { '--notches': String(total / step) } },
-      h('span', { class: 'stamina-fill', style: { width: `${(100 * Math.min(st.value, st.max)) / total}%` } }),
-      over > 0 ? h('span', { class: 'stamina-extra', style: { left: `${(100 * st.max) / total}%` } }) : null),
-    h('p', { class: 'stamina-note' }, over > 0 ? overNote(over, st.rested) : refillText(st.hoursToFull)));
+// How long something takes, before setting out: the way there, the work and
+// the way home (see game.plan). Gathering takes as long as the dice want.
+// Under ten minutes with the seconds, so that short work does not read as nothing.
+export function formatSpan(minutes) {
+  const seconds = Math.max(5, Math.round((minutes * 60) / 5) * 5);
+  if (seconds < 60) return `${seconds} Sek.`;
+  if (seconds >= 600) return formatMinutes(seconds / 60);
+  const rest = seconds % 60;
+  return rest ? `${Math.floor(seconds / 60)} Min. ${rest} Sek.` : `${seconds / 60} Min.`;
 }
 
-// The Energie bar before setting out: full, what stays for sure; striped,
-// what the dice of gathering may take or leave; at the end of the bar what it
-// takes, as one block. cost: { least, most, ahead } (see game.plan); what
-// the row still needs (ahead) is not there for this.
-export function energyPreview(st, cost) {
-  const value = Math.max(0, Math.floor(st.value - (cost.ahead || 0)));
-  const total = Math.max(st.max, value);
-  const least = Math.max(0, Math.ceil(cost.least));
-  const most = Math.max(least, Math.ceil(cost.most));
-  const share = (n) => `${(100 * n) / total}%`;
-  const step = st.max <= 30 ? 1 : st.max <= 60 ? 5 : st.max <= 120 ? 10 : 20;
-  const amount = least === most ? String(least) : `${least}–${most}`;
-  const start = Math.max(0, value - most);
-  const maybe = Math.max(0, Math.min(most - least, value - start));
-  const block = Math.max(0, value - start - maybe);
-  return h('div', { class: `stamina energy-preview ${most > value ? 'short' : ''}`, 'aria-label': `Energie: kostet ${amount} von ${value}` },
-    h('div', { class: 'stamina-top' },
-      h('span', { class: 'stamina-label' }, 'Energie'),
-      h('span', { class: 'stamina-value' }, 'kostet ', h('strong', {}, amount), ` von ${value}`)),
-    h('div', { class: 'stamina-bar', style: { '--notches': String(total / step) } },
-      h('span', { class: 'ep-keep', style: { width: share(start) } }),
-      maybe > 0 ? h('span', { class: 'ep-maybe', style: { left: share(start), width: share(maybe) } }) : null,
-      block > 0 ? h('span', { class: 'ep-block', style: { left: share(start + maybe), width: share(block) } }) : null));
+export const totalTime = (time) => ({ min: time.way + time.work.min + time.home, max: time.way + time.work.max + time.home });
+
+export function timeText(time) {
+  const { min, max } = totalTime(time);
+  const a = formatSpan(min);
+  const b = formatSpan(max);
+  return a === b ? a : `${a} bis ${b}`;
+}
+
+const TIME_TIP = 'Mit Ausdauer gehen Wege und Arbeit schneller.';
+
+export function timePreview(time) {
+  return h('div', { class: 'time-preview', 'data-tip': TIME_TIP },
+    h('span', { class: 'time-label' }, 'Dauer'),
+    h('span', { class: 'time-value' }, 'etwa ', h('strong', {}, timeText(time))));
 }
 
 // The picture of a thing, as drawn for the figure of this Envoy; in its
@@ -168,7 +140,7 @@ const EFFECT_TEXT = {
   ausweichen: (v) => `Ausweichen +${v} %`,
   beruhigen: (v) => `Beruhigen +${v} %`,
   reise: (v) => `Reise ${v}`,
-  erholung: (v) => `Energie +${v} % schneller`,
+  erholung: (v) => `Tempo +${v} %`,
   glueck: (v) => `Glück +${v} %`,
 };
 
@@ -193,7 +165,7 @@ const EFFECT_TIPS = {
   treffer: 'Trifft öfter, bei Geistern, in den Tiefen und in der Arena.',
   ausweichen: 'Weicht öfter aus, bei Geistern, in den Tiefen und in der Arena.',
   beruhigen: 'Mehr Chance, einen Geist zu beruhigen, der sich beruhigen lässt: Er löst sich auf und lässt mehr Bannsplitter da. Nicht in der Arena.',
-  erholung: 'Die Energie füllt sich schneller.',
+  erholung: 'Jede Arbeit in der Welt geht schneller: Sammeln, Erkunden, Bauen.',
   glueck: 'Mehr Bannsplitter und mehr Funde.',
 };
 

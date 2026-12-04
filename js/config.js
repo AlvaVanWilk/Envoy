@@ -1,7 +1,7 @@
 // Fixed values of the game. Everything the rules depend on lives here,
 // so it can be checked in one place against docs/spezifikation.md.
 
-export const APP_VERSION = '5.36.0';
+export const APP_VERSION = '5.37.0';
 
 // Pictures are asked for with the version of the app, so after an update a
 // device fetches a new drawing instead of showing an old copy it kept.
@@ -13,11 +13,11 @@ export const STATS = [
   { id: 'kraft',         name: 'Kraft',         area: 'Tiefenmuskulatur',
     wirkung: 'Mehr Schaden im Kampf. Dazu mehr Stein beim Sammeln.' },
   { id: 'ausdauer',      name: 'Ausdauer',      area: 'Bewegung',
-    wirkung: 'Eine größere Energie-Leiste, zehn je Level. Dazu mehr Leben im Kampf.' },
+    wirkung: 'Wege und Arbeit gehen schneller. Dazu mehr Leben im Kampf.' },
   { id: 'beweglichkeit', name: 'Beweglichkeit', area: 'Stretching und Mobility',
     wirkung: 'Besser ausweichen und treffen. Dazu mehr Pilzholz beim Sammeln.' },
   { id: 'gelassenheit',  name: 'Gelassenheit',  area: 'Entspannung',
-    wirkung: 'Die Energie füllt sich schneller. Dazu Geister beruhigen und kürzere Rast in den Tiefen.' },
+    wirkung: 'Geister beruhigen. Dazu kürzere Rast in den Tiefen.' },
 ];
 
 export const STAT_IDS = STATS.map((s) => s.id);
@@ -188,9 +188,11 @@ export const MATERIALS = {
   stein: 'Stein',    // blocks from old ruins, for walls
 };
 
-// Energie (called stamina in the code): what everything the Envoy does costs.
-// The bar is 10 per level of the Ausdauer stat, so a new Envoy has 10. It
-// refills in about 8 hours, faster with Gelassenheit.
+// Energie (called stamina in the code) is gone since 5.37 (so gewünscht:
+// gather and do as much as one likes; everything takes only time, see
+// RULE_SETS). Until then everything the Envoy did cost Energie: a bar of 10
+// per level of Ausdauer that refilled in about 8 hours, faster with
+// Gelassenheit. These values still count for the events of that time.
 export const STAMINA_BASE = 0;
 export const STAMINA_PER_AUSDAUER = 10;
 export const STAMINA_REFILL_HOURS = 8;
@@ -202,14 +204,19 @@ export const SLEEP_BONUS_HOUR = 6;                    // the Schlafplatz gives i
 // of the Tageswerk gives a quarter of the bar (also beyond its end). Before,
 // an Energie took a minute, ways cost Energie, and a task gave an eighth.
 // Events written since carry `regel: 2`; older ones keep the old rules, so a
-// game played before stays exactly as it was.
-//   pace        minutes of real time per Energie
+// game played before stays exactly as it was. Since 5.37 (rules 3) nothing
+// costs Energie any more: what the table calls the cost of a quest is its
+// work, 10 seconds for each point of it, shorter with Ausdauer, a
+// Schlafplatz and „Tempo“ on the clothes (see workTempo in world/hero.js).
+//   pace        minutes of real time per Energie (since rules 3: per point of work)
 //   wayEnergy   Energie per Energie-length of way (0: ways cost only time)
 //   taskShare   share of the bar a task of the Tageswerk gives
-export const RULES = 2;
+//   free        nothing costs Energie
+export const RULES = 3;
 export const RULE_SETS = {
   1: { pace: 1, wayEnergy: 1, taskShare: 1 / 8 },
   2: { pace: 1 / 6, wayEnergy: 0, taskShare: 1 / 4 },
+  3: { pace: 1 / 6, wayEnergy: 0, taskShare: 0, free: true },
 };
 export const rulesOf = (event) => RULE_SETS[event?.regel] || RULE_SETS[1];
 export const RULES_NOW = RULE_SETS[RULES];
@@ -226,6 +233,8 @@ export const OVERLOAD_TRAVEL_EXTRA = 1;               // over-full backpack: +1 
 export const SPEEDUP_PER_LEVEL = 0.04;
 export const FASTEST_SHARE = 0.5;
 export const YIELD_PER_LEVEL = 0.05;                  // +5 % yield per level of the `ertrag` stats
+// All work goes faster with Ausdauer: 3 % more done in the same time with every level.
+export const WORK_TEMPO_PER_AUSDAUER = 0.03;
 
 // Nobody fails. A spirit that is too strong is driven off (less loot);
 // in a cave the Envoy goes on while enough life is left.
@@ -310,7 +319,7 @@ export const BONUSES = [
   { id: 'treffer', base: 3, perLevel: 0.6 },      // percent points to hit
   { id: 'ausweichen', base: 3, perLevel: 0.5 },   // percent points to dodge
   { id: 'beruhigen', base: 4, perLevel: 0.8 },    // percent points to calm a spirit
-  { id: 'erholung', base: 8, perLevel: 1.2 },     // percent faster refilling of Energie
+  { id: 'erholung', base: 8, perLevel: 1.2 },     // „Tempo“: percent faster work (before 5.37: faster refilling of Energie)
   { id: 'glueck', base: 5, perLevel: 1 },         // percent more Bannsplitter and finds
 ];
 
@@ -434,12 +443,13 @@ export const ENCOUNTER_CHANCE = 0.55;                  // per wild place and day
 export const ENCOUNTER_COST = 3;                        // stamina on site
 export const TRADER_OFFERS = 5;
 export const BONUS_PRICE = 0.4;                         // each bonus of a piece: 40 % more at the trader, and when sold
-// Tränke beim Händler (since 5.13): drunk at once when bought, each fills the
-// bar by so much Energie, never beyond its end (so the camp grows no faster).
-// Every day he has each of them in stock this many times.
+// Tränke beim Händler (since 5.13): drunk at once when bought. Since 5.37
+// they shorten the rest after a descent into the Tiefen: `rast` is the share
+// of it that remains. (Before, each filled the bar by `energie`; a purchase
+// of that time still does.) Every day he has each of them in stock this many times.
 export const POTIONS = [
-  { id: 'pilztee', name: 'Pilztee', energie: 10, preis: 12, text: 'Bitter und warm. Danach geht es wieder.' },
-  { id: 'quellsud', name: 'Quellsud', energie: 25, preis: 28, text: 'Aus dem Wasser der stillen Quelle, mit einem Hauch Nebelkraut.' },
+  { id: 'pilztee', name: 'Pilztee', energie: 10, rast: 0.5, wirkung: 'Halbe Rast', preis: 12, text: 'Bitter und warm. Danach geht es wieder.' },
+  { id: 'quellsud', name: 'Quellsud', energie: 25, rast: 0, wirkung: 'Rast vorbei', preis: 28, text: 'Aus dem Wasser der stillen Quelle, mit einem Hauch Nebelkraut.' },
 ];
 export const POTIONS_PER_DAY = 2;
 export const potionById = (id) => POTIONS.find((p) => p.id === id) || null;
@@ -456,7 +466,7 @@ export const PLAN_CHANCES = { selten: 9, 'sehr selten': 18, kostbar: 36 };
 export const PLAN_SURE_FACTOR = 2;
 // Taking a Deko down (since 5.20.10, so gewünscht): this share of its
 // material comes back (rounded down, as much as the Vorrat has room for);
-// the Energie does not. The plan stays, it can be built again.
+// the work does not. The plan stays, it can be built again.
 export const DEKO_REFUND_SHARE = 0.5;
 // Plans the trader has for sure on one day (so gewünscht: the Lichterkette,
 // drawn by the user, on 9 October 2026); on other days by chance, as any plan.

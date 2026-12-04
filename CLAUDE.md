@@ -47,7 +47,7 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
   unverändert auf den Zweig `freigegeben` bringen (Fast-forward). Jeden Tag um 3 Uhr bringt
   `.github/workflows/taeglich-live.yml` ihn auf `main` und lädt hoch (so gewünscht); offene Apps
   laden um 4 Uhr in einem ruhigen Moment von selbst neu (`js/ui/update.js`). Nur die Testfassung zeigt Test-Knöpfe (am Schild
-  „Test“, schwebend über der Seite: Energie auffüllen oder über die Leiste hinaus, Stein,
+  „Test“, schwebend über der Seite: Stein,
   Pilzholz, Bannsplitter und Ruhm dazu, Plan finden, Kleidung finden, Expedition beenden, Rast in
   den Tiefen beenden, die Kleiderkammer in Safari
   öffnen oder ihren Link kopieren,
@@ -86,24 +86,23 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
 - Speicherung und Geräteabgleich pro Konto
 - Spielwelt: Karte mit Orten, Quests und täglichen Begegnungen (ein Tipp auf einen Ort
   fächert seine Quests auf; das Fenster einer Quest zeigt Text, Voraussetzung, Belohnung
-  und die Energie als Leiste, keine Dauer; daneben alle Quests als Liste mit Belohnung,
-  Filter und Reihenfolge, ein Tipp lässt den Ort aufleuchten), Energie (10 je Level
-  Ausdauer, eine Energie = zehn Sekunden, Wege kosten nur Zeit), Expeditionen in echter
+  und die Dauer; daneben alle Quests als Liste mit Belohnung,
+  Filter und Reihenfolge, ein Tipp lässt den Ort aufleuchten), keine Energie (seit 5.37,
+  so gewünscht: alles kostet nur Zeit, zehn Sekunden je Punkt Arbeit, der Envoy kann
+  beliebig viel tun), Expeditionen in echter
   Zeit (Hinweg, vor Ort, Rückweg; solange der Envoy unterwegs ist, lässt sich alles
-  anhängen, er geht direkt weiter, solange die Energie für die Arbeit reicht; Sammeln
-  plant mit den besten Würfeln, brauchen sie mehr, fällt die letzte Aktion heraus; die
-  Kosten als ein Block in der Energie-Leiste),
+  anhängen, er geht direkt weiter; das Fenster zeigt die Dauer),
   Kämpfe und Höhlen ohne Scheitern, Beute, Währung Bannsplitter, dazu Pilzholz und Stein;
   eine Expedition lässt sich live mitverfolgen (Weg, Kampf Runde für Runde, Sammeln,
   Tagebuch, Wörter auf der Karte, `js/ui/scene.js`; auf jeder anderen Seite ein Schild über
   dem Menü, aus dem jeder Fund aufsteigt, `js/ui/tripsign.js`), der Bericht entfaltet sich Fund für
   Fund; nach einer erledigten Aufgabe fliegt ein Licht zum Ring ihres Werts, der wächst
   und mit dem Portrait aufglimmt; Sammeln auf dem Trümmerfeld (eigener Ort gleich beim Lager) ohne
-  Weg, Menge wählbar, mit Würfeln (2 bis 4 Stück je Energie, nie weniger als 2)
+  Weg, Menge wählbar, mit Würfeln (2 bis 4 Stück je Griff, nie weniger als 2)
 - Lager: die erste Quest ist das Lagerfeuer (Lagerstufe 1); fünf Lagerstufen
   (Provisorisches Lager, Unterstand, Wackelige Hütte, Stabile Hütte, Steinhäuschen),
-  aufzuwerten mit genug Hygge (5, 14, 36, 90), Material und Energie am Stück (15, 40, 85,
-  140, seit 5.19: die ersten leichter, so gewünscht), kein Muss;
+  aufzuwerten mit genug Hygge (5, 14, 36, 90), Material und Arbeit (15, 40, 85,
+  140 Punkte zu je zehn Sekunden), kein Muss;
   vier Einrichtungen in Stufen mit eigenen Namen (Steinlager und Pilzlager bis Stufe 3,
   Aufbewahrung bis 4, Schlafplatz bis 5; jede Stufe ab der gleichen Lagerstufe), keine
   Quests und nicht auf der Karte, nur über „Lager einrichten“ (Kacheln, Hygge als kleine
@@ -117,17 +116,17 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
   (Grundbild der Stufe, ab Stufe 2 das Gebäude, Einrichtungen, Deko, Vordergrund; ein Tipp
   zeigt es groß); Rundgänge durch Abenteuer (beim ersten Besuch) und Lager (nach dem Feuer)
 - Startoutfit ohne Handschuhe und ohne Schuhe; die ersten Handwickel bringt die Quest „Stoff
-  zwischen den Trümmern“ auf dem Trümmerfeld (ohne Voraussetzung, 2 Energie, am ersten Tag
+  zwischen den Trümmern“ auf dem Trümmerfeld (ohne Voraussetzung, 2 Punkte Arbeit, am ersten Tag
   zu schaffen), die Bastsandalen die Quest „Bast aus dem Pilzhain“ (ohne Voraussetzung,
-  2 Energie und je 1 Energie Weg)
+  2 Punkte Arbeit und ein kurzer Weg)
 - Kleidung als Fundstücke: die Teile der Kleiderkammer (Herkunft `fund`, ohne feste Fähigkeit)
-  unterwegs bei jeder Quest außer Bauen (3 % je Energie, der erste nach 5 Energie sicher und
+  unterwegs bei jeder Quest außer Bauen (3 % je Punkt Arbeit, der erste nach 5 sicher und
   sofort tragbar, sonst spätestens nach 66), bei Geistern und beim Händler; jedes Stück in einer
   eigenen Farbe (12 oder wie gezeichnet, Spalte `faerbbar`, `DYES` in `js/config.js`, umgefärbt
   in `js/ui/look.js`, Haut bleibt); nur, was der Figur passt (Spalte `figur`: Frau, Mann, beide);
   feste Questbelohnungen bleiben wenige; jedes gefundene, erbeutete oder angebotene Stück hat
   eine Güte (schlicht, gut, selten, prächtig) mit 0 bis 3 gewürfelten Boni (Schaden, Treffer,
-  Ausweichen, Beruhigen, Erholung der Energie, Glück; größer bei stärkerem Envoy, `js/world/bonuses.js`;
+  Ausweichen, Beruhigen, Tempo der Arbeit, Glück; größer bei stärkerem Envoy, `js/world/bonuses.js`;
   innerhalb der Güte schwächer oder stärker, `spread` in `QUALITIES`, so gewünscht;
   so gewünscht: was Anforderungen stellt, bietet in besonderem Maß etwas: Boni so groß, als wäre der
   Envoy um die Anforderung stärker, und nie schlicht), so gewünscht:
@@ -138,13 +137,13 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
 - Rucksack (von Anfang an, 5 Plätze, am Start leer, nur für Dinge); Pilzholz und Stein
   liegen im Vorrat, ohne Lager 10 je Art, mit Stein- bzw. Pilzlager so viel, wie es fasst
   (gesammeltes ist sofort dort, ohne Erklärung); Händler (Quest ohne Voraussetzung, am ersten
-  Tag zu schaffen; dazu jeden Tag je zwei Tränke für Energie, Pilztee +10 und Quellsud +25,
-  nie über die Leiste), Kompendium der getroffenen Geister
+  Tag zu schaffen; dazu jeden Tag je zwei Tränke: Pilztee halbiert die Rast in den Tiefen,
+  Quellsud beendet sie), Kompendium der getroffenen Geister
 - Erfolge: bisher einer („Angekommen“, +10 % auf jedes Training und aufs Sammeln, nur die
   ersten 15 Minuten nach dem Start)
 - Arena (so gewünscht): Ruhmeshalle mit laufender Rangliste der Abbilder aller Konten auf dem
   Server (Forderungsrangliste: bis drei Plätze über oder unter dem eigenen, jedes einmal am
-  Tag, ohne Energie; Sieg gegen weiter oben nimmt den Platz), Kämpfe entscheidet der Server (`arena.php`)
+  Tag; Sieg gegen weiter oben nimmt den Platz), Kämpfe entscheidet der Server (`arena.php`)
   aus dem Fleiß, nicht der Begabung (so gewünscht): Fleiß = Tage mit Training in den letzten
   28 Tagen, je Wert einmal am Tag, alle vier zusammen, jedes Training zählt gleich, egal welche
   Stufe (vor 5.35 die Aufgaben des Tageswerks);
@@ -158,13 +157,13 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
   Stücke, mindestens selten, und Farben für färbbare Kleidung; Titel kommen mit den Rängen aus
   allem verdienten Ruhm, nicht zum Kaufen, so gewünscht); keine echten Übungsdaten sichtbar
 - Aushang (so gewünscht, nicht endlos, `js/world/jobs.js`, ein Reiter unter Abenteuer): jeden Tag drei Aufträge,
-  ohne Energie, nur Zeit (der Envoy geht an einen Ort, als Aktion seiner Expedition); der Lohn
+  nur Zeit (der Envoy geht an einen Ort, als Aktion seiner Expedition); der Lohn
   steht darauf (ein bestimmtes Kleidungsstück mit Güte oder Bannsplitter, eins von beiden), kein Material; ein
   besonderes Stück kann ab einem Tag auf dem ersten Zettel hängen, bis der Envoy es hat
   (`JOB_FEATURED`, bisher der Steppenrock, gezeichnet von der Tochter der Nutzerin)
 - Die Tiefen (so gewünscht, `js/world/depths.js`): unter dem Trümmerfeld, ab dem Lagerfeuer,
   drei Tiefen mit je zehn Ebenen, auf jeder ein Wächter (ein Geist der Welt, so stark wie die
-  Ebene); hinabsteigen kostet keine Energie, danach ruht der Envoy (60 Minuten, je Level
+  Ebene); nach dem Hinabsteigen ruht der Envoy (60 Minuten, je Level
   Gelassenheit eine weniger, mindestens 30); Werte und Kleidungsboni entscheiden; ist der
   Wächter zu stark, zieht er sich mit etwas Bannsplittern zurück; je Ebene einmal Bannsplitter,
   oft Kleidung mit Güte (Ebene 5 und 10 sicher)
@@ -215,7 +214,7 @@ Quests, Lagerausbau über Hygge, die Orte der Wege über die Prüfungen des Baum
 - Äste für Tanzen und Beweglichkeit (besprochen, vorerst nicht, so gewünscht)
 - Lagerstufen über das Steinhäuschen hinaus (der Knopf sagt dort „Weitere Stufen folgen
   später.“)
-- Schlafplatz mit Bonus auf Werte: nie. Er gibt Energie (Punkt 4 der Nicht-verhandelbar-
+- Schlafplatz mit Bonus auf Werte: nie. Er macht die Arbeit schneller (Punkt 4 der Nicht-verhandelbar-
   Liste und das Konzept: Werte steigen nur durch echte Übungen)
 - Der Envoy im Bild des Lagers (sitzend, im eigenen Lager-Outfit)
 - Endgame: Inhalte reichen vorerst höchstens bis ins gute Midgame, damit Luft nach oben
@@ -229,9 +228,9 @@ solange nicht ausdrücklich danach gefragt wird.
 | Stat | wächst durch | Hauptwirkung (so gewünscht, wichtig) | Dazu |
 | --- | --- | --- | --- |
 | Kraft | Talente mit dem Wert Kraft | Schaden im Kampf | Stein beim Sammeln |
-| Ausdauer | Talente mit dem Wert Ausdauer | Größe der Energieleiste | Leben im Kampf |
+| Ausdauer | Talente mit dem Wert Ausdauer | Wege und Arbeit gehen schneller | Leben im Kampf |
 | Beweglichkeit | Talente mit dem Wert Beweglichkeit | Ausweichen | Treffen, Pilzholz beim Sammeln |
-| Gelassenheit | Talente mit dem Wert Gelassenheit | Energie füllt sich schneller | Geister beruhigen, kürzere Rast in den Tiefen |
+| Gelassenheit | Talente mit dem Wert Gelassenheit | Geister beruhigen | kürzere Rast in den Tiefen |
 
 Zeigt man auf einen Wert (Maus darüber, auf Telefon und iPad antippen), steht da, was er bewirkt
 (`wirkung` in `STATS`, `js/ui/tips.js`).
@@ -269,20 +268,21 @@ mit Stufen, die die App wählte (`js/tasks.js`, `data/uebungen.xlsx`). Es ist mi
 (so gewünscht). Seine Ereignisse (`done`, `teil`, `undo`, `mode`) werden beim Nachrechnen
 weiter gelesen, damit kein Wert springt; neue entstehen nicht mehr.
 
-**Energie:** Größe der Leiste = 10 × Ausdauer. Alles, was der Envoy tut, kostet Energie,
-eine Energie dauert zehn Sekunden; Wege kosten keine Energie, nur Zeit (zehn Sekunden je
-20 Einheiten Entfernung). Das erste Training eines Werts am Tag gibt ein Viertel der Leiste
-dazu, auch über ihr Ende hinaus (seit 5.35; davor jede Aufgabe des Tageswerks, so gewünscht, seit 5.12; vorher eine Minute je
-Energie, Wege mit Energie, ein Achtel; ältere Ereignisse behalten diese Regeln, Feld
-`regel`, `RULE_SETS` in `js/config.js`). Der Schlafplatz gibt seine Energie um
-6 Uhr morgens; ein nachts gebauter zählt am selben Morgen. Das Lagerfeuer (8 Stein, 2 Pilzholz, 2 Energie) muss am
-ersten Tag mit den 10 Energie des Starts sicher zu schaffen sein, auch bei den schlechtesten
-Würfen und zusammen mit den ersten Handwickeln (2 Energie): 8 Stein höchstens 4 Energie,
-2 Pilzholz höchstens 1.
+**Zeit statt Energie** (seit 5.37, so gewünscht): Nichts kostet Energie, die Leiste gibt es
+nicht mehr; der Envoy kann so viel tun, wie man will. Die „Kosten“ einer Quest aus der Tabelle
+sind Punkte Arbeit zu je zehn Sekunden; Wege kosten Zeit (zehn Sekunden je 20 Einheiten
+Entfernung). Arbeit geht schneller mit Ausdauer (3 % je Level), mit „Tempo“ auf der Kleidung
+(im Code `erholung`) und mit einem Schlafplatz (20 bis 40 %, ausgeruht; er gibt nie Werte):
+`workTempo` in `js/world/hero.js`. Das ist Claudes Umsetzung und darf sich ändern. Ereignisse
+von davor behalten ihre Regeln (Feld `regel`, `RULE_SETS` in `js/config.js`: bis 5.11 eine
+Minute je Energie und Wege mit Energie, bis 5.36 zehn Sekunden und eine Leiste von 10 je
+Level Ausdauer). Der Text der Lagerfeuer-Quest in `welt.xlsx` spricht noch von Energie; die
+App ersetzt ihn (`QUEST_TEXTS` in `js/catalog.js`).
 
-**Sammeln auf dem Trümmerfeld:** je Energie 2 Stück und bis zu 2 weitere (zwei Würfel,
+**Sammeln auf dem Trümmerfeld:** je Punkt Arbeit (zehn Sekunden) 2 Stück und bis zu 2 weitere (zwei Würfel,
 Chance 25 % bei Level 1, +1,5 Punkte je Level von Kraft für Stein, von Beweglichkeit für
-Pilzholz, höchstens 90 %). Nie weniger als 2 je Energie, keine Fehlwürfe. Dazu je Energie mit
+Pilzholz, höchstens 90 %). Nie weniger als 2, keine Fehlwürfe. Die Menge ist frei bis zu dem, was in den Vorrat
+passt. Dazu je Punkt Arbeit mit
 5 % ein Bannsplitter als Zufallsfund (eigene Würfel; Idee zum Ausprobieren).
 
 ## Daten

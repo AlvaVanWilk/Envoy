@@ -1,7 +1,6 @@
 // Only in the test copy of the app (see stage.js): the small „Test“ sign at
 // the top opens a menu that lies over the page, so no page changes because
-// of it. Its buttons fill the Energie or add more beyond the end of the bar
-// (for raising the camp), add Stein, Pilzholz, Bannsplitter and Ruhm (for the
+// of it. Its buttons add Stein, Pilzholz, Bannsplitter and Ruhm (for the
 // arena), find the next
 // plan for Deko or a piece of clothing (in a colour of its own), bring the Envoy back from an expedition at once,
 // end his rest after a descent into the Tiefen, and
@@ -24,7 +23,6 @@ import { thingName } from '../world/clothes.js';
 const MATERIAL_AMOUNT = 25;
 const SPLITTER_AMOUNT = 50;
 const RUHM_AMOUNT = 30;
-const EXTRA_ENERGY = 50;
 const KLEIDERKAMMER = 'https://claude.ai/artifact/92pbHMV3YqemSrC4s86ADj';
 
 function addMaterial(game, key) {
@@ -72,8 +70,6 @@ function actions(game) {
   const run = (fields, message) => () => { game.add([game.event('test', fields)]); toast(message); };
   const button = (label, onclick, disabled = false) => h('button', { class: 'btn ghost small', type: 'button', disabled, onclick }, label);
   return [
-    button('Energie auffüllen', run({ energie: true }, 'Energie aufgefüllt')),
-    button(`+${EXTRA_ENERGY} Energie`, run({ mehrEnergie: EXTRA_ENERGY }, `+${EXTRA_ENERGY} Energie`)),
     button(`+${MATERIAL_AMOUNT} ${MATERIALS.stein}`, () => addMaterial(game, 'stein')),
     button(`+${MATERIAL_AMOUNT} ${MATERIALS.pilzholz}`, () => addMaterial(game, 'pilzholz')),
     button(`+${SPLITTER_AMOUNT} ${CURRENCY}`, run({ splitter: SPLITTER_AMOUNT }, `+${SPLITTER_AMOUNT} ${CURRENCY}`)),
@@ -102,7 +98,7 @@ export function mountTestTools(game) {
       tag.setAttribute('aria-expanded', 'true');
     },
   }, 'Test');
-  // the buttons stay current while the menu is open (Energie, expedition)
+  // the buttons stay current while the menu is open (expedition, rest)
   game.subscribe?.(() => { if (!menu.hidden) draw(); });
   // a tap elsewhere closes it (the path, because a tapped button may be redrawn meanwhile)
   document.addEventListener('click', (e) => { const path = e.composedPath(); if (!menu.hidden && !path.includes(menu) && !path.includes(tag)) close(); });

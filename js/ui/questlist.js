@@ -1,5 +1,5 @@
 // The quests of the map as a list beside it (worldmap.js): every quest of
-// every open place, with its place, what it costs in Energie and what it
+// every open place, with its place, how long it takes and what it
 // brings. Above the list: filters by what one needs right now (Pilzholz,
 // Stein, Bannsplitter, Kleidung, Pläne, Neues) and the order (what can be
 // done now first, the cheapest first, or by place). A tap on a quest lights up
@@ -10,7 +10,7 @@ import { h, icon } from './dom.js';
 import { SLOT_ICONS, FACILITY_ICONS, UI_ICONS } from './icons.js';
 import { CURRENCY, MATERIALS } from '../config.js';
 import { store } from '../store.js';
-import { resourceIcon, sectionTitle, MATERIAL_KEYS } from './parts.js';
+import { resourceIcon, sectionTitle, formatSpan, totalTime, MATERIAL_KEYS } from './parts.js';
 import { questsAt, placeUnlocked } from '../world/quests.js';
 import { rewardRange } from '../world/run.js';
 import { plansFindable } from '../world/plans.js';
@@ -28,7 +28,7 @@ const FILTERS = [
 ];
 const ORDERS = [
   { id: 'jetzt', name: 'Machbar zuerst' },
-  { id: 'energie', name: 'Wenig Energie zuerst' },
+  { id: 'energie', name: 'Kurze zuerst' },
   { id: 'ort', name: 'Nach Ort' },
 ];
 
@@ -82,7 +82,7 @@ function rewardsOf(quest, c) {
     tags.add('neu');
     chips.push(h('span', { class: 'ql-chip is-new' }, 'Neues'));
   }
-  if (quest.reward?.rest) chips.push(h('span', { class: 'ql-chip' }, 'Energie voll'));
+  if (quest.reward?.rest) chips.push(h('span', { class: 'ql-chip' }, 'Ausgeruht'));
   return { tags, chips };
 }
 
@@ -96,7 +96,7 @@ function entries(game, c) {
       if (!plan) continue;
       const status = plan.state.status;
       if (status === 'done') continue;
-      const cost = quest.gather ? null : Math.ceil(plan.cost.most);
+      const cost = quest.gather ? null : totalTime(plan.time).max;
       const doable = status === 'open' && !plan.block;
       list.push({ quest, place, order, plan, status, cost, doable, ...rewardsOf(quest, c) });
     }
@@ -105,9 +105,9 @@ function entries(game, c) {
 }
 
 const ORDER_FN = {
-  jetzt: (a, b) => Number(b.doable) - Number(a.doable) || (a.cost ?? 1) - (b.cost ?? 1) || a.order - b.order,
-  energie: (a, b) => (a.cost ?? 1) - (b.cost ?? 1) || a.order - b.order,
-  ort: (a, b) => a.order - b.order || (a.cost ?? 1) - (b.cost ?? 1),
+  jetzt: (a, b) => Number(b.doable) - Number(a.doable) || (a.cost ?? 0) - (b.cost ?? 0) || a.order - b.order,
+  energie: (a, b) => (a.cost ?? 0) - (b.cost ?? 0) || a.order - b.order,
+  ort: (a, b) => a.order - b.order || (a.cost ?? 0) - (b.cost ?? 0),
 };
 
 // Why a quest cannot be done right now, in a few words.
@@ -115,14 +115,12 @@ function whyNot(e) {
   if (e.status === 'running') return 'Der Envoy ist dabei';
   if (e.status === 'cooldown') return `Wieder ab ${formatDayShort(e.plan.state.again)}`;
   if (e.status === 'locked') return `Braucht: ${e.plan.state.missing.join(', ')}`;
-  if (e.plan.block === 'never') return 'Braucht mehr Energie, als die Leiste fasst';
-  if (e.plan.block) return 'Gerade zu wenig Energie';
   return null;
 }
 
 function row(e, seal, onPick) {
   const why = e.doable ? null : whyNot(e);
-  const energy = e.cost === null ? 'ab 1 Energie' : `${e.cost} Energie`;
+  const energy = e.cost === null ? 'so viel du willst' : formatSpan(e.cost);
   return h('li', {},
     h('button', {
       class: `ql-row ${e.doable ? 'is-doable' : 'is-later'}`, type: 'button',

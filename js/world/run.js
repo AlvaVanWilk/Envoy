@@ -6,8 +6,10 @@
 //   bauen     uses material, gives the reward
 //   kampf     one spirit: calmed, defeated or, if it is too strong, driven off
 //   hoehle    several spirits one after the other, as far as the Envoy's life reaches
-// The work costs the stamina from the table (`kosten`), less with the
-// `tempo` stats, and takes 10 seconds for every point of it (RULES_NOW).
+// The work is as much as the table says (`kosten`, called stamina here: it
+// cost Energie before 5.37), less with the `tempo` stats, and takes 10
+// seconds for every point of it (RULES_NOW), less the faster the Envoy works
+// (workTempo in hero.js).
 // Plans for Deko are rolled with it (see plans.js), and whether a piece of
 // clothing turns up (see clothes.js).
 // The result is stored in the event as it is, so it never changes later.
@@ -18,7 +20,7 @@ import {
   GATHER_BASE, GATHER_DICE, GATHER_CHANCE, GATHER_CHANCE_PER_LEVEL, GATHER_CHANCE_MAX, GATHER_FIND_CHANCE,
 } from '../config.js';
 import { seededRandom, randomInt, pick } from './rng.js';
-import { fighter, heroPower } from './hero.js';
+import { fighter, heroPower, workTempo } from './hero.js';
 import { fight } from './combat.js';
 import { itemLevel, unmetRequirements } from './items.js';
 import { roomFor } from './inventory.js';
@@ -37,7 +39,10 @@ export function speedShare(stats, ids) {
   return Math.max(FASTEST_SHARE, 1 - SPEEDUP_PER_LEVEL * (average(stats, ids) - 1));
 }
 
-// Stamina for the work on site, and so also its time.
+// The minutes so many points of work take now.
+export const workMinutes = (units, ctx) => (units * RULES_NOW.pace) / workTempo(ctx);
+
+// The points of work on site, and so also its time.
 export function siteStamina(quest, stats) {
   return Math.max(1, Math.round(quest.cost * speedShare(stats, quest.speedStats || [])));
 }
@@ -149,17 +154,15 @@ export function gatherRoll(rng, chance) {
 }
 
 // What the Envoy can do, for the display before he sets out: the most he can
-// gather now (as much as he can carry, and as much as his Energie surely
-// brings in even with the worst dice), and the Energie an amount takes: at
-// least (the best dice) and at most (the worst).
-export function gatherEstimate(quest, ctx, { amount = 1, energy = 0 } = {}) {
+// gather now (as much as fits into the Vorrat), and the points of work an
+// amount takes: at least (the best dice) and at most (the worst).
+export function gatherEstimate(quest, ctx, { amount = 1 } = {}) {
   const chance = gatherChance(ctx.stats[quest.gather.stat].level, ctx.bonus?.sammeln || 0);
   const room = roomFor(ctx.world, ctx.catalog, quest.gather.material);
-  const most = Math.min(room, GATHER_BASE * Math.floor(energy));
   const wanted = Math.max(1, amount);
   return {
     room,
-    most,
+    most: room,
     average: GATHER_BASE + GATHER_DICE * chance,
     energy: { min: Math.ceil(wanted / (GATHER_BASE + GATHER_DICE)), max: Math.ceil(wanted / GATHER_BASE) },
   };
@@ -191,7 +194,7 @@ function runGather(quest, ctx, rng, findRng, { amount = 1, energy = Infinity } =
     total: 0,
     cleared: true,
     stamina: units,
-    minutes: units * RULES_NOW.pace,
+    minutes: workMinutes(units, ctx),
     reward: { splitter: finds.length, pilzholz: material === 'pilzholz' ? got : 0, stein: material === 'stein' ? got : 0, things: [], plans: [], unlocks: [], rest: false },
     consumed: {},
     gather: { material, wanted, units, rolls, finds },
@@ -258,7 +261,7 @@ export function runQuest(quest, ctx, seed, options = {}) {
     total: quest.monsters.length,
     cleared,
     stamina,
-    minutes: stamina * RULES_NOW.pace,
+    minutes: workMinutes(stamina, ctx),
     reward,
     consumed: { ...quest.consumes },
   }, quest, ctx, seed);

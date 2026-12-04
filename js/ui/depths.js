@@ -94,7 +94,7 @@ function goPart(game, floor) {
   const lostLast = world.tiefen.last?.result === 'lost' && world.tiefen.last.tiefe === floor.depth.id && world.tiefen.last.ebene === floor.ebene;
   return h('div', { class: 'depth-go' },
     h('button', { class: 'btn primary', onclick: () => goDown(game) }, lostLast ? 'Noch einmal hinabsteigen' : 'Hinabsteigen'),
-    h('p', { class: 'muted' }, `Kostet keine Energie. Danach ruht der Envoy ${restMinutes(game.state.stats)} Minuten.`));
+    h('p', { class: 'muted' }, `Danach ruht der Envoy ${restMinutes(game.state.stats)} Minuten.`));
 }
 
 // While the Envoy rests: until when, counting down; then the page is drawn anew.

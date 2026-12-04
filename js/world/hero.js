@@ -5,7 +5,7 @@
 
 import {
   STAT_IDS, STAMINA_BASE, STAMINA_PER_AUSDAUER, STAMINA_REFILL_HOURS,
-  STAMINA_BONUS_PER_GELASSENHEIT,
+  STAMINA_BONUS_PER_GELASSENHEIT, WORK_TEMPO_PER_AUSDAUER,
 } from '../config.js';
 import { facilityNow } from './camp.js';
 import { wornKniffe } from './kniffe.js';
@@ -56,7 +56,19 @@ export function staminaPerHour(stats, fx) {
   return (maxStamina(stats) / STAMINA_REFILL_HOURS) * speed;
 }
 
-// The bar refills over time. Returns the value at time t. A bar that is full
+// How fast the Envoy works (since 5.37, when Energie went): 1 at the start,
+// more with Ausdauer, with „Tempo“ on the clothes and Kniffe (fx.erholung,
+// in percent) and with a Schlafplatz (its `bonus`, in percent: well rested).
+// The time of a piece of work is divided by it.
+export function workTempo(ctx) {
+  const bed = ctx.world ? facilityNow(ctx.world, ctx.catalog, 'schlafplatz') : null;
+  return (1 + WORK_TEMPO_PER_AUSDAUER * (ctx.stats.ausdauer.level - 1))
+    * (1 + (ctx.fx?.erholung || 0) / 100)
+    * (1 + (bed?.bonus || 0) / 100);
+}
+
+// The Energie of the time before 5.37 (see RULE_SETS), for the events of then:
+// the bar refills over time. Returns the value at time t. A bar that is full
 // or over-full (the Schlafplatz adds energy beyond the end of the bar) does
 // not change by itself.
 export function staminaAt(world, t, stats, fx) {

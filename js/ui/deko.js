@@ -7,7 +7,7 @@
 
 import { h, icon } from './dom.js';
 import { UI_ICONS, FACILITY_ICONS } from './icons.js';
-import { dekoIcon, energyPreview } from './parts.js';
+import { dekoIcon, timePreview } from './parts.js';
 import { questAction, fact, requirements } from './questsheet.js';
 import { hyggeMedal, tileFoot, BADGES, openFacilities } from './facilities.js';
 import { dekoOfReachedStages, dekoQuest, dekoBuilt, dekoRefund, CAMP_PLACE } from '../world/camp.js';
@@ -100,7 +100,7 @@ export function openDeko(id, game) {
     content: [
       h('div', { class: 'facility-head' }, h('span', { class: `ft-emblem ft-picture is-${v.state}` }, dekoIcon(row, 'deko-icon'), hyggeMedal(row.hygge)), h('p', { class: 'quest-text' }, row.text)),
       h('dl', { class: 'quest-facts' }, facts),
-      v.plan && !queued ? energyPreview(game.stamina(), v.plan.cost) : null,
+      v.plan && !queued ? timePreview(v.plan.time) : null,
       h('div', { class: 'quest-actions' }, back, act,
         v.state === 'built' ? h('button', { class: 'btn text', type: 'button', onclick: () => confirmDismantle(row, game) }, 'Abbauen') : null),
     ],

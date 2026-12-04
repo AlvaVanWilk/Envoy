@@ -1,5 +1,5 @@
 // The trader: a different selection every day, around the hero's strength,
-// on some days a plan for Deko, and every day a few potions for Energie.
+// on some days a plan for Deko, and every day a few potions that shorten the rest in the Tiefen.
 // Buys everything back for a third of its price.
 
 import { h, icon } from './dom.js';
@@ -76,36 +76,35 @@ function potionOffers(offers, game) {
       return h('button', { class: 'offer offer-potion', onclick: () => openPotion(left[0], potion, game) },
         h('span', { class: 'item-frame potion-frame' }, icon(ENERGY_ICON, 'item-icon item-glyph')),
         h('span', { class: 'item-name' }, potion.name),
-        h('span', { class: 'item-sub' }, `+${potion.energie} Energie · noch ${left.length} heute`),
+        h('span', { class: 'item-sub' }, `${potion.wirkung} · noch ${left.length} heute`),
         price(left[0].price, game.state.world.purse.splitter));
     });
 }
 
-// A potion is drunk at once; it fills the bar, never beyond its end.
+// A potion is drunk at once: it shortens the rest after a descent into the
+// Tiefen. Without a rest there is nothing for it to do.
 function openPotion(offer, potion, game) {
   const { world } = game.state;
-  const st = game.stamina();
-  const room = Math.max(0, Math.floor(st.max - st.value));
-  const gain = Math.min(potion.energie, room);
+  const resting = world.tiefen.rest > Date.now();
   const affordable = world.purse.splitter >= offer.price;
   let label = 'Kaufen und trinken';
   if (!affordable) label = `Nicht genug ${CURRENCY}`;
-  else if (gain <= 0) label = 'Die Energie ist voll';
+  else if (!resting) label = 'Dein Envoy ist ausgeruht';
   openSheet({
     title: potion.name,
-    eyebrow: `Trank · +${potion.energie} Energie`,
+    eyebrow: `Trank · ${potion.wirkung}`,
     className: 'item-sheet',
     content: [
       h('div', { class: 'item-hero potion-hero' }, icon(ENERGY_ICON, 'item-hero-icon item-glyph')),
       h('p', { class: 'item-ability' }, potion.text),
-      h('p', { class: 'muted' }, gain < potion.energie && gain > 0
-        ? `Füllt die Energie um ${gain} auf, bis ans Ende der Leiste.`
-        : 'Füllt die Energie auf, höchstens bis ans Ende der Leiste.'),
+      h('p', { class: 'muted' }, potion.rast > 0
+        ? 'Halbiert die Rast nach einem Abstieg in die Tiefen.'
+        : 'Beendet die Rast nach einem Abstieg in die Tiefen.'),
       h('div', { class: 'sheet-actions' },
         price(offer.price, world.purse.splitter),
         h('button', {
-          class: 'btn primary', disabled: !affordable || gain <= 0,
-          onclick: () => { game.buy(offer); closeSheet(); toast(`${potion.name}: +${gain} Energie`); },
+          class: 'btn primary', disabled: !affordable || !resting,
+          onclick: () => { game.buy(offer); closeSheet(); toast(`${potion.name}: ${potion.wirkung}`); },
         }, label)),
     ],
   });

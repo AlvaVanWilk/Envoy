@@ -8,10 +8,9 @@ import { openSheet } from './sheet.js';
 import { statRow, statInfo } from './stats.js';
 import { statText } from '../formulas.js';
 import { formatDayShort } from '../days.js';
-import { maxStamina } from '../world/hero.js';
 import { gatherChance } from '../world/run.js';
 import { restMinutes } from '../world/depths.js';
-import { STAMINA_BONUS_PER_GELASSENHEIT } from '../config.js';
+import { WORK_TEMPO_PER_AUSDAUER, TRAVEL_SPEEDUP_PER_AUSDAUER, FASTEST_SHARE } from '../config.js';
 
 const percent = (share) => `${Math.round(Math.min(1, share) * 100)} %`;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -22,9 +21,9 @@ function effectRows(stat, stats) {
   const level = stats[stat].level;
   const rows = {
     kraft: [['Schaden je Treffer', `${1 + Math.round(0.6 * level)} bis ${3 + Math.round(0.6 * level)}`], ['Stein beim Sammeln, je Würfel', percent(gatherChance(level))]],
-    ausdauer: [['Energie-Leiste', String(maxStamina(stats))], ['Leben im Kampf', String(8 + 3 * level)]],
+    ausdauer: [['Arbeit geht', `${Math.round(100 * WORK_TEMPO_PER_AUSDAUER * (level - 1))} % schneller`], ['Wege sind', `${Math.round(100 * Math.min(1 - FASTEST_SHARE, TRAVEL_SPEEDUP_PER_AUSDAUER * (level - 1)))} % kürzer`], ['Leben im Kampf', String(8 + 3 * level)]],
     beweglichkeit: [['Ausweichen', percent(clamp(0.08 + 0.03 * (level - 1), 0, 0.6))], ['Treffer', percent(clamp(0.65 + 0.04 * (level - 1), 0.15, 0.95))], ['Pilzholz beim Sammeln, je Würfel', percent(gatherChance(level))]],
-    gelassenheit: [['Energie füllt sich', `${Math.round(100 * STAMINA_BONUS_PER_GELASSENHEIT * level)} % schneller`], ['Beruhigen', percent(clamp(0.04 + 0.04 * (level - 1), 0, 0.5))], ['Rast in den Tiefen', `${restMinutes(stats)} Minuten`]],
+    gelassenheit: [['Beruhigen', percent(clamp(0.04 + 0.04 * (level - 1), 0, 0.5))], ['Rast in den Tiefen', `${restMinutes(stats)} Minuten`]],
   }[stat];
   return h('dl', { class: 'facts stat-effects' }, rows.map(([dt, dd]) => h('div', {}, h('dt', {}, dt), h('dd', {}, dd))));
 }

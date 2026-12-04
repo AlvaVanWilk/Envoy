@@ -37,14 +37,16 @@ function action(events, questId, t, options = {}, seed = null, regel = 1) {
   const quest = questById(questId, after);
   const id = seed || `q-${n}`;
   const rolled = runQuest(quest, after, id, options);
-  const outcome = regel === 1 ? { ...rolled, minutes: rolled.stamina * RULE_SETS[1].pace } : rolled;
+  const outcome = regel < RULES ? { ...rolled, minutes: rolled.stamina * RULE_SETS[regel].pace } : rolled;
   const least = quest.gather ? gatherEstimate(quest, after, options).energy.min : siteStamina(quest, c.stats);
   return {
     id, t, d: DAY, dev: 't', type: 'expedition', q: quest.id, place: quest.place, title: quest.name,
     ...(regel === 1 ? {} : { regel }), least: Math.min(least, outcome.stamina), outcome,
   };
 }
-const now = (events, questId, t, options = {}, seed = null) => action(events, questId, t, options, seed, RULES);
+// under the rules from 5.12 to 5.36 (the work costs Energie), and as the app writes it now (only time)
+const now = (events, questId, t, options = {}, seed = null) => action(events, questId, t, options, seed, 2);
+const free = (events, questId, t, options = {}, seed = null) => action(events, questId, t, options, seed, RULES);
 const energy = (events, t) => replay(events, catalog, DAY, t).world.stamina.value;
 
 test('ways: the Trümmerfeld counts as the camp, from a place there is the way home', () => {
@@ -171,20 +173,20 @@ test('the last action waiting can be taken out again, its Energie comes back', (
   assert.equal(replay([a, no], catalog, DAY, T0 + 2 * MIN).world.expedition.actions.length, 1);
 });
 
-test('in the app: start, add while away, the Energie of a row, take out again', async () => {
+test('in the app: start, add while away, as much as one likes, take out again', async () => {
   const { game } = await import('../js/game.js');
   game.init(catalog);
   const alone = game.plan('q-uferkies');
   assert.equal(alone.busy, false);
   assert.equal(alone.block, null);
-  assert.deepEqual([alone.cost.least, alone.cost.way], [3, 0]);   // the work only, ways cost no Energie
+  assert.deepEqual(alone.time.work, { min: 0.5, max: 0.5 });   // 3 points of work, 10 seconds each
+  assert.ok(alone.time.way > 0 && alone.time.way === alone.time.home);
   const started = game.startExpedition('q-uferkies');
   assert.ok(started);
   assert.equal(started.regel, RULES);
+  assert.equal(started.least, undefined);
   const next = game.plan('q-pilzholz-klein');
   assert.equal(next.busy, true);
-  assert.equal(next.cost.way, 0);
-  assert.equal(next.cost.least, 2);
   assert.equal(next.block, null);
   // the Lagerfeuer opens once Stein and Pilzholz are in the row
   assert.equal(game.plan('q-lagerfeuer').block, 'closed');
@@ -192,12 +194,12 @@ test('in the app: start, add while away, the Energie of a row, take out again', 
   assert.ok(game.startExpedition('gather:pilzholz', { amount: 2 }));
   const fire = game.plan('q-lagerfeuer');
   assert.equal(fire.state.status, 'open');
-  // what the dice of the gatherings in the row still take is kept free (since 5.21)
-  const ahead = game.state.world.expedition.actions.filter((a) => a.stage < 2)
-    .reduce((sum, a) => sum + Math.max(0, a.outcome.stamina - a.least), 0);
-  assert.equal(fire.cost.ahead, ahead);
-  assert.equal(fire.needed, Math.ceil(fire.cost.least + ahead));
-  assert.equal(fire.block, fire.needed > Math.floor(game.stamina().value) ? 'energy' : null);
+  assert.equal(fire.block, null);
+  // far more than the 10 Energie of old would have allowed
+  assert.ok(game.startExpedition('q-lagerfeuer'));
+  for (let i = 0; i < 6; i += 1) assert.ok(game.startExpedition('q-uferkies'), `again ${i}`);
+  assert.equal(game.state.world.stamina.value, 10);
+  for (let i = 0; i < 7; i += 1) game.unqueue(game.state.world.expedition.actions.at(-1).id);
   const q = game.queued('gather:pilzholz');
   assert.deepEqual([q.index, q.count, q.removable], [2, 3, true]);
   assert.equal(game.queued('q-uferkies').removable, false);
@@ -208,13 +210,13 @@ test('in the app: start, add while away, the Energie of a row, take out again', 
 
 // --- since version 5.12: ways cost no Energie, every Energie takes 10 seconds ---
 
-test('the rules since 5.12: the work costs Energie, ways only time, every Energie 10 seconds', () => {
+test('the rules from 5.12 to 5.36: the work costs Energie, ways only time, every Energie 10 seconds', () => {
   assert.equal(RULES_NOW.pace, 1 / 6);
   assert.equal(RULES_NOW.wayEnergy, 0);
   const a = now([], 'q-uferkies', T0);
   const s = replay([a], catalog, DAY, T0);
   const first = s.world.expedition.actions[0];
-  assert.equal(first.regel, RULES);
+  assert.equal(first.regel, 2);
   assert.equal(reserve(first), 3);                            // the work there, no way
   assert.equal(Math.round(s.world.stamina.value), 10 - 3);
   const c = ctxOf(s);
@@ -229,7 +231,7 @@ test('the rules since 5.12: the work costs Energie, ways only time, every Energi
   assert.ok(back.world.purse.splitter >= 1);
 });
 
-test('the rules since 5.12: added while he works, he goes straight on, nothing to give back', () => {
+test('the rules from 5.12 to 5.36: added while he works, he goes straight on, nothing to give back', () => {
   const a = now([], 'q-uferkies', T0);
   const s1 = replay([a], catalog, DAY, T0);
   const first = s1.world.expedition.actions[0];
@@ -269,4 +271,32 @@ test('taken out again under the new rules: its Energie comes back', () => {
   const s = replay([a, b, out], catalog, DAY, T0 + 6000);
   assert.equal(s.world.expedition.actions.length, 1);
   assert.ok(Math.abs(s.world.stamina.value - before) < 0.05);
+});
+
+// --- since version 5.37: nothing costs Energie, everything takes only time ---
+
+test('the rules since 5.37: no Energie is set aside or spent, however long the row', () => {
+  assert.equal(RULES_NOW.free, true);
+  let events = [];
+  let t = T0;
+  for (let i = 0; i < 8; i += 1) { events = [...events, free(events, 'q-uferkies', t)]; t += 1000; }
+  const s = replay(events, catalog, DAY, t);
+  assert.equal(s.world.expedition.actions.length, 8);
+  assert.ok(s.world.expedition.actions.every((a) => a.regel === RULES && reserve(a) === 0 && a.least === 0));
+  assert.equal(s.world.stamina.value, 10);
+  const { end } = timesOf(s.world.expedition);
+  const back = replay(events, catalog, DAY, end + 1000);
+  assert.equal(back.world.expedition, null);
+  assert.equal(back.world.reports.at(-1).stops.length, 8);
+  assert.deepEqual(back.world.reports.at(-1).dropped, []);
+});
+
+test('the rules since 5.37: gathering takes as long as the dice want, never cut short', () => {
+  const gift = { id: 'g', t: T0 - 1000, d: DAY, dev: 't', type: 'test', stein: 0 };
+  const a = free([gift], 'gather:stein', T0, { amount: 10 });
+  assert.equal(a.outcome.reward.stein, 10);
+  assert.ok(a.outcome.stamina >= 3 && a.outcome.stamina <= 5);
+  const s = replay([gift, a], catalog, DAY, T0 + 10 * MIN);
+  assert.equal(s.world.purse.stein, 10);
+  assert.equal(s.world.reports.at(-1).stops[0].outcome.gather.cut, undefined);
 });

@@ -1,14 +1,14 @@
 // An expedition: the Envoy sets out from the camp to do something (a quest,
 // gathering, building) and can be given more to do while he is away. From
 // one place he goes straight on to the next; only after the last one he walks
-// home. Every part takes real time: 10 seconds for every Energie of work and
-// of way. Only the work costs Energie, the ways cost time (see RULE_SETS in
-// config.js; actions from before version 5.12 keep the old rules: a minute
-// for every Energie, and the ways cost Energie as well).
+// home. Every part takes real time, and nothing else: 10 seconds for every
+// point of work and of way, the work less the faster the Envoy works (see
+// RULE_SETS in config.js; actions from before version 5.37 keep the rules of
+// their time: the work cost Energie, before 5.12 the ways as well).
 //
 // expedition = { id, day, start, actions, rushed, dropped, leftBehind }
 // action = { id, q, place, title, day, regel, notBefore, from, way, work, least, home, credit, outcome, stage }
-//   regel      the rules of Energie it follows (1 before version 5.12, 2 since)
+//   regel      the rules it follows (1 before version 5.12, 2 until 5.36, 3 since: no Energie)
 //   notBefore  when it was added: it starts once the one before is done, but not earlier
 //   from       where the Envoy sets out from for it, { x, y } on the map
 //   way        minutes of the way there
@@ -47,7 +47,7 @@ export function legStamina(from, to, ctx) {
 }
 
 // A single quest from the camp and back, all at once: minutes of each part,
-// stamina and result. options: for gathering { amount, energy }
+// the Energie it costs (nothing since 5.37) and the result. options: for gathering { amount, energy }
 export function planExpedition(quest, ctx, seed, options = {}) {
   const home = camp(ctx.catalog);
   const place = ctx.catalog.placeById.get(quest.place);
@@ -58,13 +58,14 @@ export function planExpedition(quest, ctx, seed, options = {}) {
     out,
     act: outcome.minutes,
     back,
-    cost: wayCost(out + back, RULES_NOW) + outcome.stamina,
+    cost: RULES_NOW.free ? 0 : wayCost(out + back, RULES_NOW) + outcome.stamina,
     outcome,
   };
 }
 
-// The Energie an action sets aside when it is added.
+// The Energie an action sets aside when it is added (nothing since 5.37).
 export function reserve(action) {
+  if (actionRules(action).free) return 0;
   return wayCost(action.way + action.home, actionRules(action)) + action.least - action.credit;
 }
 

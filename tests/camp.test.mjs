@@ -107,7 +107,7 @@ test('gathering is offered on the Trümmerfeld beside the camp from the start an
   assert.equal(plan.out, 0);
   assert.equal(plan.back, 0);
   assert.equal(plan.act, plan.outcome.stamina * RULES_NOW.pace);
-  assert.equal(plan.cost, plan.outcome.stamina);
+  assert.equal(plan.cost, 0);                                     // no Energie since 5.37
 });
 
 test('every Energie brings at least two pieces and at most four, never less, however the dice fall', () => {
@@ -149,13 +149,11 @@ test('to a set amount: exactly that many, never more', () => {
   }
 });
 
-test('the most to choose: what fits into the Vorrat and what his Energie surely brings in', () => {
+test('the most to choose: what fits into the Vorrat (since 5.37 no Energie limits it)', () => {
   const s = replay([], catalog, DAY, T0);
   const c = ctxOf(s);
-  assert.equal(gatherEstimate(GATHER('stein'), c, { energy: 10 }).most, 10);    // ten without a Steinlager
-  assert.equal(gatherEstimate(GATHER('stein'), c, { energy: 3.7 }).most, 6);    // 3 whole Energie, 2 each for sure
-  assert.equal(gatherEstimate(GATHER('stein'), c, { energy: 0.5 }).most, 0);
-  // the Energie an amount takes: at least with the best dice, at most with the worst
+  assert.equal(gatherEstimate(GATHER('stein'), c).most, 10);    // ten without a Steinlager
+  // the work an amount takes: at least with the best dice, at most with the worst
   assert.deepEqual(gatherEstimate(GATHER('stein'), c, { amount: 7, energy: 10 }).energy, { min: 2, max: 4 });
   assert.deepEqual(gatherEstimate(GATHER('stein'), c, { amount: 1, energy: 10 }).energy, { min: 1, max: 1 });
 });
@@ -217,7 +215,7 @@ test('the first shoes: a quest in the Pilzhain without conditions, a short way f
   assert.deepEqual(quest.reward.items, ['schuhe_bastsandalen_1']);
   assert.equal(quest.repeatable, false);
   const plan = planExpedition(quest, ctxOf(s), 'x', { energy: 10 });
-  assert.equal(plan.cost, 2);                                     // two Energie there, the ways cost none
+  assert.equal(plan.outcome.stamina, 2);                          // two points of work there
   assert.equal(plan.out + plan.act + plan.back, 4 * RULES_NOW.pace);   // a way of one each, 40 seconds in all
   const e = expeditionEvent([], 'q-bastsandalen', 0.1);
   const back = replay([e], catalog, DAY, T0 + 0.1 * H + total(e) * 60000 + 1000);
@@ -371,8 +369,8 @@ test('the Schlafplatz gives its Energie in the morning (6 Uhr), also when it was
   assert.equal(Math.round(s.world.stamina.value), 10);
 });
 
-test('each task of the Tageswerk gives a quarter of the bar back, also beyond its end', () => {
-  const task = (stat, minutes) => ev('done', { stat, teile: [], xp: 14, regel: RULES }, minutes / 60);
+test('until 5.36 each task of the Tageswerk gave a quarter of the bar back, also beyond its end', () => {
+  const task = (stat, minutes) => ev('done', { stat, teile: [], xp: 14, regel: 2 }, minutes / 60);
   const s = replay([ev('envoy', { name: 'Ida', figur: 'erste' }), task('kraft', 10), task('gelassenheit', 20)], catalog, DAY, T0 + H);
   assert.equal(s.world.stamina.value, 10 + 2 * (10 / 4));
 });

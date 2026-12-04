@@ -1,6 +1,5 @@
 // The window of one quest: what it is about, what it needs, what it brings
-// and what it costs in Energie (as a bar: what stays, and what it takes as
-// one block with its way part). Gathering on the Trümmerfeld has its own
+// and how long it takes (since 5.37 nothing costs Energie, only time). Gathering on the Trümmerfeld has its own
 // window: the Envoy is told how much to gather.
 // While the Envoy is away, anything he can do is added to the row of what he
 // does („Anhängen“): he goes there straight from the last place, the way home
@@ -9,8 +8,8 @@
 
 import { h, icon, replaceChildren } from './dom.js';
 import { UI_ICONS } from './icons.js';
-import { CURRENCY, MATERIALS, GATHER_BASE, GATHER_DICE } from '../config.js';
-import { resource, resourceIcon, energyPreview, formatMinutes, MATERIAL_KEYS } from './parts.js';
+import { CURRENCY, MATERIALS } from '../config.js';
+import { resource, resourceIcon, timePreview, MATERIAL_KEYS } from './parts.js';
 import { openSheet, closeSheet, toast } from './sheet.js';
 import { markMapForScroll } from './worldmap.js';
 import { conditionMet, describeCondition, KIND_NAMES } from '../world/quests.js';
@@ -56,7 +55,7 @@ function rewardParts(quest, c, monsters) {
   } else {
     for (const f of quest.reward?.unlocks || []) parts.push(h('span', { class: 'pill' }, unlockName(f, c)));
   }
-  if (quest.reward?.rest) parts.push(h('span', { class: 'pill' }, 'Energie voll'));
+  if (quest.reward?.rest) parts.push(h('span', { class: 'pill' }, 'Ausgeruht'));
   if (monsters.length > 0) parts.push(h('span', { class: 'muted' }, `${CURRENCY}, manchmal ein Fundstück`));
   return parts;
 }
@@ -90,11 +89,6 @@ function start(quest, game, options, message) {
   toast(message);
 }
 
-function waitButton(cost, st) {
-  const minutes = Math.ceil(((cost - st.value) / st.perHour) * 60);
-  return h('button', { class: 'btn ghost', disabled: true }, `Genug Energie in ${formatMinutes(minutes)}`);
-}
-
 // Where a quest is in the row: on the way there, at work, or waiting.
 function queuedNote(quest, queued, place) {
   const { action, index, count } = queued;
@@ -114,11 +108,10 @@ function removeButton(quest, queued, game) {
 }
 
 // What can be done with a quest right now: set out for it, or add it to the
-// row while the Envoy is away; wait for Energie, or a note why not. A quest
+// row while the Envoy is away; or a note why not. A quest
 // already in the row says where it is, and the last one waiting can be taken out.
 // options: for gathering { amount }, message: what the toast says
 export function questAction(quest, plan, game, place, options = {}, message = null) {
-  const st = game.stamina();
   const queued = game.queued(quest.id);
   const label = plan.busy ? 'Anhängen' : verb(quest, place);
   const building = !plan.busy && label !== 'Aufbrechen' && label !== 'Sammeln';
@@ -129,8 +122,6 @@ export function questAction(quest, plan, game, place, options = {}, message = nu
   else if (status === 'done') main = note(quest.encounter ? 'Heute erledigt.' : 'Erledigt.');
   else if (status === 'cooldown') main = note(`Wieder ab ${formatDayShort(plan.state.again)}.`);
   else if (status !== 'open') main = h('button', { class: 'btn primary', disabled: true }, label);
-  else if (plan.block === 'never') main = note('Die Energie reicht dafür noch nicht. Sie wächst mit dem Wert Ausdauer.');
-  else if (plan.block === 'energy') main = waitButton(plan.needed, st);
   else {
     const text = message || (plan.busy ? `Angehängt: ${quest.name}`
       : building ? `Der Envoy macht sich an die Arbeit: ${quest.name}` : `Aufgebrochen: ${quest.name}`);
@@ -175,7 +166,7 @@ function questBody(quest, game, place) {
     quest.text && open ? h('div', { class: 'quest-text' }, paragraphs(quest.text)) : null,
     facts.length > 0 ? h('dl', { class: 'quest-facts' }, facts) : null,
     open ? carryNote(quest, c) : null,
-    open ? energyPreview(game.stamina(), plan.cost) : null,
+    open ? timePreview(plan.time) : null,
     h('div', { class: 'quest-actions' }, questAction(quest, plan, game, place)),
   ];
 }
@@ -186,9 +177,7 @@ function questBody(quest, game, place) {
 const gatherChoice = { stein: 1, pilzholz: 1 };
 
 // He gathers as much as is chosen: at most what fits into the Vorrat (after
-// what the row brings), and what the Energie allows: right away, even with the worst
-// dice; in the row, with the best (see game.plan). A tap on + beyond that
-// says why there is no more.
+// what the row brings). A tap on + beyond that says why there is no more.
 function gatherBody(quest, game) {
   const { material } = quest.gather;
   const name = MATERIALS[material];
@@ -197,11 +186,9 @@ function gatherBody(quest, game) {
   let blocked = null;
 
   const draw = () => {
-    const st = game.stamina();
     const first = game.plan(quest.id, { amount: 1 });
     const room = gatherEstimate(quest, first.ctx).room;
-    const spare = Math.max(0, Math.floor(st.value) - Math.ceil(Math.max(0, first.cost.way)));
-    const most = Math.min(room, (first.busy ? GATHER_BASE + GATHER_DICE : GATHER_BASE) * spare);
+    const most = room;
     const amount = Math.max(1, Math.min(gatherChoice[material], most));
     gatherChoice[material] = amount;
     const plan = game.plan(quest.id, { amount });
@@ -210,7 +197,7 @@ function gatherBody(quest, game) {
     const have = shown.world.purse[material] || 0;
     const canGather = most >= 1 && plan.state.status === 'open';
     const atLimit = amount >= most;
-    const limitText = amount >= room ? 'Mehr passt nicht in den Vorrat.' : 'Für mehr reicht die Energie nicht.';
+    const limitText = 'Mehr passt nicht in den Vorrat.';
 
     const change = (next) => () => {
       if (next > most) blocked = limitText;
@@ -220,7 +207,6 @@ function gatherBody(quest, game) {
 
     let act;
     if (room <= 0) act = note('Der Vorrat ist voll.');
-    else if (most < 1) act = waitButton(1 + Math.ceil(Math.max(0, first.cost.way)), st);
     else act = questAction(quest, plan, game, place, { amount }, plan.busy ? `Angehängt: ${quest.name}` : `Der Envoy sammelt ${name}`);
     if (game.queued(quest.id) && !canGather) act = questAction(quest, plan, game, place);
 
@@ -235,7 +221,7 @@ function gatherBody(quest, game) {
         }, '+')) : null,
       blocked && canGather ? h('p', { class: 'gather-note', role: 'status' }, blocked) : null,
       h('p', { class: 'gather-stock' }, `${plan.busy ? 'Nach der Reihe im Vorrat' : 'Im Vorrat'} ${have} / ${have + roomFor(shown.world, shown.catalog, material)} ${name}`),
-      canGather ? energyPreview(st, plan.cost) : null,
+      canGather ? timePreview(plan.time) : null,
       h('div', { class: 'quest-actions' }, act));
   };
   draw();

@@ -9,7 +9,7 @@
 // soon as the stage is reached, the others are found. Deko stays when the
 // camp is raised.
 // Hygge is what the facilities and the built Deko give together.
-// Everything here is built like a quest at the camp: material, Energie and
+// Everything here is built like a quest at the camp: material, work and
 // its time.
 //
 // world.camp = { stage, facilities: { steinlager: level, … }, deko: { id: true }, reached: { stage: day } }
@@ -62,11 +62,11 @@ export function facilityEffect(row) {
   if (row.id === 'steinlager') return `Fasst ${row.kapazitaet} Steine`;
   if (row.id === 'pilzlager') return `Fasst ${row.kapazitaet} Pilzholz`;
   if (row.id === 'aufbewahrung') return `${row.kapazitaet} Plätze in der Aufbewahrung, für Gegenstände und Kleidung`;
-  if (row.id === 'schlafplatz') return `Morgens ${row.bonus} % mehr Energie, einmal am Tag`;
+  if (row.id === 'schlafplatz') return `Ausgeruht: jede Arbeit geht ${row.bonus} % schneller`;
   return '';
 }
 
-// Something built at the camp, as a quest: it costs material and Energie
+// Something built at the camp, as a quest: it costs material and work
 // (10 seconds for each) and unlocks `feature` (see worldstate.js).
 function buildQuest({ id, name, text, conditions, cost, energie, feature }) {
   const consumes = {};

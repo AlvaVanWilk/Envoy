@@ -8,7 +8,8 @@
 //               geburtsjahr: the year of birth (from the age at the creation) or null
 //   expedition  the running expedition or null: { id, day, start, actions, rushed, dropped, leftBehind },
 //               a row of actions, see expedition.js
-//   stamina     { value, at }: bar of Energie at time `at`, refills from there
+//   stamina     { value, at }: bar of Energie at time `at`, refills from there; only for the
+//               events from before 5.37, since then nothing costs Energie (see RULE_SETS)
 //   purse       { splitter, pilzholz, stein }: the totals; what the Envoy carries and
 //               what lies in the stores of the camp follows from them (see inventory.js)
 //   items       owned things, see inventory.js
@@ -174,7 +175,9 @@ function bringHome(world, ctx, action, leftBehind, t) {
   for (const feature of r.unlocks) unlock(world, feature, action.day);
   for (const id of r.plans || []) if (!world.plans.found[id]) world.plans.found[id] = action.day;
   for (const [id, n] of Object.entries(outcome.search || {})) world.plans.search[id] = (world.plans.search[id] || 0) + n;
-  if (r.rest) world.stamina.value = Math.max(world.stamina.value, maxStamina(ctx.stats));
+  // rested: the rest after a descent into the Tiefen is over (before 5.37: the Energie full)
+  if (r.rest && actionRules(action).free) world.tiefen.rest = Math.min(world.tiefen.rest, t);
+  else if (r.rest) world.stamina.value = Math.max(world.stamina.value, maxStamina(ctx.stats));
   recordMonsters(world, outcome.fights, action.day);
 
   if (action.q.startsWith('enc:') || isJob(action.q)) {
@@ -260,7 +263,7 @@ const STEPS = {
     const a = exp.actions[step.i];
     a.stage = 2;
     const extra = (Number(a.outcome.stamina) || 0) - a.least;
-    if (!(extra > 0) || project) return;
+    if (!(extra > 0) || project || actionRules(a).free) return;
     while (world.stamina.value < extra && exp.actions.length - 1 > step.i) {
       dropAction(world, exp, exp.actions.length - 1, step.time, ctx, 'energy');
     }
@@ -346,7 +349,7 @@ function addAction(world, e, ctx) {
     id: e.id, q: e.q, place: e.place, title: e.title, day: e.d, regel,
     ...addition(world, place, e.t, wayCtx(world, ctx), rulesOf(e).pace),
     work: Number(e.outcome.minutes) || 0,
-    least: Number(e.least ?? e.outcome.stamina) || 0,
+    least: rulesOf(e).free ? 0 : Number(e.least ?? e.outcome.stamina) || 0,
     outcome: e.outcome,
     stage: 0,
   };
@@ -378,6 +381,16 @@ function descendInto(world, e, ctx) {
   world.tiefen.rest = e.t + restMinutes(ctx.stats) * 60000;
   world.tiefen.descents += 1;
   world.tiefen.last = { id: e.id, tiefe: e.tiefe, ebene: e.ebene, result: o.result, t: e.t };
+}
+
+// A potion, drunk at once: it shortens the rest after a descent into the
+// Tiefen (since 5.37, events with `regel`); before, it filled the Energie.
+function drink(world, e, ctx) {
+  const potion = potionById(e.thing);
+  if (!potion) return;
+  if (!rulesOf(e).free) { giveBack(world, potion.energie || 0, ctx); return; }
+  const left = Math.max(0, world.tiefen.rest - e.t);
+  world.tiefen.rest = e.t + left * potion.rast;
 }
 
 function equip(world, e, ctx) {
@@ -415,7 +428,7 @@ export function applyWorldEvent(world, e, ctx) {
         // a plan for Deko is knowledge, not a thing for the backpack; a potion
         // is drunk at once
         if (e.kind === 'plan') world.plans.found[e.thing] = world.plans.found[e.thing] || e.d;
-        else if (e.kind === 'trank') giveBack(world, potionById(e.thing)?.energie || 0, ctx);
+        else if (e.kind === 'trank') drink(world, e, ctx);
         else stow(world, ctx.catalog, { inst: e.id, kind: e.kind, id: e.thing, got: e.t, ...kept(e) });
       }
       break;

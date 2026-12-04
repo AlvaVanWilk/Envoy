@@ -7,13 +7,13 @@ import { replay, unmetRequirements } from './replay.js';
 import { taskFor, taskOfDone } from './tasks.js';
 import { dayKey } from './days.js';
 import { store } from './store.js';
-import { effects, staminaAt, hoursUntilFull, maxStamina, staminaPerHour, sleepBonus } from './world/hero.js';
+import { effects } from './world/hero.js';
 import { hasSpace, atCamp, reachable } from './world/inventory.js';
 import { questById, questState } from './world/quests.js';
 import { addition, progressAt } from './world/expedition.js';
-import { runQuest, siteStamina, gatherEstimate } from './world/run.js';
+import { runQuest, siteStamina, gatherEstimate, workMinutes } from './world/run.js';
 import { projectedWorld } from './world/worldstate.js';
-import { DYE_PRICE, RULES, RULES_NOW } from './config.js';
+import { DYE_PRICE, RULES } from './config.js';
 import { arenaOffersFor } from './world/arena.js';
 import { offersFor } from './world/trader.js';
 import { sellPrice } from './world/items.js';
@@ -179,18 +179,6 @@ export const game = {
 
 
 
-  stamina() {
-    const c = this.ctx();
-    const now = Date.now();
-    return {
-      value: staminaAt(c.world, now, c.stats, c.fx),
-      max: maxStamina(c.stats),
-      hoursToFull: hoursUntilFull(c.world, now, c.stats, c.fx),
-      perHour: staminaPerHour(c.stats, c.fx),
-      rested: sleepBonus(c.world, c.catalog, c.stats),   // what the Schlafplatz gives each morning
-    };
-  },
-
   unlocked(feature) {
     return this.state.world.unlocked.includes(feature);
   },
@@ -200,22 +188,13 @@ export const game = {
   // What doing a quest (gathering, building) now would take, for its window.
   // With nothing to do the Envoy sets out for it; while he is away it joins
   // the row of what he does, and he goes there straight from the last place.
+  // It takes only time (since 5.37 nothing costs Energie).
   //   busy   it would join the row
   //   state  the quest as it will be once the row is done (see projectedWorld)
-  //   cost   Energie set aside now: { least, most, way, work }
-  //          least/most: gathering takes as much as the dice want
-  //          way: nothing, ways cost only time (see RULE_SETS); less than
-  //               nothing in a row after an action under the old rules, whose
-  //               way home the Envoy no longer walks
-  //          work: { min, max } of the work there
-  //          ahead: what the dice of gatherings already in the row will still
-  //               take when the Envoy gets there (they were rolled when
-  //               added, see worldstate.js); it is kept free, so that
-  //               nothing added now drops out later
-  //   block  why not, or null: 'closed' (the quest is not open then),
-  //          'energy' (not enough Energie now), 'never' (the bar is too short for it)
-  // Something that begins right away must surely fit into the Energie; for
-  // something that joins the row the best dice count (see worldstate.js).
+  //   time   minutes: { way, work: { min, max }, home }
+  //          way: there, from where the Envoy will be; home: back to the camp
+  //          work: gathering takes as long as the dice want
+  //   block  why not, or null: 'closed' (the quest is not open then)
   plan(questId, options = {}) {
     const c = this.ctx();
     const quest = questById(questId, c);
@@ -225,28 +204,15 @@ export const game = {
     const state = questState(quest, after);
     const place = this.catalog.placeById.get(quest.place);
     const add = addition(c.world, place, Date.now(), c);
-    const way = ((add.way + add.home) / RULES_NOW.pace) * RULES_NOW.wayEnergy - add.credit;
-    const work = quest.gather
+    const units = quest.gather
       ? gatherEstimate(quest, after, { amount: options.amount }).energy
       : { min: siteStamina(quest, c.stats), max: siteStamina(quest, c.stats) };
-    const ahead = busy
-      ? c.world.expedition.actions.filter((a) => a.stage < 2)
-        .reduce((sum, a) => sum + Math.max(0, (Number(a.outcome.stamina) || 0) - a.least), 0)
-      : 0;
-    const cost = {
-      least: way + work.min,
-      most: way + work.max,
-      way,
-      work,
-      ahead,
+    const time = {
+      way: add.way,
+      work: { min: workMinutes(units.min, after), max: workMinutes(units.max, after) },
+      home: add.home,
     };
-    const st = this.stamina();
-    const needed = Math.ceil((busy ? cost.least : cost.most) + ahead);
-    let block = null;
-    if (state.status !== 'open') block = 'closed';
-    else if (needed - ahead > Math.max(st.max, Math.floor(st.value))) block = 'never';
-    else if (needed > Math.floor(st.value)) block = 'energy';
-    return { quest, busy, state, ctx: after, cost, needed, block };
+    return { quest, busy, state, ctx: after, time, block: state.status !== 'open' ? 'closed' : null };
   },
 
   // The stage of the camp once the row of the Envoy is done: while he raises
@@ -281,7 +247,7 @@ export const game = {
     const event = this.event('expedition', { q: quest.id, place: quest.place, title: quest.name, regel: RULES });
     const outcome = runQuest(quest, plan.ctx, event.id, { amount: options.amount });
     if (quest.gather && outcome.stamina < 1) return null;
-    Object.assign(event, { least: Math.min(plan.cost.work.min, outcome.stamina), outcome });
+    event.outcome = outcome;
     this.add([event]);
     return event;
   },
@@ -321,7 +287,7 @@ export const game = {
     if (!this.unlocked('haendler') || this.state.world.purse.splitter < offer.price) return;
     const farbe = offer.farbe ? { farbe: offer.farbe } : {};
     const extra = offer.guete ? { guete: offer.guete, bonus: offer.bonus } : {};
-    this.add([this.event('buy', { offer: offer.offer, kind: offer.kind, thing: offer.id, price: offer.price, ...farbe, ...extra })]);
+    this.add([this.event('buy', { offer: offer.offer, kind: offer.kind, thing: offer.id, price: offer.price, regel: RULES, ...farbe, ...extra })]);
   },
 
   sell(inst) {
@@ -406,7 +372,7 @@ export const game = {
     return jobsFor(c.day, c).map((job) => ({ ...job, state: jobState(job, c.world) }));
   },
 
-  // The Envoy takes on an Auftrag: it joins his row like a quest, without Energie.
+  // The Envoy takes on an Auftrag: it joins his row like a quest.
   takeJob(jobId) {
     this.refresh();
     const job = this.jobs().find((j) => j.id === jobId && j.state === 'open');

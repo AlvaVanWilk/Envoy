@@ -5,7 +5,7 @@
 
 import { h, icon } from './dom.js';
 import { FACILITY_ICONS } from './icons.js';
-import { energyPreview } from './parts.js';
+import { timePreview } from './parts.js';
 import { openSheet } from './sheet.js';
 import { questAction, fact, requirements } from './questsheet.js';
 import { campStatus, nextUpgrade, CAMP_PLACE } from '../world/camp.js';
@@ -28,7 +28,7 @@ export function openUpgrade(game) {
         // the Hygge and the material (the stage it needs is plain here)
         fact('Braucht', h('span', { class: 'cond-list' }, requirements({ ...quest, conditions: quest.conditions.filter((x) => x.type === 'hygge') }, c)))),
       h('p', { class: 'quest-note' }, 'Einrichtungen und Deko bleiben stehen.'),
-      !queued ? energyPreview(game.stamina(), plan.cost) : null,
+      !queued ? timePreview(plan.time) : null,
       h('div', { class: 'quest-actions' }, questAction(quest, plan, game, c.catalog.placeById.get(CAMP_PLACE))),
     ],
   });

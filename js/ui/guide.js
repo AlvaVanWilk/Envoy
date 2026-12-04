@@ -52,16 +52,16 @@ const CHAPTERS = [
     id: 'wirkung',
     title: 'Was die Werte bewirken',
     text: [
-      'In der Welt bestimmt Kraft den Schaden im Kampf. Ausdauer gibt Leben und mehr Energie: zehn Energie je Level.',
-      'Beweglichkeit macht Treffer und Ausweichen wahrscheinlicher. Gelassenheit hilft, Geister zu beruhigen, und lässt die Energie schneller wieder voll werden.',
+      'In der Welt bestimmt Kraft den Schaden im Kampf. Ausdauer gibt Leben und macht Wege und Arbeit schneller.',
+      'Beweglichkeit macht Treffer und Ausweichen wahrscheinlicher. Gelassenheit hilft, Geister zu beruhigen, und verkürzt die Rast in den Tiefen.',
     ],
   },
   {
     id: 'energie',
-    title: 'Energie',
+    title: 'Zeit',
     text: [
-      'Alles, was dein Envoy tut, kostet Energie: Sammeln, Erkunden, Bauen und Kämpfe. Wege kosten keine Energie, nur ein wenig Zeit.',
-      'Je Level Ausdauer hat die Leiste zehn Energie. Sie füllt sich in etwa acht Stunden von selbst. Das erste Training eines Werts am Tag gibt ein Viertel der Leiste dazu, auch über ihr Ende hinaus.',
+      'Alles, was dein Envoy tut, braucht Zeit, sonst nichts: Sammeln, Erkunden, Bauen, Kämpfe und Wege. Er kann so viel tun, wie du willst.',
+      'Mit mehr Ausdauer geht alles schneller. Auch ein Schlafplatz im Lager und „Tempo“ auf der Kleidung helfen.',
     ],
   },
   {
@@ -77,7 +77,7 @@ const CHAPTERS = [
     title: 'Abenteuer',
     text: [
       'Unter Abenteuer liegt die Karte der Zwischenwelt. Jeder Ort hat seine Quests: sammeln, erkunden, bauen, kämpfen. Ein Tipp auf den Ort zeigt sie.',
-      'Eine Expedition dauert echte Zeit: Hinweg, vor Ort und Rückweg. Jede Energie dauert zehn Sekunden. Der Envoy ist immer nur auf einer Expedition zugleich.',
+      'Eine Expedition dauert echte Zeit: Hinweg, vor Ort und Rückweg. Der Envoy ist immer nur auf einer Expedition zugleich.',
     ],
   },
   {
@@ -86,7 +86,7 @@ const CHAPTERS = [
     when: (game) => game.state.world.journal.length > 0,
     text: [
       'Solange der Envoy unterwegs ist, kannst du ihm mehr aufgeben: Der Knopf heißt dann „Anhängen“. Er geht von Ort zu Ort und erst am Ende zurück ins Lager.',
-      'Beim Sammeln rechnet die Reihe mit den besten Würfeln. Brauchen sie mehr, als die Energie hergibt, fällt das Letzte aus der Reihe.',
+      'Die Reihe darf so lang werden, wie du willst.',
     ],
   },
   {
@@ -107,7 +107,7 @@ const CHAPTERS = [
     id: 'ausruestung',
     title: 'Ausrüstung',
     text: [
-      'Ausrüstung hebt nie einen Wert. Sie hilft in der Welt: mehr Schaden, bessere Treffer, schnellere Energie, mehr Glück. Dafür verlangt sie Mindestwerte.',
+      'Ausrüstung hebt nie einen Wert. Sie hilft in der Welt: mehr Schaden, bessere Treffer, mehr Tempo, mehr Glück. Dafür verlangt sie Mindestwerte.',
       'Gefundene Kleidung hat eine Güte: schlicht, gut, selten oder prächtig. Je feiner, desto mehr Boni; je stärker der Envoy, desto größer sind sie.',
       'Gefällt dir ein Stück, ein anderes hat aber die besseren Boni, webt der Envoy am Lagerfeuer die Kraft des einen in das andere. Das gebende Stück zerfällt dabei.',
     ],
@@ -135,7 +135,7 @@ const CHAPTERS = [
     when: (game) => ran(game, 'sammeln'),
     text: [
       'Gleich beim Lager, auf dem Trümmerfeld, sammelt der Envoy Stein und Pilzholz, ohne Weg. Du wählst, wie viel er sammelt, höchstens so viel, wie in den Vorrat passt.',
-      'Für jede Energie bringt er zwei bis vier Stück; wie viele genau, entscheidet der Zufall. Kraft hilft bei Stein, Beweglichkeit bei Pilzholz.',
+      'Mit jedem Griff bringt er zwei bis vier Stück; wie viele genau, entscheidet der Zufall. Kraft hilft bei Stein, Beweglichkeit bei Pilzholz.',
     ],
   },
   {
@@ -153,7 +153,7 @@ const CHAPTERS = [
     when: (game) => game.state.world.camp.stage >= 1,
     text: [
       'Mit dem Lagerfeuer hat das Lager Stufe 1. Jetzt lassen sich vier Einrichtungen errichten: Steinstapel, Pilzholzstapel, Krempelplatz und Raspelnest. Jede gibt Hygge. Mit genug Hygge lässt sich das Lager aufwerten.',
-      'Der Krempelplatz gibt Plätze für Gegenstände und Kleidung; unterwegs sieht der Envoy dort nur nach. Das Raspelnest gibt morgens um 6 Uhr einmal Energie dazu, auch über das Ende der Leiste hinaus. Auch in der Nacht gebaut zählt es schon am nächsten Morgen.',
+      'Der Krempelplatz gibt Plätze für Gegenstände und Kleidung; unterwegs sieht der Envoy dort nur nach. Mit dem Raspelnest ist der Envoy ausgeruht: Jede Arbeit geht schneller.',
     ],
   },
   {
@@ -171,7 +171,7 @@ const CHAPTERS = [
     when: (game) => jobsOpen(game.state.world),
     text: [
       'Am Lager hängen jeden Tag drei Aufträge, zu finden unter Abenteuer. Auf jedem steht, wohin er führt und was er bringt: ein Kleidungsstück oder Bannsplitter.',
-      'Ein Auftrag kostet keine Energie, nur Zeit. Ist der Envoy schon unterwegs, hängt er ihn an. Am nächsten Tag hängen neue aus.',
+      'Ist der Envoy schon unterwegs, hängt er ihn an. Am nächsten Tag hängen neue aus.',
     ],
   },
   {
@@ -180,7 +180,7 @@ const CHAPTERS = [
     when: (game) => depthsOpen(game.state.world),
     text: [
       'Unter dem Trümmerfeld führt ein alter Brunnen hinab. Auf jeder Ebene wartet ein Wächter. Zu finden unter Abenteuer.',
-      'Hinabsteigen kostet keine Energie. Danach ruht der Envoy eine Stunde, mit mehr Gelassenheit etwas kürzer.',
+      'Nach einem Abstieg ruht der Envoy eine Stunde, mit mehr Gelassenheit etwas kürzer.',
       'Wie weit er kommt, hängt an seinen Werten und an seiner Kleidung. Ist ein Wächter noch zu stark, zieht er sich zurück und versucht es nach der Rast noch einmal.',
     ],
   },
@@ -190,7 +190,7 @@ const CHAPTERS = [
     when: (game) => game.unlocked('haendler'),
     text: [
       'Der Händler bietet jeden Tag andere Ausrüstung an, passend zur Stärke des Envoy. Er zahlt in Bannsplittern und kauft auch, was der Envoy nicht mehr braucht.',
-      'Dazu hat er jeden Tag zwei Pilztee und zwei Quellsud. Ein Trank füllt die Energie auf, höchstens bis ans Ende der Leiste.',
+      'Dazu hat er jeden Tag zwei Pilztee und zwei Quellsud. Ein Trank verkürzt die Rast nach einem Abstieg in die Tiefen.',
     ],
   },
   {

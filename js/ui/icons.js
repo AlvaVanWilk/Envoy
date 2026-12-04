@@ -124,7 +124,7 @@ export const FACILITY_ICONS = {
   schlafplatz: emblem(`<path d="M6.4 13h11.4c2.2 0 3.6 1.5 3.6 3.6s-1.4 3.6-3.6 3.6H6.4Z"/><circle cx="6.4" cy="16.6" r="3.8"/><path d="M15.4 2.6a4.6 4.6 0 1 0 5 6a3.7 3.7 0 0 1-5-6Z"/>${eng('M6.4 14.6a2 2 0 1 1-1.9 2.5a1.1 1.1 0 0 1 2-.6', 1)}${eng('M11 13.4v6.6M15 13.4v6.6', 0.8)}`),
 };
 
-// Energie, as a small picture for costs: a spark in the colour of the bar.
+// A spark: the picture of a potion (it stood for Energie before 5.37).
 export const ENERGY_ICON = '<svg viewBox="0 0 24 24" stroke="#0e1c20" stroke-width="0.9" stroke-linejoin="round"><path d="M14 2.2L5 13.4h5.8l-1.8 8.4l9.4-11.6h-6Z" fill="#9cc7c8"/><path d="M14 2.2l-1.6 8h6" fill="none" stroke="#eaf7f6" stroke-width="0.8" opacity="0.75"/></svg>';
 
 // Currency and materials, as small coloured pictures.

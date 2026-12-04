@@ -15,7 +15,7 @@
 import { h, icon } from './dom.js';
 import { PLACE_ICONS, UI_ICONS, SLOT_ICONS } from './icons.js';
 import { versioned } from '../config.js';
-import { viewHead, sectionTitle, supplies, staminaBar, materialLimits, resourceIcon } from './parts.js';
+import { viewHead, sectionTitle, supplies, materialLimits, resourceIcon } from './parts.js';
 import { journeyPanel, heroClass } from './journey.js';
 import { questListPanel } from './questlist.js';
 import { adventureTabs } from './adventuretabs.js';
@@ -156,8 +156,7 @@ export function renderMap(game) {
     h('div', { class: 'world-grid' },
       h('div', { class: 'world-supplies panel' },
         sectionTitle('Vorrat'),
-        supplies(c.world.purse, materialLimits(c.world, game.catalog)),
-        staminaBar(game.stamina())),
+        supplies(c.world.purse, materialLimits(c.world, game.catalog))),
       h('div', { class: 'world-expedition' }, expeditionSide(game)),
       h('div', { class: 'map-frame' }, scroller),
       h('div', { class: 'world-quests' }, questListPanel(game, c, {

@@ -7,12 +7,16 @@
 // In the user's tone: „Liebe Envoys!“, big headings, short.
 
 import { h, icon } from './dom.js';
-import { SLOT_ICONS, UI_ICONS, NAV_ICONS } from './icons.js';
+import { SLOT_ICONS, UI_ICONS, NAV_ICONS, FACILITY_ICONS } from './icons.js';
 
 const GREETING = 'Liebe Envoys!';
 
 // Newest first. Old entries can go once everyone has seen them.
 export const NEWS = [
+  { seit: '5.37.0', icon: UI_ICONS.timer, title: 'Keine Energie mehr',
+    text: 'Dein Envoy kann so viel sammeln, erkunden und bauen, wie du willst. Alles braucht nur noch Zeit, und mit Ausdauer geht es schneller.' },
+  { seit: '5.37.0', icon: FACILITY_ICONS.schlafplatz, title: 'Schlafplatz und Tränke neu',
+    text: 'Mit einem Schlafplatz ist dein Envoy ausgeruht und arbeitet schneller. Tränke verkürzen die Rast nach einem Abstieg in die Tiefen.' },
   { seit: '5.36.0', icon: NAV_ICONS.talente, title: 'Aus der Krone ist ein Hain geworden',
     text: 'Jede Sportart ist ein eigener Baum. Er zeigt nur, was du angehen kannst, und wächst mit allem, was du schaffst.' },
   { seit: '5.35.0', icon: NAV_ICONS.talente, title: 'Der Talentbaum ist offen',
