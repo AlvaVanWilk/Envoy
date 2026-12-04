@@ -8,6 +8,10 @@ export default {
   name: 'Meditation',
   lehre: 'Sitzen, atmen, da sein.',
   werte: ['gelassenheit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'me-trieb', name: 'Hinsetzen', zeichen: 'ruhe', wert: 'gelassenheit',
+    text: 'Einen Platz suchen, an dem dich gerade niemand braucht. Sitzen, die Augen zu, nichts tun.',
+    raenge: [['', { min: 2 }, 'still sitzen']] },
   stufen: [
     // Grundstufe
     {

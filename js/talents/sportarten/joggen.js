@@ -6,6 +6,10 @@ export default {
   name: 'Joggen',
   lehre: 'Schritt für Schritt, weiter.',
   werte: ['ausdauer', 'kraft'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'jog-trieb', name: 'Schuhe an', zeichen: 'fuss', wert: 'ausdauer',
+    text: 'Laufschuhe anziehen und vor die Tür: spazieren, so gemütlich du magst.',
+    raenge: [['', { min: 10 }, 'spazieren']] },
   stufen: [
     // Grundstufe
     {

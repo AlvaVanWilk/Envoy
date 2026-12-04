@@ -5,6 +5,10 @@ export default {
   name: 'Wandern',
   lehre: 'Weit gehen, hoch gehen, ankommen.',
   werte: ['ausdauer', 'gelassenheit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'wa-trieb', name: 'Vor die Tür', zeichen: 'weg', wert: 'ausdauer',
+    text: 'Feste Schuhe an und hinaus: ein Spaziergang, bei jedem Wetter.',
+    raenge: [['', { min: 20 }, 'draußen']] },
   stufen: [
     // Grundstufe
     {

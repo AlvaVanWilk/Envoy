@@ -92,6 +92,17 @@ Auf einem Schild:
 Wird eine Etappe genommen, läuft ein Licht vom Fuß des Baums bis zum Talent. Durch alles, was
 erreicht ist, fließt danach Gold, auch im Hain zu sehen.
 
+### Der erste Trieb
+
+Jeder Baum beginnt seit 5.38 mit einem einzigen Talent, seinem ersten Trieb (so gewünscht:
+etwas ganz Grundlegendes, niedriger als alles andere im Baum, etwa Katze-Kuh beim Yoga oder
+Schuhe an und spazieren beim Joggen). Er hat eine Etappe und steht allein am Fuß der
+Grundstufe; erst wenn er geschafft ist, verzweigt sich der Baum. Welche Triebe es sind, ist
+Claudes Vorschlag (Feld `trieb` jeder Sportart, `js/talents/tree.js`): Katze-Kuh, Körperspannung,
+An die Wand, Hingehen, Aufheben, Schuhe an, Vor die Tür, Aufsteigen, Ins Wasser, Ball und
+Schläger, Seil einstellen, Aufs Brett, Hinsetzen. Ein Talent, das sich mehrere Sportarten
+teilen, zeigt ein Baum erst, wenn sein eigener Trieb geschafft ist.
+
 ## Die Karte eines Talents
 
 Auf dem iPad neben dem Baum, am Telefon über seinem unteren Teil (der Baum rückt hoch, damit

@@ -19,7 +19,12 @@
 // A talent several sports share is written once (gemeinsam.js) and placed by
 // each sport with { teil: id, platz, nach }.
 //
-//   { id, name, lehre, werte, stufen: [
+// A sport begins with a single talent, its first shoot (`trieb`, so wished:
+// something very basic, lower than anything else in the tree, one Etappe).
+// It stands alone at the foot of the Grundstufe, and everything there that
+// builds on nothing else grows out of it.
+//
+//   { id, name, lehre, werte, trieb: { id, name, zeichen, wert, text, raenge }, stufen: [
 //       { talente: [...], pruefung: { id, name, titel, zeichen, wert, text, raenge } },
 //       { talente: [...], pruefung: { ... } },
 //       { talente: [...] } ] }
@@ -80,7 +85,7 @@ export function nameLines(name, most = 13) {
 //   node: { id, name, zeichen, wert, art, text, raenge, titel, x, y, stufe, ly, shared, needs, next }
 //     titel: what a Prüfung gives to wear after the name („Mira im Gleichgewicht“), else ''
 //     y: the row in the whole tree, ly: the row in its Stufe, stufe: 0, 1 or 2
-//     art: talent, gross, meister or pruefung
+//     art: talent, gross, meister or pruefung; trieb: it is the first shoot of the sport
 //   needs: [{ id, rang, node, drawn }]   edges: [{ from, to, rang }]
 //   tiers: [{ offset, rows, exam }]      (rows with the Prüfung)
 export function buildTree(sport, shared = {}) {
@@ -114,9 +119,16 @@ export function buildTree(sport, shared = {}) {
   const tiers = [];
   let offset = 0;
   (sport.stufen || []).forEach((stufe, index) => {
-    const own = (stufe.talente || []).map((entry) => make(entry, index, entry.platz || []));
+    // the first shoot takes the row at the foot, everything else of the Grundstufe moves up by one
+    const shoot = index === 0 && sport.trieb ? Object.assign(make(sport.trieb, 0, [(COLS - 1) / 2, 0]), { trieb: true }) : null;
+    const own = (stufe.talente || []).map((entry) => make(entry, index, [entry.platz[0], entry.platz[1] + (shoot ? 1 : 0)]));
+    if (shoot) {
+      for (const node of own) if (node.needs.length === 0) node.needs.push({ id: shoot.id, rang: 0, drawn: true });
+      own.unshift(shoot);
+    }
     const rows = Math.max(0, ...own.map((node) => node.ly + 1));
-    const exam = stufe.pruefung ? make({ ...stufe.pruefung, pruefung: true }, index, stufe.pruefung.platz || [2, rows]) : null;
+    const given = stufe.pruefung?.platz;
+    const exam = stufe.pruefung ? make({ ...stufe.pruefung, pruefung: true }, index, given ? [given[0], given[1] + (shoot ? 1 : 0)] : [2, rows]) : null;
     if (exam) {
       // everything of the Stufe comes together in its Prüfung; a line comes from what nothing else builds on
       const inner = new Set(own.flatMap((node) => node.needs.map((need) => need.id)));

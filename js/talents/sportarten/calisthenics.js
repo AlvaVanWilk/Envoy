@@ -5,6 +5,10 @@ export default {
   name: 'Calisthenics',
   lehre: 'Nichts als der eigene Körper.',
   werte: ['kraft', 'beweglichkeit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'ca-trieb', name: 'Körper\u00ADspannung', zeichen: 'mitte', wert: 'kraft',
+    text: 'Aufrecht stehen und alles fest machen: Bauch, Po, Beine, die Hände zu Fäusten. Weiteratmen.',
+    raenge: [['', { saetze: 3, sek: 10 }]] },
   stufen: [
     // Grundstufe
     {

@@ -7,6 +7,10 @@ export default {
   name: 'Tennis',
   lehre: 'Ein Ball, ein Feld, ein Gegenüber.',
   werte: ['beweglichkeit', 'ausdauer', 'gelassenheit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'te-trieb', name: 'Ball und Schläger', zeichen: 'schlaeger', wert: 'beweglichkeit',
+    text: 'Den Schläger in die Hand nehmen und den Ball damit auf den Boden prellen.',
+    raenge: [['', { wdh: 10 }, 'Mal prellen']] },
   stufen: [
     // Grundstufe
     {

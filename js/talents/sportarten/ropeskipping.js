@@ -7,6 +7,10 @@ export default {
   name: 'Rope Skipping',
   lehre: 'Ein Seil, ein Takt.',
   werte: ['ausdauer', 'beweglichkeit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'rs-trieb', name: 'Seil einstellen', zeichen: 'sprung', wert: 'ausdauer',
+    text: 'Auf die Seilmitte treten: Die Griffe reichen bis unter die Achseln. Dann ohne Seil locker auf den Fußballen federn.',
+    raenge: [['', { saetze: 3, sek: 20 }, 'federn']] },
   stufen: [
     // Grundstufe
     {

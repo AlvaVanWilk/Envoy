@@ -8,6 +8,10 @@ export default {
   name: 'E-Bike',
   lehre: 'Weiter, als die Beine allein tragen.',
   werte: ['ausdauer', 'beweglichkeit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'eb-trieb', name: 'Aufsteigen', zeichen: 'rad', wert: 'ausdauer',
+    text: 'Luft, Bremsen und Akku ansehen, Helm auf, eine kleine Runde drehen.',
+    raenge: [['', { min: 10 }, 'fahren']] },
   stufen: [
     // Grundstufe
     {

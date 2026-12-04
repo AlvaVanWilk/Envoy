@@ -7,6 +7,10 @@ export default {
   name: 'Schwimmen',
   lehre: 'Im Wasser zu Hause.',
   werte: ['ausdauer', 'beweglichkeit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'sw-trieb', name: 'Ins Wasser', zeichen: 'welle', wert: 'gelassenheit',
+    text: 'Badesachen packen, hingehen, hinein. Im Wasser sein, wie es dir gefällt.',
+    raenge: [['', { min: 10 }, 'im Wasser']] },
   stufen: [
     // Grundstufe
     {

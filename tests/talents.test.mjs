@@ -276,13 +276,15 @@ test('a talent opens once what it builds on has the rank that is asked for', () 
 
 test('a shared talent is the same talent everywhere: open through any of its sports, its ranks count in all', () => {
   // Seilspringen: in Tennis it begins the tree, in Rope Skipping it comes after the Grundsprung (Etappe 2)
-  let now = talentStates(all, reached([]));
+  // (before the first shoot of Tennis nothing of it is open)
+  assert.equal(talentStates(all, reached([])).byId.get('seildauer').state, 'zu');
+  let now = talentStates(all, reached([rank('te-trieb', 1)]));
   assert.equal(now.byId.get('seildauer').state, 'offen');
   // in Rope Skipping the way to it is still shown as missing
   assert.deepEqual(now.missing('seildauer', 'tennis'), []);
   assert.deepEqual(now.missing('seildauer', 'ropeskipping').map((need) => [need.node.id, need.rang]), [['rs-grundsprung', 2]]);
   // its Etappen count in both: what builds on it opens in each
-  now = talentStates(all, reached([rank('seildauer', 2)]));
+  now = talentStates(all, reached([rank('te-trieb', 1), rank('seildauer', 2)]));
   assert.equal(now.byId.get('te-beinarbeit').state, 'offen');
   // (what lies in a higher Stufe still waits for its Prüfung)
   assert.equal(now.byId.get('rs-tempo').state, 'zu');
@@ -489,5 +491,26 @@ test('the grove holds every tree in its frame, and a tree fits its frame or can 
       const next = scene.sports[sport.index + 1];
       if (next) assert.ok(Math.abs(sheetOf(frameOf({ w, h, at: sport.index, s: 1, lift: 0 }), next).off - 1) < 1e-9);
     }
+  }
+});
+
+test('every tree begins with a single first shoot: one easy Etappe, and only then it branches (so gewünscht)', () => {
+  const start = talentStates(all, reached([]));
+  for (const tree of trees) {
+    const s = tree.sport.id;
+    const shoots = tree.nodes.filter((n) => n.trieb);
+    assert.equal(shoots.length, 1, `${s}: ein erster Trieb`);
+    const [shoot] = shoots;
+    assert.deepEqual([shoot.stufe, shoot.ly, shoot.x, shoot.art, shoot.shared], [0, 0, 2, 'talent', false], `${s}: am Fuß, in der Mitte`);
+    assert.equal(shoot.raenge.length, 1, `${s}: eine Etappe`);
+    assert.ok(shoot.text && shoot.needs.length === 0, `${s}: baut auf nichts auf`);
+    // nothing else begins the tree, and nothing else stands in its row
+    const open = tree.nodes.filter((n) => start.byId.get(n.id).state !== 'zu');
+    assert.deepEqual(open.map((n) => n.id), [shoot.id], `${s}: am Anfang ist nur der Trieb offen`);
+    assert.ok(tree.nodes.every((n) => n === shoot || n.stufe > 0 || n.ly > 0), `${s}: der Trieb steht allein`);
+    // with it, the tree branches
+    const after = talentStates(all, reached([rank(shoot.id, 1)]));
+    const then = tree.nodes.filter((n) => n.stufe === 0 && after.byId.get(n.id).state === 'offen');
+    assert.ok(then.length >= 1 && then.every((n) => n.needs.some((need) => need.id === shoot.id)), `${s}: danach ${then.length}`);
   }
 });

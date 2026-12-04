@@ -7,6 +7,17 @@ ergänzt um die Entscheidungen aus zwei Rückmelderunden vom 26.09.2026. Diese D
 die maßgebliche Fassung.
 Alle Zahlen stehen im Code an einer Stelle: `js/config.js`.
 
+## Seit 5.38: Jeder Baum beginnt mit einem ersten Trieb
+
+Jeder Baum beginnt seit 5.38 mit einem einzigen Talent, seinem ersten Trieb (so gewünscht:
+etwas ganz Grundlegendes, niedriger als alles andere im Baum, etwa Katze-Kuh beim Yoga oder
+Schuhe an und spazieren beim Joggen). Er hat eine Etappe und steht allein am Fuß der
+Grundstufe; erst wenn er geschafft ist, verzweigt sich der Baum. Welche Triebe es sind, ist
+Claudes Vorschlag (Feld `trieb` jeder Sportart, `js/talents/tree.js`): Katze-Kuh, Körperspannung,
+An die Wand, Hingehen, Aufheben, Schuhe an, Vor die Tür, Aufsteigen, Ins Wasser, Ball und
+Schläger, Seil einstellen, Aufs Brett, Hinsetzen. Ein Talent, das sich mehrere Sportarten
+teilen, zeigt ein Baum erst, wenn sein eigener Trieb geschafft ist.
+
 ## Seit 5.37: Keine Energie mehr, nur Zeit
 
 Beschlossen am 3.12.2026 (so gewünscht: so viel und ausgiebig sammeln und erkunden können,

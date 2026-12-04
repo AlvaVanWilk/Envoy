@@ -2,23 +2,23 @@
 
 Erzeugt aus den Dateien in `js/talents/` mit `node tools/talentliste.mjs`. Nicht von Hand ändern.
 
-13 Sportarten, 249 Talente mit zusammen 551 Etappen, 14 Talente stehen in mehr als einer Sportart.
+13 Sportarten, 262 Talente mit zusammen 564 Etappen, 14 Talente stehen in mehr als einer Sportart.
 
 Jede Sportart in ihren drei Stufen, von unten nach oben. Die ersten beiden enden in einer Prüfung, auf der alles der Stufe zusammenkommt; erst wenn sie geschafft ist, zeigt sich die nächste Stufe. Hinter jedem Talent seine Etappen mit ihrem Ziel; die letzte ist das Talent gemeistert. „Baut auf“ nennt, was davor nötig ist, mit der Etappe, wenn nicht alle gefragt sind.
 
-- [Yoga](#yoga): 25 Talente
-- [Calisthenics](#calisthenics): 28 Talente
-- [Bouldern](#bouldern): 21 Talente
-- [Gerätetraining](#geraete): 25 Talente
-- [Kettlebell](#kettlebell): 22 Talente
-- [Joggen](#joggen): 21 Talente
-- [Wandern](#wandern): 20 Talente
-- [E-Bike](#ebike): 17 Talente
-- [Schwimmen](#schwimmen): 21 Talente
-- [Tennis](#tennis): 22 Talente
-- [Rope Skipping](#ropeskipping): 19 Talente
-- [Skateboard](#skateboard): 18 Talente
-- [Meditation](#meditation): 11 Talente
+- [Yoga](#yoga): 26 Talente
+- [Calisthenics](#calisthenics): 29 Talente
+- [Bouldern](#bouldern): 22 Talente
+- [Gerätetraining](#geraete): 26 Talente
+- [Kettlebell](#kettlebell): 23 Talente
+- [Joggen](#joggen): 22 Talente
+- [Wandern](#wandern): 21 Talente
+- [E-Bike](#ebike): 18 Talente
+- [Schwimmen](#schwimmen): 22 Talente
+- [Tennis](#tennis): 23 Talente
+- [Rope Skipping](#ropeskipping): 20 Talente
+- [Skateboard](#skateboard): 19 Talente
+- [Meditation](#meditation): 12 Talente
 
 <a id="yoga"></a>
 
@@ -28,21 +28,23 @@ Atem, Form, Stille.
 
 ### Grundstufe
 
-- **Krieger** (Kraft): Die Füße weit, das vordere Knie über dem Fuß, der Oberkörper aufrecht.
+- **Katze-Kuh** (Beweglichkeit): Im Vierfüßlerstand: mit dem Ausatmen rund werden, mit dem Einatmen ins Hohlkreuz.
+  1. 10 ruhige Runden
+- **Krieger** (Kraft): Die Füße weit, das vordere Knie über dem Fuß, der Oberkörper aufrecht. Baut auf: Katze-Kuh.
   1. Krieger I: 30 s je Seite
   2. Krieger II: 60 s je Seite
-- **Vorbeuge** (Beweglichkeit): Aus der Hüfte klappen, der Rücken lang, die Knie dürfen anfangs weich sein.
+- **Vorbeuge** (Beweglichkeit): Aus der Hüfte klappen, der Rücken lang, die Knie dürfen anfangs weich sein. Baut auf: Katze-Kuh.
   1. Fingerspitzen am Boden: 30 s halten
   2. Handflächen am Boden: 30 s halten
-- **Atem** (Gelassenheit): Durch die Nase, bis in den Bauch. Das Ausatmen ist länger als das Einatmen.
+- **Atem** (Gelassenheit): Durch die Nase, bis in den Bauch. Das Ausatmen ist länger als das Einatmen. Baut auf: Katze-Kuh.
   1. Bauchatmung: 3 min am Stück
   2. Lang ausatmen: 5 min, ein auf vier, aus auf sechs
   3. Wechselatmung: 5 min am Stück
-- **Sonnengruß** (groß; Beweglichkeit): Eine Bewegung je Atemzug, ohne Halt von der ersten bis zur letzten Haltung.
+- **Sonnengruß** (groß; Beweglichkeit): Eine Bewegung je Atemzug, ohne Halt von der ersten bis zur letzten Haltung. Baut auf: Katze-Kuh.
   1. 3 Runden
   2. 6 Runden
   3. 12 Runden
-- **Brett** (Kraft): Von den Fersen bis zum Kopf eine Linie, der Bauch fest. Auch in: Calisthenics, Gerätetraining.
+- **Brett** (Kraft): Von den Fersen bis zum Kopf eine Linie, der Bauch fest. Baut auf: Katze-Kuh. Auch in: Calisthenics, Gerätetraining.
   1. Unterarmstütz: 30 s halten
   2. Unterarmstütz: 60 s halten
   3. Seitstütz: 45 s je Seite
@@ -130,24 +132,26 @@ Nichts als der eigene Körper.
 
 ### Grundstufe
 
-- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Auch in: Gerätetraining, Kettlebell, Joggen, Wandern.
+- **Körperspannung** (Kraft): Aufrecht stehen und alles fest machen: Bauch, Po, Beine, die Hände zu Fäusten. Weiteratmen.
+  1. 3 × 10 s
+- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Baut auf: Körperspannung. Auch in: Gerätetraining, Kettlebell, Joggen, Wandern.
   1. Bis zum Stuhl: 3 × 10
   2. Frei: 3 × 15
   3. Tief: 3 × 20
-- **Brett** (Kraft): Von den Fersen bis zum Kopf eine Linie, der Bauch fest. Auch in: Yoga, Gerätetraining.
+- **Brett** (Kraft): Von den Fersen bis zum Kopf eine Linie, der Bauch fest. Baut auf: Körperspannung. Auch in: Yoga, Gerätetraining.
   1. Unterarmstütz: 30 s halten
   2. Unterarmstütz: 60 s halten
   3. Seitstütz: 45 s je Seite
-- **Hängen** (Kraft): An der Stange, die Schultern weg von den Ohren. Auch in: Bouldern.
+- **Hängen** (Kraft): An der Stange, die Schultern weg von den Ohren. Baut auf: Körperspannung. Auch in: Bouldern.
   1. Lang: 30 s halten
   2. Lang: 60 s halten
   3. Schulterblattzüge: 3 × 10
-- **Liegestütz** (groß; Kraft): Der Körper bleibt eine Linie, die Brust geht bis eine Faustbreite über den Boden. Auch in: Gerätetraining.
+- **Liegestütz** (groß; Kraft): Der Körper bleibt eine Linie, die Brust geht bis eine Faustbreite über den Boden. Baut auf: Körperspannung. Auch in: Gerätetraining.
   1. An der Wand: 3 × 20
   2. Hände erhöht: 3 × 15
   3. Der erste: 1 Mal
   4. Sauber: 3 × 10
-- **Krähe** (Beweglichkeit): Die Knie auf den Oberarmen, die Füße lösen sich vom Boden. Auch in: Yoga.
+- **Krähe** (Beweglichkeit): Die Knie auf den Oberarmen, die Füße lösen sich vom Boden. Baut auf: Körperspannung. Auch in: Yoga.
   1. Abheben: 5 s halten
   2. Halten: 15 s halten
   3. Halten: 30 s halten
@@ -247,18 +251,20 @@ Der kürzeste Weg nach oben.
 
 ### Grundstufe
 
-- **Hängen** (Kraft): An der Stange, die Schultern weg von den Ohren. Auch in: Calisthenics.
+- **An die Wand** (Kraft): Die leichtesten Boulder der Halle: hinauf und wieder hinunterklettern, nicht springen.
+  1. 3 leichte Boulder
+- **Hängen** (Kraft): An der Stange, die Schultern weg von den Ohren. Baut auf: An die Wand. Auch in: Calisthenics.
   1. Lang: 30 s halten
   2. Lang: 60 s halten
   3. Schulterblattzüge: 3 × 10
-- **Leise Füße** (Beweglichkeit): Der Fuß wird einmal gesetzt und bleibt. Hinsehen, bis er steht.
+- **Leise Füße** (Beweglichkeit): Der Fuß wird einmal gesetzt und bleibt. Hinsehen, bis er steht. Baut auf: An die Wand.
   1. 5 × Grad 4 ohne Nachtreten
   2. 5 × 5A ohne Geräusch
-- **Erste Grade** (groß; Kraft): Jeder Boulder von unten bis zum letzten Griff, den mit beiden Händen gehalten.
+- **Erste Grade** (groß; Kraft): Jeder Boulder von unten bis zum letzten Griff, den mit beiden Händen gehalten. Baut auf: An die Wand.
   1. 3 × Grad 4 in einer Einheit
   2. 3 × 5A in einer Einheit
   3. 3 × 5B in einer Einheit
-- **Abspringen** (Gelassenheit): Auf beide Füße, in die Knie, über den Rücken abrollen. Die Hände bleiben vor der Brust.
+- **Abspringen** (Gelassenheit): Auf beide Füße, in die Knie, über den Rücken abrollen. Die Hände bleiben vor der Brust. Baut auf: An die Wand.
   1. Aus 1 m: 10 Mal
   2. Aus 2 m: 10 Mal
 - **Quergang** (Ausdauer): An der Wand entlang klettern, ohne den Boden zu berühren. Die Arme bleiben lang. Baut auf: Hängen (Etappe 1).
@@ -331,23 +337,25 @@ Gewicht, das mitwächst.
 
 ### Grundstufe
 
-- **Ausdauergerät** (Ausdauer): Laufband, Crosstrainer oder Rad, so zügig, dass Reden noch geht.
+- **Hingehen** (Ausdauer): Tasche packen, hinfahren, umziehen. Dann zehn Minuten locker auf ein Gerät deiner Wahl, etwa den Stepper.
+  1. 10 min locker, vor Ort
+- **Ausdauergerät** (groß; Ausdauer): Laufband, Crosstrainer oder Rad, so zügig, dass Reden noch geht. Baut auf: Hingehen.
   1. 10 min am Stück
   2. 20 min am Stück
   3. 30 min am Stück
-- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Auch in: Calisthenics, Kettlebell, Joggen, Wandern.
+- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Baut auf: Hingehen. Auch in: Calisthenics, Kettlebell, Joggen, Wandern.
   1. Bis zum Stuhl: 3 × 10
   2. Frei: 3 × 15
   3. Tief: 3 × 20
-- **Brett** (Kraft): Von den Fersen bis zum Kopf eine Linie, der Bauch fest. Auch in: Yoga, Calisthenics.
+- **Brett** (Kraft): Von den Fersen bis zum Kopf eine Linie, der Bauch fest. Baut auf: Hingehen. Auch in: Yoga, Calisthenics.
   1. Unterarmstütz: 30 s halten
   2. Unterarmstütz: 60 s halten
   3. Seitstütz: 45 s je Seite
-- **Brustpresse** (Kraft): Die Schultern bleiben an der Lehne, die Arme strecken ohne einzurasten.
+- **Brustpresse** (Kraft): Die Schultern bleiben an der Lehne, die Arme strecken ohne einzurasten. Baut auf: Hingehen.
   1. 3 × 10 mit 15 kg
   2. 3 × 10 mit 20 kg
   3. 3 × 10 mit 25 kg
-- **Latzug** (Kraft): Die Stange zieht zur Brust, die Ellbogen zeigen nach unten.
+- **Latzug** (Kraft): Die Stange zieht zur Brust, die Ellbogen zeigen nach unten. Baut auf: Hingehen.
   1. 3 × 10 mit 20 kg
   2. 3 × 10 mit 25 kg
   3. 3 × 10 mit 30 kg
@@ -373,7 +381,7 @@ Gewicht, das mitwächst.
 - **Rudergerät** (Ausdauer): Erst die Beine, dann der Rücken, zuletzt die Arme. Zurück in umgekehrter Folge. Baut auf: Ganzer Plan.
   1. 2000 m in 10:30
   2. 2000 m in 9:30
-- **Hüftstoß** (Kraft): Die Schultern auf der Bank, die Stange in der Leiste: hinauf, bis Knie, Hüfte und Schultern eine Linie sind. Baut auf: Ganzer Plan.
+- **Hüftstoß** (groß; Kraft): Die Schultern auf der Bank, die Stange in der Leiste: hinauf, bis Knie, Hüfte und Schultern eine Linie sind. Baut auf: Ganzer Plan.
   1. 3 × 10 mit 40 kg
   2. 3 × 10 mit 60 kg
   3. 3 × 10 mit 80 kg
@@ -441,18 +449,20 @@ Eine Kugel, viele Wege.
 
 ### Grundstufe
 
-- **Bauerngang** (Kraft): Eine Kugel in jeder Hand, aufrecht gehen, die Schultern tief.
+- **Aufheben** (Kraft): Eine leichte Kugel mit geradem Rücken vom Boden heben und wieder abstellen. Die Kraft kommt aus den Beinen.
+  1. 2 × 5
+- **Bauerngang** (Kraft): Eine Kugel in jeder Hand, aufrecht gehen, die Schultern tief. Baut auf: Aufheben.
   1. 40 m mit 8 kg je Hand
   2. 40 m mit 12 kg je Hand
-- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Auch in: Calisthenics, Gerätetraining, Joggen, Wandern.
+- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Baut auf: Aufheben. Auch in: Calisthenics, Gerätetraining, Joggen, Wandern.
   1. Bis zum Stuhl: 3 × 10
   2. Frei: 3 × 15
   3. Tief: 3 × 20
-- **Kreuzheben** (Kraft): Die Hüfte schiebt nach hinten, der Rücken bleibt gerade, die Kugel hängt an langen Armen.
+- **Kreuzheben** (Kraft): Die Hüfte schiebt nach hinten, der Rücken bleibt gerade, die Kugel hängt an langen Armen. Baut auf: Aufheben.
   1. 3 × 10 mit 8 kg
   2. 3 × 10 mit 12 kg
   3. 3 × 10 mit 16 kg
-- **Kreisen** (Beweglichkeit): Die Kugel kreist eng um den Kopf, der Rumpf bleibt still.
+- **Kreisen** (Beweglichkeit): Die Kugel kreist eng um den Kopf, der Rumpf bleibt still. Baut auf: Aufheben.
   1. 3 × 5 mit 8 kg je Richtung
 - **Koffer tragen** (Kraft): Nur eine Kugel, an einer Seite. Der Körper bleibt gerade, als wäre sie nicht da. Baut auf: Bauerngang (Etappe 1).
   1. 40 m mit 12 kg je Seite
@@ -523,19 +533,21 @@ Schritt für Schritt, weiter.
 
 ### Grundstufe
 
-- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Auch in: Calisthenics, Gerätetraining, Kettlebell, Wandern.
+- **Schuhe an** (Ausdauer): Laufschuhe anziehen und vor die Tür: spazieren, so gemütlich du magst.
+  1. 10 min spazieren
+- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Baut auf: Schuhe an. Auch in: Calisthenics, Gerätetraining, Kettlebell, Wandern.
   1. Bis zum Stuhl: 3 × 10
   2. Frei: 3 × 15
   3. Tief: 3 × 20
-- **Lauf-ABC** (Beweglichkeit): Kurze Übungen für einen leichten Schritt: aufrecht, schnell vom Boden weg.
+- **Lauf-ABC** (Beweglichkeit): Kurze Übungen für einen leichten Schritt: aufrecht, schnell vom Boden weg. Baut auf: Schuhe an.
   1. Kniehebelauf: 3 × 30 m
   2. Anfersen: 3 × 30 m
   3. Hopserlauf: 3 × 30 m
-- **Zügig gehen** (Ausdauer): So schnell, dass Reden noch geht, Singen nicht mehr. Auch in: Wandern.
+- **Zügig gehen** (Ausdauer): So schnell, dass Reden noch geht, Singen nicht mehr. Baut auf: Schuhe an. Auch in: Wandern.
   1. 20 min am Stück
   2. 30 min am Stück
   3. 45 min am Stück
-- **Wadenheben** (Kraft): Auf einem Bein, an einer Stufe: ganz hinauf, langsam ganz hinunter. Auch in: Wandern, Rope Skipping.
+- **Wadenheben** (Kraft): Auf einem Bein, an einer Stufe: ganz hinauf, langsam ganz hinunter. Baut auf: Schuhe an. Auch in: Wandern, Rope Skipping.
   1. Beidbeinig: 3 × 20
   2. Einbeinig: 3 × 10 je Seite
   3. Einbeinig: 3 × 20 je Seite
@@ -611,14 +623,16 @@ Weit gehen, hoch gehen, ankommen.
 
 ### Grundstufe
 
-- **Karte & Kompass** (Gelassenheit): Den Weg auf der Karte lesen und im Gelände wiederfinden, ohne Telefon.
+- **Vor die Tür** (Ausdauer): Feste Schuhe an und hinaus: ein Spaziergang, bei jedem Wetter.
+  1. 20 min draußen
+- **Karte & Kompass** (Gelassenheit): Den Weg auf der Karte lesen und im Gelände wiederfinden, ohne Telefon. Baut auf: Vor die Tür.
   1. Nach Karte: 8 km ohne Telefon gefunden
   2. Standort: 3 von 3 Mal mit dem Kompass bestimmt
-- **Zügig gehen** (Ausdauer): So schnell, dass Reden noch geht, Singen nicht mehr. Auch in: Joggen.
+- **Zügig gehen** (Ausdauer): So schnell, dass Reden noch geht, Singen nicht mehr. Baut auf: Vor die Tür. Auch in: Joggen.
   1. 20 min am Stück
   2. 30 min am Stück
   3. 45 min am Stück
-- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Auch in: Calisthenics, Gerätetraining, Kettlebell, Joggen.
+- **Kniebeuge** (Kraft): Die Hüfte sinkt bis unter die Knie, die Fersen bleiben am Boden. Baut auf: Vor die Tür. Auch in: Calisthenics, Gerätetraining, Kettlebell, Joggen.
   1. Bis zum Stuhl: 3 × 10
   2. Frei: 3 × 15
   3. Tief: 3 × 20
@@ -690,17 +704,19 @@ Weiter, als die Beine allein tragen.
 
 ### Grundstufe
 
-- **Sicher fahren** (Beweglichkeit): Das Rad ist schwer und schnell. Bremsen und Gleichgewicht kommen zuerst.
+- **Aufsteigen** (Ausdauer): Luft, Bremsen und Akku ansehen, Helm auf, eine kleine Runde drehen.
+  1. 10 min fahren
+- **Sicher fahren** (Beweglichkeit): Das Rad ist schwer und schnell. Bremsen und Gleichgewicht kommen zuerst. Baut auf: Aufsteigen.
   1. Vollbremsung: 5 von 5 aus 20 km/h, ohne zu rutschen
   2. Schritttempo: 20 m ohne abzusteigen
-- **Tagestour** (groß; Ausdauer): An einem Tag gefahren, die Pausen zählen mit.
+- **Tagestour** (groß; Ausdauer): An einem Tag gefahren, die Pausen zählen mit. Baut auf: Aufsteigen.
   1. 20 km
   2. 30 km
   3. 40 km
-- **Höhenmeter** (Ausdauer): Alles, was an einem Tag bergauf gefahren wird.
+- **Höhenmeter** (Ausdauer): Alles, was an einem Tag bergauf gefahren wird. Baut auf: Aufsteigen.
   1. 200 Hm
   2. 400 Hm
-- **Eigene Kraft** (groß; Ausdauer): Weniger Motor, mehr Beine.
+- **Eigene Kraft** (groß; Ausdauer): Weniger Motor, mehr Beine. Baut auf: Aufsteigen.
   1. 10 km in der kleinsten Stufe
   2. 20 km in der kleinsten Stufe
 - **Kurven** (Beweglichkeit): Vor der Kurve bremsen, in der Kurve rollen, das äußere Pedal unten. Baut auf: Sicher fahren (Etappe 1).
@@ -755,7 +771,9 @@ Im Wasser zu Hause.
 
 ### Grundstufe
 
-- **Wassergefühl** (groß; Gelassenheit): Das Wasser trägt. Wer ruhig ausatmet, sinkt nicht.
+- **Ins Wasser** (Gelassenheit): Badesachen packen, hingehen, hinein. Im Wasser sein, wie es dir gefällt.
+  1. 10 min im Wasser
+- **Wassergefühl** (groß; Gelassenheit): Das Wasser trägt. Wer ruhig ausatmet, sinkt nicht. Baut auf: Ins Wasser.
   1. Ausatmen: 10 Mal ins Wasser
   2. Schweben: 30 s als Seestern
   3. Gleiten: 5 m nach dem Abstoß
@@ -834,12 +852,14 @@ Ein Ball, ein Feld, ein Gegenüber.
 
 ### Grundstufe
 
-- **Seilspringen** (Ausdauer): Kleine Sprünge auf den Ballen, das Seil kommt aus den Handgelenken. Auch in: Rope Skipping.
+- **Ball und Schläger** (Beweglichkeit): Den Schläger in die Hand nehmen und den Ball damit auf den Boden prellen.
+  1. 10 Mal prellen
+- **Seilspringen** (Ausdauer): Kleine Sprünge auf den Ballen, das Seil kommt aus den Handgelenken. Baut auf: Ball und Schläger. Auch in: Rope Skipping.
   1. 50 am Stück
   2. 1 min am Stück
   3. 3 min am Stück
   4. 5 min am Stück
-- **Ballgefühl** (groß; Beweglichkeit): Der Schläger ist die verlängerte Hand.
+- **Ballgefühl** (groß; Beweglichkeit): Der Schläger ist die verlängerte Hand. Baut auf: Ball und Schläger.
   1. Tippen: 50 Mal auf dem Schläger, ohne Fehler
   2. An die Wand: 20 Schläge am Stück
 - **Beinarbeit** (Beweglichkeit): Der Spinnenlauf: von der Mitte der Grundlinie zu fünf Bällen in den Ecken des Feldes, jeden einzeln zurück. Baut auf: Seilspringen (Etappe 2).
@@ -921,12 +941,14 @@ Ein Seil, ein Takt.
 
 ### Grundstufe
 
-- **Grundsprung** (groß; Ausdauer): Ein Sprung je Durchschlag, ohne Zwischenhüpfer, die Ellbogen am Körper.
+- **Seil einstellen** (Ausdauer): Auf die Seilmitte treten: Die Griffe reichen bis unter die Achseln. Dann ohne Seil locker auf den Fußballen federn.
+  1. 3 × 20 s federn
+- **Grundsprung** (groß; Ausdauer): Ein Sprung je Durchschlag, ohne Zwischenhüpfer, die Ellbogen am Körper. Baut auf: Seil einstellen.
   1. 10 am Stück
   2. 30 am Stück
   3. 60 am Stück
   4. 100 am Stück
-- **Wadenheben** (Kraft): Auf einem Bein, an einer Stufe: ganz hinauf, langsam ganz hinunter. Auch in: Joggen, Wandern.
+- **Wadenheben** (Kraft): Auf einem Bein, an einer Stufe: ganz hinauf, langsam ganz hinunter. Baut auf: Seil einstellen. Auch in: Joggen, Wandern.
   1. Beidbeinig: 3 × 20
   2. Einbeinig: 3 × 10 je Seite
   3. Einbeinig: 3 × 20 je Seite
@@ -998,14 +1020,16 @@ Vier Rollen, ein Brett.
 
 ### Grundstufe
 
-- **Rollen** (groß; Beweglichkeit): Der vordere Fuß über den Schrauben, die Knie weich, der Blick voraus.
+- **Aufs Brett** (Beweglichkeit): Das Brett auf Rasen oder Teppich legen, damit es nicht rollt. Aufsteigen, die Knie weich, ruhig stehen.
+  1. 30 s stehen
+- **Rollen** (groß; Beweglichkeit): Der vordere Fuß über den Schrauben, die Knie weich, der Blick voraus. Baut auf: Aufs Brett.
   1. Stehen: 30 s auf dem Brett, auf Rasen
   2. Anschieben: 50 m ohne abzusetzen
   3. Bremsen: 5 von 5 mit dem Fuß bis zum Stehen
-- **Rampe rollen** (Gelassenheit): In der Rundung die Knie beugen, auf der Ebene strecken: so kommt Schwung ohne Anschieben.
+- **Rampe rollen** (Gelassenheit): In der Rundung die Knie beugen, auf der Ebene strecken: so kommt Schwung ohne Anschieben. Baut auf: Aufs Brett.
   1. Hinunter: 5 von 5, eine flache Rampe
   2. Pumpen: 5 Wechsel ohne Anschieben
-- **Fallen** (Gelassenheit): Wer fallen kann, traut sich mehr. Nie auf die gestreckten Hände.
+- **Fallen** (Gelassenheit): Wer fallen kann, traut sich mehr. Nie auf die gestreckten Hände. Baut auf: Aufs Brett.
   1. Abrollen: 10 Mal über die Schulter, ohne Brett
   2. Abspringen: 10 Mal vom rollenden Brett
   3. Rutschen: 5 Mal auf den Knieschonern
@@ -1069,13 +1093,15 @@ Sitzen, atmen, da sein.
 
 ### Grundstufe
 
-- **Den Atem zählen** (Gelassenheit): Die Atemzüge zählen, von eins bis zehn, dann von vorn. Wer sich verzählt, beginnt bei eins.
+- **Hinsetzen** (Gelassenheit): Einen Platz suchen, an dem dich gerade niemand braucht. Sitzen, die Augen zu, nichts tun.
+  1. 2 min still sitzen
+- **Den Atem zählen** (Gelassenheit): Die Atemzüge zählen, von eins bis zehn, dann von vorn. Wer sich verzählt, beginnt bei eins. Baut auf: Hinsetzen.
   1. 5 Tage, je 5 min
   2. 10 Tage, je 10 min
-- **Körperreise** (Gelassenheit): Die Aufmerksamkeit wandert langsam von den Füßen bis zum Scheitel.
+- **Körperreise** (Gelassenheit): Die Aufmerksamkeit wandert langsam von den Füßen bis zum Scheitel. Baut auf: Hinsetzen.
   1. 5 Tage, je 10 min
   2. 10 Tage, je 20 min
-- **Der Sitz** (Beweglichkeit): Aufrecht und still, auf dem Kissen, dem Bänkchen oder einem Stuhl. Baut auf: Den Atem zählen (Etappe 1), Körperreise (Etappe 1).
+- **Der Sitz** (groß; Beweglichkeit): Aufrecht und still, auf dem Kissen, dem Bänkchen oder einem Stuhl. Baut auf: Den Atem zählen (Etappe 1), Körperreise (Etappe 1).
   1. 15 min ohne sich zu regen
   2. 25 min ohne sich zu regen
 - **Dreißig Tage** (Prüfung; Gelassenheit): Einen Monat lang jeden Tag gesessen, so wie es eben ging. Baut auf: alles dieser Stufe. Titel: „auf dem Kissen“.
@@ -1089,7 +1115,7 @@ Sitzen, atmen, da sein.
 - **Güte** (Gelassenheit): Sätze guter Wünsche, erst für sich, dann für Nahe, dann für Fremde. Baut auf: Dreißig Tage.
   1. 5 Tage, je 15 min
   2. 10 Tage, je 20 min
-- **Offenes Gewahrsein** (Gelassenheit): Nichts festhalten: Geräusche, Gedanken, Gefühle kommen und gehen, der Blick bleibt weit. Baut auf: Gehen (Etappe 1), Güte (Etappe 1).
+- **Offenes Gewahrsein** (groß; Gelassenheit): Nichts festhalten: Geräusche, Gedanken, Gefühle kommen und gehen, der Blick bleibt weit. Baut auf: Gehen (Etappe 1), Güte (Etappe 1).
   1. 10 Tage, je 20 min
   2. 20 Tage, je 30 min
 - **Ein stiller Tag** (Prüfung; Gelassenheit): Einen Tag lang Sitzen und Gehen im Wechsel, ohne Telefon und ohne zu reden. Baut auf: alles dieser Stufe. Titel: „vom stillen Tag“.

@@ -6,6 +6,10 @@ export default {
   name: 'Bouldern',
   lehre: 'Der kürzeste Weg nach oben.',
   werte: ['kraft', 'beweglichkeit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'bo-trieb', name: 'An die Wand', zeichen: 'griff', wert: 'kraft',
+    text: 'Die leichtesten Boulder der Halle: hinauf und wieder hinunterklettern, nicht springen.',
+    raenge: [['', { wdh: 3 }, 'leichte Boulder']] },
   stufen: [
     // Grundstufe
     {

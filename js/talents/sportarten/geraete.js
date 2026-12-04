@@ -7,6 +7,10 @@ export default {
   name: 'Geräte­training',
   lehre: 'Gewicht, das mitwächst.',
   werte: ['kraft', 'ausdauer'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'ge-trieb', name: 'Hingehen', zeichen: 'rucksack', wert: 'ausdauer',
+    text: 'Tasche packen, hinfahren, umziehen. Dann zehn Minuten locker auf ein Gerät deiner Wahl, etwa den Stepper.',
+    raenge: [['', { min: 10 }, 'locker, vor Ort']] },
   stufen: [
     // Grundstufe
     {

@@ -27,7 +27,7 @@ function buildPage(game, parts) {
     const sport = map.focus();
     // (without its soft hyphens; tree.js is not loaded here, the real copy must not load it)
     title.textContent = sport ? sport.tree.sport.name.replaceAll('\u00AD', '') : 'Der Hain';
-    lehre.textContent = sport ? sport.tree.sport.lehre : 'Jede Sportart ein Baum. Er wächst mit dem, was du schaffst. Tippe einen an.';
+    lehre.textContent = sport ? sport.tree.sport.lehre : 'Jede Sportart ein Baum. Jeder beginnt mit einem ersten Trieb. Tippe einen an.';
     const card = item ? cards.talentCard(item, map, game, { onClose: () => map.pick(null), redraw: show }) : null;
     map.card.hidden = !card || wide.matches;
     sideCard.hidden = !card || !wide.matches;

@@ -6,6 +6,10 @@ export default {
   name: 'Skateboard',
   lehre: 'Vier Rollen, ein Brett.',
   werte: ['beweglichkeit', 'gelassenheit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'sk-trieb', name: 'Aufs Brett', zeichen: 'balance', wert: 'beweglichkeit',
+    text: 'Das Brett auf Rasen oder Teppich legen, damit es nicht rollt. Aufsteigen, die Knie weich, ruhig stehen.',
+    raenge: [['', { sek: 30 }, 'stehen']] },
   stufen: [
     // Grundstufe
     {

@@ -13,6 +13,8 @@ const GREETING = 'Liebe Envoys!';
 
 // Newest first. Old entries can go once everyone has seen them.
 export const NEWS = [
+  { seit: '5.38.0', icon: NAV_ICONS.talente, title: 'Jeder Baum beginnt mit einem Trieb',
+    text: 'Am Anfang steht eine einzige, ganz leichte Sache, etwa Katze-Kuh beim Yoga. Ist sie geschafft, verzweigt sich der Baum.' },
   { seit: '5.37.0', icon: UI_ICONS.timer, title: 'Keine Energie mehr',
     text: 'Dein Envoy kann so viel sammeln, erkunden und bauen, wie du willst. Alles braucht nur noch Zeit, und mit Ausdauer geht es schneller.' },
   { seit: '5.37.0', icon: FACILITY_ICONS.schlafplatz, title: 'Schlafplatz und Tränke neu',

@@ -182,7 +182,10 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
   ist seit 5.36 ein Hain (so gewünscht): jede Sportart ein eigener Baum, alle nebeneinander,
   zu sehen ist nur, was freigeschaltet ist, und was darauf aufbaut, entfaltet sich erst, wenn
   es geschafft ist; ein Baum wächst mit dem Training, ein unberührter bleibt ein Spross,
-  gepflanzt wird nichts (Zeichnung in `js/ui/talentdraw.js`, Claudes Umsetzung). Ein
+  gepflanzt wird nichts (Zeichnung in `js/ui/talentdraw.js`, Claudes Umsetzung). Jeder Baum
+  beginnt mit einem einzigen Talent, seinem ersten Trieb: etwas ganz Grundlegendes, niedriger
+  als alles andere, eine Etappe; erst danach verzweigt er sich (so gewünscht, 5.38; welche
+  Triebe es sind, ist Claudes Vorschlag, Feld `trieb` der Sportart). Ein
   Talent hat Etappen mit Zielen in Zahlen; es zeigt nur die nächste, mit „Starten“ (Timer)
   und „Eintragen“, sagt nach einem Versuch, wie nah er war, und ruht danach nach Art der
   Belastung (so gewünscht, 5.28; `js/talents/training.js`, `js/ui/talentwork.js`); jedes

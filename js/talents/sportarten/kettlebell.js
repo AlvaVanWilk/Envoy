@@ -7,6 +7,10 @@ export default {
   name: 'Kettlebell',
   lehre: 'Eine Kugel, viele Wege.',
   werte: ['kraft', 'ausdauer'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'ke-trieb', name: 'Aufheben', zeichen: 'heben', wert: 'kraft',
+    text: 'Eine leichte Kugel mit geradem Rücken vom Boden heben und wieder abstellen. Die Kraft kommt aus den Beinen.',
+    raenge: [['', { saetze: 2, wdh: 5 }]] },
   stufen: [
     // Grundstufe
     {

@@ -5,6 +5,10 @@ export default {
   name: 'Yoga',
   lehre: 'Atem, Form, Stille.',
   werte: ['beweglichkeit', 'gelassenheit'],
+  // the first shoot: lower than anything else, the tree grows out of it
+  trieb: { id: 'yo-trieb', name: 'Katze-Kuh', zeichen: 'bogen', wert: 'beweglichkeit',
+    text: 'Im Vierfüßlerstand: mit dem Ausatmen rund werden, mit dem Einatmen ins Hohlkreuz.',
+    raenge: [['', { wdh: 10 }, 'ruhige Runden']] },
   stufen: [
     // Grundstufe
     {

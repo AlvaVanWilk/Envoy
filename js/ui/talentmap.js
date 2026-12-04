@@ -56,7 +56,14 @@ export function talentMap(all, on) {
   };
   const shownOf = (id) => stand?.shown.get(id) || { tiers: 1, near: 0 };
   // A talent is there once it is unlocked, in the Stufen of its tree that are open.
-  const visibleIn = (state, item) => Boolean(state) && item.node.stufe < state.shown.get(item.sport).tiers && state.byId.get(item.id).state !== 'zu';
+  // A talent shows once it is unlocked in this tree: what it builds on here is
+  // reached (one shared with another sport may be open there already; it still
+  // waits for the first shoot of this tree), or it has an Etappe already.
+  const visibleIn = (state, item) => {
+    if (!state || item.node.stufe >= state.shown.get(item.sport).tiers) return false;
+    const info = state.byId.get(item.id);
+    return info.rang > 0 || (info.state !== 'zu' && state.missing(item.id, item.sport).length === 0);
+  };
   const visible = (item) => visibleIn(stand, item);
   // how many rows of a tree are grown, and how many are drawn right now
   const rowsWanted = (sport) => Math.max(1, ...sport.nodes.filter(visible).map((item) => item.node.y + 1));
