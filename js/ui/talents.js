@@ -1,8 +1,9 @@
 // Talentbaum: a page of its own, open from the start (since 5.35, so wished:
-// the values grow from the exercises of the tree). A crown of sports seen
-// from above (talentmap.js); a tap unrolls a sport: a small tree of talents,
-// each with Etappen that are taken one after the other. Every training
-// entered counts for the value of its talent (see replay.js).
+// the values grow from the exercises of the tree). A grove (talentmap.js):
+// every sport a tree of its own that shows only what is unlocked and grows
+// with what is reached; a tap steps up to a tree. A talent has Etappen that
+// are taken one after the other. Every training entered counts for the value
+// of its talent (see replay.js).
 
 import { h, replaceChildren } from './dom.js';
 
@@ -14,7 +15,7 @@ let page = null;
 function buildPage(game, parts) {
   const [data, mapView, cards] = parts;
   const all = data.talentTrees();
-  const title = h('h1', {}, 'Die Krone');
+  const title = h('h1', {}, 'Der Hain');
   const lehre = h('p', { class: 'tm-lehre' });
   const sideCard = h('div', { class: 'panel tm-sidecard', hidden: true });
   const panel = h('div', { class: 'tm-panels' });
@@ -25,15 +26,15 @@ function buildPage(game, parts) {
     const item = map.picked();
     const sport = map.focus();
     // (without its soft hyphens; tree.js is not loaded here, the real copy must not load it)
-    title.textContent = sport ? sport.tree.sport.name.replaceAll('\u00AD', '') : 'Die Krone';
-    lehre.textContent = sport ? sport.tree.sport.lehre : 'Jeder Ast eine Sportart, drei Ringe für drei Stufen. Tippe einen Ast an.';
+    title.textContent = sport ? sport.tree.sport.name.replaceAll('\u00AD', '') : 'Der Hain';
+    lehre.textContent = sport ? sport.tree.sport.lehre : 'Jede Sportart ein Baum. Er wächst mit dem, was du schaffst. Tippe einen an.';
     const card = item ? cards.talentCard(item, map, game, { onClose: () => map.pick(null), redraw: show }) : null;
     map.card.hidden = !card || wide.matches;
     sideCard.hidden = !card || !wide.matches;
     replaceChildren(map.card, card && !wide.matches ? card : null);
     replaceChildren(sideCard, card && wide.matches ? card : null);
     panel.hidden = Boolean(card) && wide.matches;
-    replaceChildren(panel, sport ? cards.sportPanel(sport, map) : cards.crownPanel(map, game));
+    replaceChildren(panel, sport ? cards.sportPanel(sport, map) : cards.grovePanel(map, game));
     map.redraw();
   };
   // On a phone the card is low: what is to be done next has to stand in it without scrolling.
@@ -66,7 +67,8 @@ function buildPage(game, parts) {
     const item = talentId ? map.find(talentId, sportId) : null;
     // once the map has its size
     setTimeout(() => {
-      if (item) map.pick(item);
+      // (a talent that has not unfolded yet: its tree)
+      if (item && map.visible(item)) map.pick(item);
       else if (sport) map.open(sport);
     }, 60);
   };

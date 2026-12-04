@@ -439,56 +439,55 @@ test('a timer leads through a try where time counts', () => {
 
 // --- the picture ---------------------------------------------------------------------------
 
-test('the crown holds every sport in three rings, and unrolled a sport fits its frame or can be climbed along', async () => {
-  const { buildScene, frameOf, sheetOf, placeOf, R_RIM } = await import('../js/ui/talentdraw.js');
+test('the grove holds every tree in its frame, and a tree fits its frame or can be climbed along', async () => {
+  const { buildScene, frameOf, groveOf, sheetOf, placeOf, SPROUT } = await import('../js/ui/talentdraw.js');
   const scene = buildScene(all);
   assert.equal(scene.sports.length, 13);
   for (const sport of scene.sports) {
-    // every talent in the slice of its sport, further out the higher it stands, in the ring of its Stufe
+    // every branch grows upwards, out of a talent of the same tree
     for (const item of sport.nodes) {
-      assert.ok(Math.abs(item.theta - sport.mid) < scene.span / 2, `${sport.id}: ${item.id} ragt in die Nachbarn`);
-      for (const need of item.node.needs) assert.ok(sport.byId.get(need.id).r < item.r, `${sport.id}: ${item.id}`);
+      if (item.stem) assert.ok(item.stem.node.y < item.node.y && item.node.needs.some((need) => need.id === item.stem.id), `${sport.id}: ${item.id}`);
+      else assert.equal(item.node.needs.length, 0, `${sport.id}: ${item.id} hängt an nichts`);
     }
-    for (const a of sport.nodes) for (const b of sport.nodes) if (a.node.stufe < b.node.stufe) assert.ok(a.r < b.r, `${sport.id}: ${a.id} liegt außerhalb seines Rings`);
-    assert.ok(sport.roots.length >= 1, `${sport.id}: nichts hängt am Ast`);
+    assert.ok(sport.nodes.some((item) => !item.stem), `${sport.id}: nichts wächst aus dem Stamm`);
   }
-  // the bands of the crown join the places of shared talents, and nothing else
-  for (const band of scene.bands) assert.ok(band.a.id === band.b.id && band.a.sport !== band.b.sport);
 
   for (const [w, h] of [[358, 588], [794, 545], [788, 887], [320, 480]]) {
-    // the crown: everything inside the frame
-    const far = frameOf({ w, h, phi: 0, s: 0, lift: 0 });
-    for (const sport of scene.sports) {
-      const sh = sheetOf(far, scene, sport, 3);
-      for (const item of sport.nodes) {
-        const [x, y] = placeOf(far, sh, item);
-        assert.ok(x > 0 && x < w && y > 0 && y < h && Math.hypot(x - far.cx, y - far.cy) < R_RIM * far.k, `${w}×${h}: ${item.id} liegt außerhalb der Krone`);
-      }
+    // the grove: every tree inside the frame and beside its neighbours, young (all sprouts) or grown
+    for (const [sizeOf, rowsOf] of [[() => SPROUT, () => 1], [() => 1, (sport) => sport.tree.rows], [(sport) => (sport.index % 3 ? SPROUT : 1), (sport) => (sport.index % 3 ? 1 : 7)]]) {
+      const far = frameOf({ w, h, s: 0, at: 0, lift: 0 });
+      const grove = groveOf(far, scene, sizeOf, rowsOf);
+      grove.slots.forEach((slot, i) => {
+        assert.ok(slot.mid - slot.half >= 0 && slot.mid + slot.half <= w, `${w}×${h}: Baum ${i} ragt seitlich hinaus`);
+        assert.ok(slot.ground - slot.unit * (rowsOf(scene.sports[i]) + 1.4) > 0 && slot.ground + 40 < h, `${w}×${h}: Baum ${i} ragt oben oder unten hinaus`);
+        const next = grove.slots[i + 1];
+        if (next && Math.abs(next.ground - slot.ground) < 10) assert.ok(next.mid - next.half >= slot.mid + slot.half - 0.01, `${w}×${h}: Baum ${i} steht in seinem Nachbarn`);
+      });
     }
     for (const sport of scene.sports) {
       for (const tiers of [1, 2, 3]) {
         const shown = sport.nodes.filter((item) => item.node.stufe < tiers);
+        const rows = Math.max(...shown.map((item) => item.node.y + 1));
         // the Grundstufe alone always fits; taller ones can be climbed from the foot (0) to the top (1)
         const climbs = tiers === 1 ? [1] : [0, 0.5, 1];
         for (const climb of climbs) {
-          const near = frameOf({ w, h, phi: sport.mid, s: 1, lift: 0, climb });
-          const sh = sheetOf(near, scene, sport, tiers);
+          const near = frameOf({ w, h, at: sport.index, s: 1, lift: 0, climb });
+          const sh = sheetOf(near, sport, rows);
           assert.equal(sh.off, 0);
           if (tiers === 1) assert.equal(sh.over, 0, `${w}×${h}: ${sport.id}: die Grundstufe passt nicht ins Fenster`);
           for (const item of shown) {
-            const [x, , R] = placeOf(near, sh, item);
-            assert.ok(x - R > 2 && x + R < w - 2, `${w}×${h}: ${sport.id}: ${item.id} ragt seitlich hinaus`);
+            const [x, , R] = placeOf(near, { mid: 0, unit: 10, ground: 0 }, sh, item);
+            assert.ok(x - R > 0 && x + R < w, `${w}×${h}: ${sport.id}: ${item.id} ragt seitlich hinaus`);
           }
-          // at the top the highest talent is below the buttons, at the foot the lowest above the edge
-          const ys = shown.map((item) => placeOf(near, sh, item)[1]);
-          if (climb === 1) assert.ok(Math.min(...ys) - sh.R * 1.4 > 44, `${w}×${h}: ${sport.id}: oben verdeckt`);
-          if (climb === 0 || sh.over === 0) assert.ok(Math.max(...ys) + sh.R + 14 < h, `${w}×${h}: ${sport.id}: unten abgeschnitten`);
+          // at the top the highest talent is below the buttons, at the foot the trunk stands in the frame
+          const ys = shown.map((item) => placeOf(near, { mid: 0, unit: 10, ground: 0 }, sh, item)[1]);
+          if (climb === 1) assert.ok(Math.min(...ys) - sh.R * 1.4 > 40, `${w}×${h}: ${sport.id}: oben verdeckt`);
+          if (climb === 0 || sh.over === 0) assert.ok(Math.max(...ys) + sh.R + 14 < h && sh.ground < h, `${w}×${h}: ${sport.id}: unten abgeschnitten`);
         }
       }
-      // the neighbours lie one frame to the left and to the right
-      const near = frameOf({ w, h, phi: sport.mid, s: 1, lift: 0 });
-      const next = scene.sports[(sport.index + 1) % scene.sports.length];
-      assert.ok(Math.abs(sheetOf(near, scene, next).off - 1) < 1e-9);
+      // the neighbour lies one frame to the right
+      const next = scene.sports[sport.index + 1];
+      if (next) assert.ok(Math.abs(sheetOf(frameOf({ w, h, at: sport.index, s: 1, lift: 0 }), next).off - 1) < 1e-9);
     }
   }
 });

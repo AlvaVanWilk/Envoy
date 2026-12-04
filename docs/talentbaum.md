@@ -10,7 +10,7 @@ Alle Talente mit ihren Etappen zum Durchlesen: [talentbaum-liste.md](talentbaum-
 Ein Skillbaum wie in einem Rollenspiel, nur dass seine Fähigkeiten echte sind.
 
 - **Jede Sportart ist ein Ast**, der in drei **Stufen** wächst: Grundstufe, Aufbaustufe,
-  Leistungsstufe. In der Krone sind das drei Ringe um den Stamm.
+  Leistungsstufe. Am Baum liegen sie übereinander.
 - **Am Ende der ersten beiden Stufen steht eine Prüfung**, auf der alles darunter
   zusammenläuft: ein größeres Schild mit einem Kranz aus Perlen. Offen ist sie erst, wenn
   jedes Talent ihrer Stufe gemeistert ist. Ist sie geschafft, wächst der Ast in die nächste
@@ -47,13 +47,13 @@ Ein Skillbaum wie in einem Rollenspiel, nur dass seine Fähigkeiten echte sind.
   nicht reicht, ist Training und hält warm. Eine Frist zeigt die App nicht an.
 - **Titel:** Jede Prüfung bringt einen Titel, der hinter dem Namen steht („Mira im
   Gleichgewicht“), 26 im Ganzen. Die Karte der Prüfung nennt ihn vorher; bestanden lässt er
-  sich dort oder neben der Krone tragen, einer zur Zeit. Er bleibt im Talentbaum und kommt
+  sich dort oder neben dem Hain tragen, einer zur Zeit. Er bleibt im Talentbaum und kommt
   nicht in die Arena: Dort soll niemand sehen, was jemand wirklich trainiert.
 - **Geteilte Talente** stehen in mehreren Sportarten (die Kniebeuge, das Seilspringen). Es
   ist überall dasselbe Talent: offen, sobald eine Sportart es erreicht, und seine Etappen
   gelten in allen.
 - **Ziel:** Ein Talent lässt sich als Ziel merken. Es trägt dann einen Ring, der atmet, und
-  steht neben der Krone.
+  steht neben dem Hain.
 - **Jede Etappe lässt sich gezielt angehen**: eine Strecke, eine Zahl, ein Versuch, kein Glück
   wie eine Panne unterwegs oder ein Match, das erst verloren gehen muss.
 
@@ -61,27 +61,36 @@ Ein Talent bewirkt im Spiel noch nichts.
 
 ## Das Bild
 
-Zwei Ansichten, und die eine rollt sich in die andere ab:
+Seit 5.36 ein Hain (so gewünscht: mehrere Bäume nebeneinander statt einer Mitte; zu sehen ist
+nur, was freigeschaltet ist; was darüber liegt, entfaltet sich erst, wenn der Knoten geschafft
+ist; es soll aussehen, als wüchse etwas). Wie das gezeichnet ist, ist Claudes Umsetzung und
+darf sich ändern. Zwei Ansichten, und die eine wächst in die andere:
 
-- **Die Krone.** Alle Sportarten um den Stamm, von oben gesehen. Der Stamm ist das Tageswerk
-  mit den vier Ringen der Werte. Ein Finger dreht die Krone. Ein Tipp auf eine Sportart
-  rollt sie ab.
-- **Eine Sportart.** Ihr Baum steht aufrecht im Fenster, unten der Ast, aus dem er wächst,
-  Stufe über Stufe, getrennt durch eine feine Linie. Die Grundstufe passt immer ganz ins
-  Fenster. Wächst der Baum darüber hinaus, steht man oben, wo er gerade wächst; nach oben und
-  unten wischen (oder das Rad) führt am Baum entlang. Seitlich wischen oder die Pfeile führen
-  zur Nachbarsportart, „Krone“ führt zurück. Verlaufen kann man sich nicht.
+- **Der Hain.** Jede Sportart ist ein eigener Baum, alle stehen in Beeten hintereinander, so
+  groß, wie das Fenster es zulässt: Ein junger Hain ist von Nahem zu sehen, ein gewachsener
+  von Weitem. Ein Baum, an dem noch nichts getan wurde, steht als kleiner Spross da (gepflanzt
+  wird nichts; mit dem ersten Training wird er zum Baum). Ein Tipp auf einen Baum tritt an
+  ihn heran.
+- **Ein Baum.** Er steht auf dem Boden des Fensters. Zu sehen sind nur die Talente, die offen
+  sind: als Knospen, wenn noch nichts getan ist, mit Blättern in der Farbe ihres Werts, sobald
+  Etappen genommen sind (je mehr, desto mehr Blätter). Der Stamm wird dicker mit allem, was
+  geschafft ist. Eine bestandene Prüfung trägt eine Blüte, darüber wächst die nächste Stufe.
+  Ein kalt gewordenes Talent lässt seine Blätter blass hängen. Passt der Baum nicht mehr ins
+  Fenster, steht man oben, wo er wächst; nach oben und unten wischen (oder das Rad) führt am
+  Baum entlang. Seitlich wischen oder die Pfeile führen zum Nachbarbaum, „Hain“ führt zurück.
+
+Öffnet eine Etappe, was auf ihr aufbaut, steigt ein Licht durch den Baum, und die neuen Knospen
+entfalten sich eine nach der anderen: erst der Zweig, dann die Knospe.
 
 Auf einem Schild:
 
 - außen der **Ring der Etappen**, in so vielen Teilen, wie das Talent Etappen hat; genommene
   sind golden, der nächste mögliche schimmert hell
-- der Rand kupfern, wenn es offen ist, dunkel, wenn noch etwas fehlt, golden, wenn es
-  gemeistert ist
+- der Rand kupfern, wenn es offen ist, golden, wenn es gemeistert ist
 - innen ein feiner Ring in der Farbe seines Werts und sein Zeichen
 
 Wird eine Etappe genommen, läuft ein Licht vom Fuß des Baums bis zum Talent. Durch alles, was
-erreicht ist, fließt danach Gold, auch in der Krone zu sehen.
+erreicht ist, fließt danach Gold, auch im Hain zu sehen.
 
 ## Die Karte eines Talents
 
@@ -122,7 +131,7 @@ Schwimmen, Tennis, Rope Skipping, Skateboard, Meditation. Zusammen 249 Talente m
 ## Was davon woher kommt
 
 Von der Nutzerin stammt: die Sportarten (dazu Meditation), dass die Zahlen auf eine Frau
-zugeschnitten sind, dass der Baum im Envoy-Stil ist und aus der Krone kommt, dass Erreichtes
+zugeschnitten sind, dass der Baum im Envoy-Stil ist, dass er ein Hain aus einzelnen Bäumen ist, die nur das Freigeschaltete zeigen und wachsen (5.36; davor kam er aus einer Krone), dass Erreichtes
 mit Gold nachgefahren wird, die drei Ringe mit einem Knoten am Übergang, auf dem alles
 darunter zusammenläuft und der den Ast weiter entfaltet, dass dafür alles darunter nötig ist,
 dass der nächste Ring verborgen bleibt und sich höchstens andeutet, Namen für die Ringe, die
@@ -165,8 +174,8 @@ seit 5.33 alle dreizehn):
   einen (seit 5.34 auch Gerätetraining und Meditation). Zwei Kniffe mit derselben Bewegung
   wirken zusammen nur einmal; die Karte sagt es, wenn einer schon getragen wird. Das Handbuch
   erklärt Kniffe, sobald das erste große Talent begonnen ist. Drei trägt der Envoy, nicht
-  während er unterwegs ist. Getragen und abgelegt wird auf der Karte des Talents oder neben der
-  Krone; die Envoy-Seite zeigt, was er trägt, im Kampf steht der Kniff, der gerade wirkt. In der
+  während er unterwegs ist. Getragen und abgelegt wird auf der Karte des Talents oder neben dem
+  Hain; die Envoy-Seite zeigt, was er trägt, im Kampf steht der Kniff, der gerade wirkt. In der
   Arena zählen sie nicht (dort rechnet der Server nur mit Fleiß und Kleidung).
 - **Wege:** Jede Prüfung öffnet einen Ort auf der Karte, den nur erreicht, wer das wirklich
   kann, und jeder Ort öffnet sich über mehr als eine Sportart. Elf Orte, je mit eigenen Quests
@@ -236,17 +245,17 @@ Schild läuft, die Namen passen und jede Grundstufe ganz ins Fenster passt.
 | --- | --- |
 | `js/talents/sportarten/*.js` | je Sportart eine Datei |
 | `js/talents/gemeinsam.js` | Talente, die mehrere Sportarten teilen |
-| `js/talents/sportarten.js` | die Reihenfolge um die Krone |
+| `js/talents/sportarten.js` | die Reihenfolge im Hain |
 | `js/talents/tree.js` | macht aus der Liste einen Baum |
 | `js/talents/bedingung.js` | die Bedingung eines Rangs als Text |
 | `js/talents/progress.js` | was erreicht ist, aus den Ereignissen (auch in der echten Fassung geladen, damit beide denselben Spielstand lesen) |
 | `js/talents/training.js` | Eintragen, Vergleich mit dem Ziel, Tage zählen, Ruhetage, kalt, Timer |
 | `js/talents/stand.js` | was jedes Talent gerade ist (zu, offen, begonnen, gemeistert) und wie viele Stufen einer Sportart offen sind |
 | `js/ui/talents.js` | die Seite |
-| `js/ui/talentmap.js` | die Karte: drehen, abrollen, blättern, am Baum entlang, antippen |
-| `js/ui/talentdraw.js` | zeichnet Krone und Baum |
+| `js/ui/talentmap.js` | die Karte: herantreten, blättern, am Baum entlang, antippen, Knospen entfalten |
+| `js/ui/talentdraw.js` | zeichnet Hain und Baum |
 | `js/ui/talentwork.js` | die nächste Etappe auf der Karte: Starten, Eintragen, Rückmeldung, Ruhe, Aufwärmen |
-| `js/ui/talentcard.js` | die Karte eines Talents, einer Sportart, der Krone |
+| `js/ui/talentcard.js` | die Karte eines Talents, eines Baums, des Hains |
 | `js/ui/talentglyphs.js` | die Zeichen der Talente |
 | `js/ui/sporticons.js` | die Zeichen der Sportarten |
 | `js/world/kniffe.js` | die Kniffe: welches Talent welchen bringt, was er tut |

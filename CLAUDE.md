@@ -177,9 +177,13 @@ Diese Punkte sind das Konzept. Wenn eine Änderung einen davon verletzt, erst na
   gewählt: Yoga, Calisthenics, Bouldern, Gerätetraining, Kettlebell, Joggen, Wandern, E-Bike,
   Schwimmen, Tennis, Rope Skipping, Skateboard, Meditation; die Zahlen auf eine Frau
   zugeschnitten, so gewünscht; Fassungen für Kinder und für einen Mann sind denkbar, später).
-  Jeder Ast wächst in drei Stufen, den drei Ringen der Krone; am Ende der ersten beiden steht
+  Jeder Ast wächst in drei Stufen; am Ende der ersten beiden steht
   eine Prüfung, auf der alles darunter zusammenläuft und die alles darunter braucht; erst dann
-  öffnet sich die nächste Stufe, bis dahin bleibt sie verborgen (so gewünscht, 5.27). Ein
+  öffnet sich die nächste Stufe, bis dahin bleibt sie verborgen (so gewünscht, 5.27). Das Bild
+  ist seit 5.36 ein Hain (so gewünscht): jede Sportart ein eigener Baum, alle nebeneinander,
+  zu sehen ist nur, was freigeschaltet ist, und was darauf aufbaut, entfaltet sich erst, wenn
+  es geschafft ist; ein Baum wächst mit dem Training, ein unberührter bleibt ein Spross,
+  gepflanzt wird nichts (Zeichnung in `js/ui/talentdraw.js`, Claudes Umsetzung). Ein
   Talent hat Etappen mit Zielen in Zahlen; es zeigt nur die nächste, mit „Starten“ (Timer)
   und „Eintragen“, sagt nach einem Versuch, wie nah er war, und ruht danach nach Art der
   Belastung (so gewünscht, 5.28; `js/talents/training.js`, `js/ui/talentwork.js`); jedes

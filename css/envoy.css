@@ -2859,7 +2859,7 @@ button[data-tip], a[data-tip] { cursor: pointer; }
 .layer-row .btn.text.small:disabled { opacity: 0.35; }
 .item-row.is-openable { cursor: pointer; }
 
-/* Talentbaum: the crown and the sports (a preview in the test copy) --------- */
+/* Talentbaum: the grove and its trees ------------------------------------------ */
 .talent-root { display: contents; }
 
 /* The map fills what is left of the window; beside it (or below it on a
@@ -2876,21 +2876,21 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
   border: 1px solid #090c0f;
   border-radius: var(--radius);
   background:
-    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(232, 121, 31, 0.05), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(143, 176, 122, 0.08), transparent 70%),
     url("../assets/ui/adern.svg") 0 0 / 520px 520px,
     linear-gradient(180deg, #0f1c20, #0b1518);
   box-shadow: inset 0 1px 0 rgba(244, 236, 222, 0.06), inset 0 0 60px rgba(0, 0, 0, 0.5), 0 10px 26px rgba(0, 0, 0, 0.3);
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
 }
 .tm-stage.is-dragging { cursor: grabbing; }
-.tm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
-/* a sport lies still in its frame: up and down belongs to the page */
+.tm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; outline: none; }
+/* up and down belongs to the page, in the grove and at a tree that fits its frame */
 .tm-stage.is-sheet { cursor: default; }
 .tm-stage.is-sheet, .tm-stage.is-sheet .tm-canvas { touch-action: pan-y; }
-/* a sport taller than the frame: up and down climbs along it */
+/* a tree taller than the frame: up and down climbs along it */
 .tm-stage.is-sheet.is-tall, .tm-stage.is-sheet.is-tall .tm-canvas { touch-action: none; }
 .tm-back { position: absolute; z-index: 1; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-color: rgba(246, 161, 82, 0.55); background: rgba(16, 29, 33, 0.92); color: var(--ivory-bright); }
 .tm-back .icon { width: 15px; height: 15px; transform: rotate(180deg); }
@@ -2898,6 +2898,7 @@ body.has-trip .tm-view { --tt-h: calc(100dvh - env(safe-area-inset-top) - var(--
 .tm-turn .icon-btn { width: 36px; height: 36px; background: rgba(16, 29, 33, 0.92); border-color: var(--line-strong); color: var(--ivory); }
 .tm-turn .icon-btn .icon { width: 17px; height: 17px; }
 .tm-turn .icon-btn:first-child .icon { transform: rotate(180deg); }
+.tm-turn .icon-btn:disabled { opacity: 0.35; }
 
 /* The card of a talent: over the lower part of the map on a phone, beside it on a wide screen. */
 .tt-card {

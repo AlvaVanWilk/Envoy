@@ -13,8 +13,10 @@ const GREETING = 'Liebe Envoys!';
 
 // Newest first. Old entries can go once everyone has seen them.
 export const NEWS = [
+  { seit: '5.36.0', icon: NAV_ICONS.talente, title: 'Aus der Krone ist ein Hain geworden',
+    text: 'Jede Sportart ist ein eigener Baum. Er zeigt nur, was du angehen kannst, und wächst mit allem, was du schaffst.' },
   { seit: '5.35.0', icon: NAV_ICONS.talente, title: 'Der Talentbaum ist offen',
-    text: 'Jeder Ast eine Sportart. Was du trainierst, suchst du dir selbst aus, und jedes Training lässt die Werte deines Envoy wachsen.' },
+    text: 'Jede Sportart ein Baum. Was du trainierst, suchst du dir selbst aus, und jedes Training lässt die Werte deines Envoy wachsen.' },
   { seit: '5.35.0', icon: UI_ICONS.check, title: 'Abschied vom Tageswerk',
     text: 'Das Tageswerk gibt es nicht mehr. Alles, was dein Envoy damit erreicht hat, bleibt.' },
   { seit: '5.31.0', icon: UI_ICONS.pause, title: 'Eine Pause kostet nichts mehr',

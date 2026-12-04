@@ -304,8 +304,8 @@ der Spieler nicht wirklich geschafft hat.
 - **Drei Stufen je Ast** (so gewünscht: drei Ringe um die Krone): Grundstufe, Aufbaustufe,
   Leistungsstufe. Am Ende der ersten beiden steht eine **Prüfung**, auf der alles darunter
   zusammenläuft und die alles darunter braucht (so gewünscht). Geschafft öffnet sie die
-  nächste Stufe; bis dahin ist die verborgen und deutet sich nur an, wenn man der Prüfung
-  näher kommt (so gewünscht).
+  nächste Stufe; bis dahin ist die verborgen (so gewünscht; seit 5.36 deutet sich auch nichts
+  mehr an, und die Prüfung selbst erscheint erst, wenn alles darunter gemeistert ist).
 - **Ein Talent hat eine bis fünf Etappen**, jede mit einem Ziel in Zahlen. Die letzte ist das
   Talent gemeistert. Jede Etappe lässt sich gezielt angehen.
 - **Ein Talent führt durch seine nächste Etappe** (seit 5.28, so gewünscht): Zu sehen ist nur
@@ -319,8 +319,11 @@ der Spieler nicht wirklich geschafft hat.
   seine letzte Etappe noch einmal sehen. Wer weniger schafft, steht bei der Etappe, die das
   Eingetragene noch erreicht; geschafft Gewesenes bleibt vermerkt. Gemeistertes wird nie kalt.
 - **Geteilte Talente** sind in jeder ihrer Sportarten dasselbe Talent.
-- **Zwei Ansichten:** die Krone (alle Äste um den Stamm, das Tageswerk, in drei Ringen) und
-  ein Ast, Stufe über Stufe; was höher ist als das Fenster, lässt sich hochschieben.
+- **Zwei Ansichten** (seit 5.36, so gewünscht: ein Hain statt einer Krone): der Hain, in dem
+  jede Sportart ein eigener Baum ist, und ein Baum. Zu sehen ist nur, was freigeschaltet ist;
+  was auf einem Talent aufbaut, entfaltet sich erst, wenn es so weit ist (so gewünscht). Ein
+  Baum wächst mit dem, was geschafft ist; einer, an dem nichts getan wurde, bleibt ein Spross.
+  Was höher ist als das Fenster, lässt sich hochschieben.
 - **Kniffe und Wege** (so gewünscht: beides, drei Kniffe; 5.32 Bouldern, seit 5.33 alle Äste): Ein
   gemeistertes großes Talent oder Meisterstück bringt einen Kniff, der in der Welt wirkt, nie auf
   einen Wert (Zahlen wie bei der Kleidung oder eine eigene Bewegung im Kampf); drei trägt der

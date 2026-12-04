@@ -78,7 +78,7 @@ export function talentCard(item, map, game, { onClose, redraw }) {
   const max = node.raenge.length;
   const done = info.rang >= max;
   const missing = map.missing(item.id, item.sport);
-  const elsewhere = map.scene.places.get(item.id).filter((other) => other.sport !== item.sport && other.node.stufe < map.shownOf(other.sport).tiers);
+  const elsewhere = map.scene.places.get(item.id).filter((other) => other.sport !== item.sport && map.visible(other));
 
   let step = null;
   if (done) step = h('p', { class: 'tm-mastered' }, lastSaid(item.id)?.text || 'Gemeistert.');
@@ -111,7 +111,7 @@ export function talentCard(item, map, game, { onClose, redraw }) {
     h('p', { class: 'eyebrow' }, plainName(sport.tree.sport.name), ' · ', node.art === 'pruefung' ? `Prüfung der ${STUFEN[node.stufe]}` : STUFEN[node.stufe], max > 1 ? ` · Etappe ${info.rang} von ${max}` : ''),
     h('h2', { class: 'tt-card-title' }, plainName(node.name)),
     h('div', { class: 'tt-card-stats' }, statChip(node.wert), KIND[node.art] ? h('span', { class: 'tm-kind' }, KIND[node.art]) : null),
-    node.art === 'pruefung' && !done ? h('p', { class: 'tm-how' }, `Alles darunter kommt hier zusammen. Geschafft öffnet sich die ${STUFEN[node.stufe + 1]}.`) : null,
+    node.art === 'pruefung' && !done ? h('p', { class: 'tm-how' }, `Alles darunter kommt hier zusammen. Geschafft wächst der Baum in die ${STUFEN[node.stufe + 1]}.`) : null,
     node.text ? h('p', { class: 'tt-card-text' }, node.text) : null,
     node.titel ? titleLine(item, info, game) : null,
     KNIFFE[item.id] ? kniffLine(item, info, game) : null,
@@ -140,7 +140,7 @@ const goalsOf = (map, sports) => sports.flatMap((sport) => sport.nodes.filter((i
   && map.scene.places.get(item.id).find((other) => sports.includes(map.scene.byId.get(other.sport))) === item));
 const masteredIn = (map, sport) => sport.nodes.filter((item) => map.infoOf(item.id).state === 'gemeistert').length;
 
-// Beside the map while a sport lies in the frame: what it is about, how far one is, one's goals in it.
+// Beside the map while one stands at a tree: what it is about, how far one is, one's goals in it.
 export function sportPanel(sport, map) {
   const goals = goalsOf(map, [sport]);
   const mastered = masteredIn(map, sport);
@@ -151,9 +151,9 @@ export function sportPanel(sport, map) {
         h('h2', { class: 'tt-card-title' }, plainName(sport.tree.sport.name)),
         h('p', { class: 'tm-lehre' }, sport.tree.sport.lehre))),
     h('div', { class: 'tt-card-stats' }, sport.tree.sport.werte.map(statChip)),
-    h('p', { class: 'tm-count' }, `${STUFEN[map.shownOf(sport.id).tiers - 1]} · ${mastered} von ${sport.nodes.filter((item) => item.node.stufe < map.shownOf(sport.id).tiers).length} gemeistert`),
+    h('p', { class: 'tm-count' }, `${STUFEN[map.shownOf(sport.id).tiers - 1]} · ${mastered} gemeistert`),
     goals.length > 0 ? [sectionTitle('Ziele'), h('div', { class: 'tm-rows' }, goals.map((item) => goalRow(item, map)))] : null,
-    h('p', { class: 'tm-how' }, 'Ein Talent hat Etappen, jede mit einem Ziel. Was hell umrandet ist, lässt sich angehen. Am Ende jeder Stufe steht eine Prüfung, auf der alles darunter zusammenkommt; geschafft wächst der Ast weiter.'));
+    h('p', { class: 'tm-how' }, 'Jede Knospe ist ein Talent, das du angehen kannst. Es hat Etappen, jede mit einem Ziel. Was du schaffst, treibt Blätter und neue Knospen.'));
 }
 
 // The titles of the Prüfungen passed; a tap wears one, or takes it off.
@@ -199,8 +199,8 @@ function kniffePanel(map, game) {
     blocked && (out || others.length > 0) ? h('p', { class: 'tm-how' }, out ? 'Unterwegs. Kniffe wechselt der Envoy am Lagerfeuer.' : 'Ein Tipp auf einen getragenen Kniff legt ihn ab.') : null);
 }
 
-// Beside the map while the crown is whole: one's titles, Kniffe and goals, and the sports to step into.
-export function crownPanel(map, game) {
+// Beside the map while one looks at the grove: one's titles, Kniffe and goals, and the trees to step up to.
+export function grovePanel(map, game) {
   const goals = goalsOf(map, map.scene.sports);
   return [
     titlesPanel(map, game),
@@ -216,6 +216,6 @@ export function crownPanel(map, game) {
     },
     shield(sportIcon(sport.id)),
     h('span', { class: 'tc-sport-name' }, sport.tree.sport.name),
-    h('span', { class: 'tc-sport-count' }, STUFEN[map.shownOf(sport.id).tiers - 1])))),
+    h('span', { class: 'tc-sport-count' }, map.begun(sport) ? STUFEN[map.shownOf(sport.id).tiers - 1] : 'Spross')))),
   ];
 }

@@ -34,7 +34,7 @@ const CHAPTERS = [
     id: 'training',
     title: 'Training',
     text: [
-      'Im Talentbaum hat jede Sportart einen Ast. Jedes Talent hat Etappen mit einem Ziel in Zahlen. Was du trainierst, suchst du dir selbst aus.',
+      'Im Talentbaum ist jede Sportart ein eigener Baum. Jede Knospe ist ein Talent, das du angehen kannst; es hat Etappen mit einem Ziel in Zahlen. Was du schaffst, treibt Blätter und neue Knospen. Was du trainierst, suchst du dir selbst aus.',
       'Trag nach dem Training ein, was du geschafft hast. Das Training zählt für den Wert seines Talents, auch wenn das Ziel noch nicht erreicht ist. Je höher die Stufe, desto mehr. Von jedem Wert zählt am Tag das beste Training.',
       'Ein Tag ohne Training kostet nichts. Der Envoy wächst einfach nicht.',
     ],
